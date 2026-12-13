@@ -1,0 +1,1 @@
+"""Prepare synthetic clinical examples."""
