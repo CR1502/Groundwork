@@ -1,0 +1,31 @@
+{
+  "model": "gemma4:12b",
+  "notes": 10,
+  "schema_valid_notes": 10,
+  "scorable_notes": 9,
+  "mean_seconds": 3.917483633296797,
+  "metrics_on_scorable_notes": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "tn": 19,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "split": "validation",
+  "patient_ids": [
+    "patient-0801",
+    "patient-0802",
+    "patient-0803",
+    "patient-0804",
+    "patient-0806",
+    "patient-0807",
+    "patient-0808",
+    "patient-0809",
+    "patient-0811",
+    "patient-0812"
+  ],
+  "ollama_model_id": "c7597fc90b86",
+  "ollama_size_gb_after_pilot": 8.7
+}
