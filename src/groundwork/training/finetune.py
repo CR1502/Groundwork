@@ -1,5 +1,6 @@
-"""Configure and check the SmolLM2 LoRA prototype without updating weights."""
+"""Configure and check local LoRA adapters without updating weights."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from mlx_lm.tuner.utils import linear_to_lora_layers
 
 MODEL = Path("models/SmolLM2-360M-Instruct")
 ADAPTERS = Path("outputs/adapters/smollm2")
+MODELS = {"smollm2": MODEL, "qwen3": Path("models/Qwen3-1.7B")}
 LEARNING_RATE = 0.0001
 NUM_LAYERS = 16
 LORA = {"rank": 8, "scale": 20.0, "dropout": 0.0}
@@ -41,11 +43,36 @@ def response_loss(model, batch, lengths):
     return (losses * mask).astype(mx.float32).sum() / count, count
 
 
-def load_split(path: Path, tokenizer) -> CacheDataset:
+def qwen_tokens(tokenizer, messages, *, add_generation_prompt):
+    # Copy the user message so the shared dataset stays unchanged.
+    chat = []
+    for message in messages:
+        if message["role"] == "user":
+            message = {**message, "content": message["content"] + "\n/no_think"}
+        chat.append(message)
+    return tokenizer.apply_chat_template(
+        chat, enable_thinking=False, add_generation_prompt=add_generation_prompt,
+        return_dict=False,
+    )
+
+
+class QwenDataset(ChatDataset):
+    def process(self, row):
+        messages = row["messages"]
+        prompt = qwen_tokens(self.tokenizer, messages[:-1], add_generation_prompt=True)
+        tokens = qwen_tokens(self.tokenizer, messages, add_generation_prompt=False)
+        # Qwen places empty thinking markers before the JSON. Mask them too.
+        if tokens[:len(prompt)] != prompt:
+            raise ValueError("Qwen training and generation prompts differ")
+        return tokens, len(prompt)
+
+
+def load_split(path: Path, tokenizer, name="smollm2") -> CacheDataset:
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     if not rows:
         raise ValueError(f"Empty dataset: {path}")
-    dataset = CacheDataset(ChatDataset(rows, tokenizer, mask_prompt=True))
+    dataset_type = QwenDataset if name == "qwen3" else ChatDataset
+    dataset = CacheDataset(dataset_type(rows, tokenizer, mask_prompt=True))
     for index, row in enumerate(rows):
         tokens, start = dataset[index]
         if not 0 < start < len(tokens) <= ARGS.max_seq_length:
@@ -56,33 +83,39 @@ def load_split(path: Path, tokenizer) -> CacheDataset:
     return dataset
 
 
-def setup():
-    if not MODEL.is_dir():
-        raise FileNotFoundError(MODEL)
-    model, tokenizer = load(str(MODEL))
+def setup(name="smollm2"):
+    path = MODELS[name]
+    if not path.is_dir():
+        raise FileNotFoundError(path)
+    model, tokenizer = load(str(path))
     splits = Path("data/splits")
-    train = load_split(splits / "train_sft.jsonl", tokenizer)
-    valid = load_split(splits / "validation_sft.jsonl", tokenizer)
+    train = load_split(splits / "train_sft.jsonl", tokenizer, name)
+    valid = load_split(splits / "validation_sft.jsonl", tokenizer, name)
 
     mx.random.seed(42)
     model.freeze()
     linear_to_lora_layers(model, NUM_LAYERS, LORA)
-    ADAPTERS.mkdir(parents=True, exist_ok=True)
     return model, train, valid
 
 
 if __name__ == "__main__":
-    model, train, valid = setup()
+    parser = argparse.ArgumentParser(description="Check local LoRA setup without training.")
+    parser.add_argument("--model", choices=MODELS, default="smollm2")
+    name = parser.parse_args().model
+    model, train, valid = setup(name)
     params = tree_flatten(model.trainable_parameters())
     if not params or any(not name.endswith(("lora_a", "lora_b")) for name, _ in params):
         raise ValueError("Expected only LoRA parameters to be trainable")
     print("Trainable adapter parameters:", sum(p.size for _, p in params))
     model.eval()
-    for name, dataset in [("train", train), ("validation", valid)]:
+    for split, dataset in [("train", train), ("validation", valid)]:
         batches = iterate_batches(dataset, ARGS.batch_size, ARGS.max_seq_length, seed=42)
         batch, lengths = next(batches)
         loss, count = response_loss(model, batch, lengths)
         start, end = lengths.tolist()[0]
         if count.item() != end - start or not mx.isfinite(loss).item():
-            raise ValueError(f"Invalid masked loss for {name}")
-        print(name, len(dataset), "rows, sample loss", loss.item(), "response tokens", count.item())
+            raise ValueError(f"Invalid masked loss for {split}")
+        longest = max(len(dataset[i][0]) for i in range(len(dataset)))
+        print(split, len(dataset), "rows, longest sequence", longest,
+              "sample loss", loss.item(), "response tokens", count.item())
+    print("MLX peak memory (GB):", mx.get_peak_memory() / 1e9)

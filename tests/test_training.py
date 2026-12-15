@@ -116,3 +116,51 @@ def test_extended_adapter_has_separate_directory():
 
     assert adapter_directory(20) == ADAPTERS
     assert adapter_directory(200) == ADAPTERS.parent / "smollm2_200"
+
+
+def test_qwen_disables_thinking_without_changing_shared_messages(row):
+    from unittest.mock import Mock
+
+    from groundwork.training.finetune import qwen_tokens
+
+    messages = make_conversation(row)["messages"]
+    tokenizer = Mock()
+    for generation in (True, False):
+        chat = messages[:-1] if generation else messages
+        qwen_tokens(tokenizer, chat, add_generation_prompt=generation)
+        call = tokenizer.apply_chat_template.call_args
+        assert call.kwargs["enable_thinking"] is False
+        assert call.kwargs["add_generation_prompt"] is generation
+        assert call.args[0][1]["content"] == messages[1]["content"] + "\n/no_think"
+    assert messages == make_conversation(row)["messages"]
+
+
+def test_qwen_rejects_mismatched_prompt_tokens(row):
+    from unittest.mock import Mock
+
+    from groundwork.training.finetune import QwenDataset
+
+    tokenizer = Mock()
+    tokenizer.apply_chat_template.side_effect = [[1, 2], [1, 3, 4]]
+    chat = make_conversation(row)
+    dataset = QwenDataset([chat], tokenizer, mask_prompt=True)
+    with pytest.raises(ValueError, match="prompts differ"):
+        dataset.process(chat)
+
+
+def test_local_qwen_masks_empty_thinking_block(row):
+    from mlx_lm.utils import load_tokenizer
+
+    from groundwork.training.finetune import MODELS, QwenDataset
+
+    path = MODELS["qwen3"]
+    if not (path / "tokenizer.json").exists():
+        pytest.skip("Qwen3 tokenizer is only stored locally")
+    tokenizer = load_tokenizer(path)
+    chat = make_conversation(row)
+    dataset = QwenDataset([chat], tokenizer, mask_prompt=True)
+    tokens, start = dataset.process(chat)
+    prompt = tokenizer.decode(tokens[:start])
+    assert prompt.count("/no_think") == 1
+    assert prompt.endswith("<think>\n\n</think>\n\n")
+    assert tokenizer.decode(tokens[start:]) == chat["messages"][-1]["content"] + "<|im_end|>\n"
