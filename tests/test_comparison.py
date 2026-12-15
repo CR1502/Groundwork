@@ -53,3 +53,14 @@ def test_no_shared_notes_means_no_paired_scores():
     assert result["shared"] == {"patient_ids": [], "original": None, "lora": None}
     with pytest.raises(ValueError, match="one prediction"):
         compare([row], records[:1])
+
+
+def test_extended_comparison_records_step_count():
+    row = example("A")
+    records = [
+        {"version": version, "patient_id": "A", "reply": json.dumps(row["output"])}
+        for version in ("original", "lora")
+    ]
+    result = compare([row], records, steps=200)
+    assert result["adapter_steps"] == 200
+    assert result["shared"]["lora"]["f1"] == 1

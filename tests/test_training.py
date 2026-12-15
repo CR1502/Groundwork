@@ -109,3 +109,10 @@ def test_prototype_preserves_existing_report(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError):
         prototype.run()
     assert report.read_text() == "previous run"
+
+
+def test_extended_adapter_has_separate_directory():
+    from groundwork.training.prototype import ADAPTERS, adapter_directory
+
+    assert adapter_directory(20) == ADAPTERS
+    assert adapter_directory(200) == ADAPTERS.parent / "smollm2_200"

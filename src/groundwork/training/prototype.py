@@ -1,5 +1,6 @@
-"""Run the 20-step SmolLM2 experiment and verify the saved LoRA adapter."""
+"""Run a SmolLM2 experiment and verify the saved LoRA adapter."""
 
+import argparse
 import json
 import math
 from pathlib import Path
@@ -32,12 +33,19 @@ def validation_loss(model, batches):
     return total / tokens
 
 
-def run():
-    weights = Path(ARGS.adapter_file)
-    config = ADAPTERS / "adapter_config.json"
-    if any(path.exists() for path in (weights, config, REPORT)):
+def adapter_directory(steps):
+    return ADAPTERS if steps == 20 else ADAPTERS.with_name(f"smollm2_{steps}")
+
+
+def run(steps=ARGS.iters):
+    directory = adapter_directory(steps)
+    report_path = REPORT if steps == 20 else REPORT.with_name(f"smollm2_prototype_{steps}.json")
+    weights = directory / "adapters.safetensors"
+    config = directory / "adapter_config.json"
+    if any(path.exists() for path in (weights, config, report_path)):
         raise FileExistsError("This prototype already has saved outputs.")
 
+    directory.mkdir(parents=True, exist_ok=True)
     model, train, valid = setup()
     params = tree_flatten(model.trainable_parameters())
     if not params or any(not key.endswith(("lora_a", "lora_b")) for key, _ in params):
@@ -55,7 +63,7 @@ def run():
     print("Initial validation loss", validation_scores[0])
     losses = []
     update_seconds = 0.0
-    for step in range(1, ARGS.iters + 1):
+    for step in range(1, steps + 1):
         batch, lengths = next(batches)
         tick = perf_counter()
         (loss, _), gradients = loss_and_grad(model, batch, lengths)
@@ -84,7 +92,7 @@ def run():
     prompt = batch[:, :lengths[0, 0].item()]
     model.eval()
     expected = model(prompt)[:, -1, :]
-    restored, _ = load(str(MODEL), adapter_path=str(ADAPTERS))
+    restored, _ = load(str(MODEL), adapter_path=str(directory))
     restored.eval()
     actual = restored(prompt)[:, -1, :]
     if not mx.allclose(expected, actual).item():
@@ -93,16 +101,18 @@ def run():
     report = {
         "model": MODEL.name, "seed": 42, "optimizer": "Adam",
         "learning_rate": LEARNING_RATE, "batch_size": ARGS.batch_size,
-        "steps": ARGS.iters, "validation_batches": len(fixed), **settings,
+        "steps": steps, "validation_batches": len(fixed), **settings,
         "trainable_parameters": sum(p.size for _, p in params),
         "training_loss_per_step": losses, "validation_loss": validation_scores,
         "training_and_validation_seconds": elapsed, "update_seconds": update_seconds,
         "mlx_peak_bytes_before_reload": peak, "adapter_bytes": weights.stat().st_size,
         "reload_max_logit_difference": mx.max(mx.abs(expected - actual)).item(),
     }
-    REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
-    print("Verified adapter reload. Results saved to", REPORT)
+    report_path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    print("Verified adapter reload. Results saved to", report_path)
 
 
 if __name__ == "__main__":
-    run()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--steps", type=int, choices=[20, 200], default=20)
+    run(parser.parse_args().steps)

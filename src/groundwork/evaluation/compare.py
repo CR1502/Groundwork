@@ -1,5 +1,6 @@
-"""Compare the original SmolLM2 and its 20-step adapter on validation notes."""
+"""Compare the original SmolLM2 and a LoRA adapter on validation notes."""
 
+import argparse
 import json
 from collections import Counter
 from pathlib import Path
@@ -22,11 +23,12 @@ def sample_notes():
     return [json.loads(rows[128 + 4 * i + i % 4]) for i in range(20)]
 
 
-def generate_replies(rows):
+def generate_replies(rows, steps, destination):
     from mlx_lm import generate, load
     from mlx_lm.sample_utils import make_sampler
 
-    from groundwork.training.finetune import ADAPTERS, MODEL
+    from groundwork.training.finetune import MODEL
+    from groundwork.training.prototype import adapter_directory
 
     model, tokenizer = load(str(MODEL))
     prompts = []
@@ -36,11 +38,11 @@ def generate_replies(rows):
             messages, add_generation_prompt=True, return_dict=False
         ))
 
-    REPLIES.parent.mkdir(parents=True, exist_ok=True)
-    with REPLIES.open("w", encoding="utf-8") as file:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("x", encoding="utf-8") as file:
         for version in ("original", "lora"):
             if version == "lora":
-                model, tokenizer = load(str(MODEL), adapter_path=str(ADAPTERS))
+                model, tokenizer = load(str(MODEL), adapter_path=str(adapter_directory(steps)))
             model.eval()
             for row, prompt in zip(rows, prompts):
                 reply = generate(model, tokenizer, prompt=prompt, max_tokens=512,
@@ -72,10 +74,10 @@ def score(pairs):
     return metrics
 
 
-def compare(rows, records):
+def compare(rows, records, steps=20):
     notes = {row["patient_id"]: row for row in rows}
     results = {"split": "validation", "patient_ids": list(notes), "max_tokens": 512,
-               "temperature": 0, "model": "SmolLM2-360M-Instruct", "adapter_steps": 20}
+               "temperature": 0, "model": "SmolLM2-360M-Instruct", "adapter_steps": steps}
     scorable = {}
     for version in ("original", "lora"):
         replies = [r for r in records if r["version"] == version]
@@ -123,7 +125,12 @@ def compare(rows, records):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--steps", type=int, choices=[20, 200], default=20)
+    steps = parser.parse_args().steps
+    replies = REPLIES if steps == 20 else REPLIES.with_name(f"smollm2_comparison_{steps}.jsonl")
+    report = REPORT if steps == 20 else REPORT.with_name(f"smollm2_comparison_{steps}.json")
     rows = sample_notes()
-    generate_replies(rows)
-    records = [json.loads(line) for line in REPLIES.read_text().splitlines()]
-    REPORT.write_text(json.dumps(compare(rows, records), indent=2) + "\n")
+    generate_replies(rows, steps, replies)
+    records = [json.loads(line) for line in replies.read_text().splitlines()]
+    report.write_text(json.dumps(compare(rows, records, steps), indent=2) + "\n")
