@@ -1,0 +1,55 @@
+{
+  "model_id": "75cb860e23c2",
+  "scoring": "Binary claim error detection on complete, schema-valid responses only. Each original sentence must occur exactly once. No retries.",
+  "zero_denominator": "Undefined metrics are stored as zero by the shared scorer.",
+  "standard": {
+    "model": "hf.co/unsloth/Qwen3-1.7B-GGUF:Q4_K_M",
+    "notes": 400,
+    "schema_valid_notes": 177,
+    "scorable_notes": 92,
+    "reliability": 0.23,
+    "mean_seconds": 1.3287551769631682,
+    "metrics_on_scorable_notes": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 12,
+      "tn": 261,
+      "precision": 0.6666666666666666,
+      "recall": 0.14285714285714285,
+      "f1": 0.23529411764705882
+    },
+    "ollama_size_bytes_after_split": 1412043897,
+    "failure_counts": {
+      "status mismatch": 223,
+      "claim mismatch": 85
+    },
+    "undefined_metrics": []
+  },
+  "ood": {
+    "model": "hf.co/unsloth/Qwen3-1.7B-GGUF:Q4_K_M",
+    "notes": 400,
+    "schema_valid_notes": 124,
+    "scorable_notes": 3,
+    "reliability": 0.0075,
+    "mean_seconds": 1.2873141224049323,
+    "metrics_on_scorable_notes": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 9,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "ollama_size_bytes_after_split": 1412043897,
+    "failure_counts": {
+      "claim mismatch": 121,
+      "status mismatch": 276
+    },
+    "undefined_metrics": [
+      "precision",
+      "recall",
+      "f1"
+    ]
+  }
+}
