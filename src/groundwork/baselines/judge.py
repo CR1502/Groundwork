@@ -1,5 +1,6 @@
 """Evaluate a local, zero-shot judge on a small synthetic pilot."""
 
+import argparse
 import hashlib
 import json
 import re
@@ -12,8 +13,11 @@ from groundwork.evaluation.metrics import classification_metrics
 from groundwork.local_model import chat, chat_request
 from groundwork.schemas import NoteInput, NoteOutput
 
-MODEL = "gemma4:12b"
-CACHE = Path("outputs/gemma")
+MODELS = {
+    "gemma": "gemma4:12b",
+    "smollm2": "hf.co/unsloth/SmolLM2-360M-Instruct-GGUF:Q4_K_M",
+    "qwen3": "hf.co/unsloth/Qwen3-1.7B-GGUF:Q4_K_M",
+}
 
 
 def make_prompt(note: NoteInput) -> str:
@@ -30,8 +34,8 @@ Source: {note.source}
 Generated note: {note.generated_note}"""
 
 
-def predict(note: NoteInput, cache: Path) -> dict:
-    payload = chat_request(MODEL, make_prompt(note))
+def predict(note: NoteInput, cache: Path, model: str) -> dict:
+    payload = chat_request(model, make_prompt(note))
     # A different prompt, schema, model or setting gets a different cache entry.
     key = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     path = cache / f"{key}.json"
@@ -64,13 +68,13 @@ def check_reply(note: NoteInput, reply: str) -> NoteOutput:
     return output
 
 
-def benchmark(rows: list[dict], cache: Path) -> dict:
+def benchmark(rows: list[dict], cache: Path, model: str = MODELS["gemma"]) -> dict:
     tp = fp = fn = tn = valid = 0
     schema_failures = 0
     times = []
     for row in rows:
         note = NoteInput.model_validate(row["input"])
-        result = predict(note, cache)
+        result = predict(note, cache, model)
         times.append(result["seconds"])
         try:
             output = check_reply(note, result["reply"])
@@ -92,17 +96,28 @@ def benchmark(rows: list[dict], cache: Path) -> dict:
         print(row["patient_id"], round(times[-1], 2), "seconds", flush=True)
 
     return {
-        "model": MODEL,
+        "model": model,
         "notes": len(rows),
         "schema_valid_notes": len(rows) - schema_failures,
         "scorable_notes": valid,
+        "reliability": valid / len(rows),
         "mean_seconds": sum(times) / len(times),
         "metrics_on_scorable_notes": classification_metrics(tp, fp, fn, tn) if valid else None,
     }
 
 
-if __name__ == "__main__":
+def pilot(name: str) -> dict:
     lines = Path("data/splits/validation.jsonl").read_text().splitlines()
     # Four variants per patient. Step by five to rotate variants across patients.
     sample = [json.loads(line) for line in lines[:50:5]]
-    print(json.dumps(benchmark(sample, CACHE), indent=2))
+    result = benchmark(sample, Path("outputs") / name, MODELS[name])
+    result["split"] = "validation"
+    result["patient_ids"] = [row["patient_id"] for row in sample]
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Run a ten-note validation pilot.")
+    parser.add_argument("--model", choices=MODELS, default="gemma")
+    args = parser.parse_args()
+    print(json.dumps(pilot(args.model), indent=2))

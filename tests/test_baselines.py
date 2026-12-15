@@ -90,3 +90,17 @@ def test_invalid_json_is_reported_not_scored(tmp_path, monkeypatch):
     result = judge.benchmark([row], tmp_path)
     assert result["schema_valid_notes"] == result["scorable_notes"] == 0
     assert result["metrics_on_scorable_notes"] is None
+
+
+def test_small_models_use_separate_predictions(tmp_path, monkeypatch):
+    note = NoteInput(source="Cough.", generated_note="Cough.")
+    mock_chat = Mock(side_effect=["first", "second"])
+    monkeypatch.setattr(judge, "chat", mock_chat)
+    for name, reply in [("smollm2", "first"), ("qwen3", "second")]:
+        model = judge.MODELS[name]
+        assert judge.predict(note, tmp_path, model)["reply"] == reply
+        payload = mock_chat.call_args.args[0]
+        assert payload["model"] == model
+        prompt = payload["messages"][0]["content"]
+        assert prompt.endswith("/no_think") == (name == "qwen3")
+    assert mock_chat.call_count == 2
