@@ -1,1 +1,88 @@
-"""Train LoRA adapters using loss on response tokens only."""
+"""Configure and check the SmolLM2 LoRA prototype without updating weights."""
+
+import json
+from pathlib import Path
+
+import mlx.core as mx
+import mlx.nn as nn
+from mlx.utils import tree_flatten
+from mlx_lm import load
+from mlx_lm.tuner.datasets import CacheDataset, ChatDataset
+from mlx_lm.tuner.trainer import TrainingArgs, iterate_batches
+from mlx_lm.tuner.utils import linear_to_lora_layers
+
+MODEL = Path("models/SmolLM2-360M-Instruct")
+ADAPTERS = Path("outputs/adapters/smollm2")
+LEARNING_RATE = 0.0001
+NUM_LAYERS = 16
+LORA = {"rank": 8, "scale": 20.0, "dropout": 0.0}
+ARGS = TrainingArgs(
+    batch_size=1,
+    iters=20,
+    max_seq_length=512,
+    steps_per_report=5,
+    steps_per_eval=10,
+    val_batches=10,
+    steps_per_save=20,
+    adapter_file=str(ADAPTERS / "adapters.safetensors"),
+)
+
+
+def response_loss(model, batch, lengths):
+    # Each token predicts the next one, so target positions start at 1.
+    logits = model(batch[:, :-1])
+    targets = batch[:, 1:]
+    positions = mx.arange(1, batch.shape[1])
+    start = lengths[:, 0:1]  # first assistant token
+    end = lengths[:, 1:2]    # first padding token
+    mask = (positions >= start) & (positions < end)
+    losses = nn.losses.cross_entropy(logits, targets)
+    count = mask.sum()
+    return (losses * mask).astype(mx.float32).sum() / count, count
+
+
+def load_split(path: Path, tokenizer) -> CacheDataset:
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    if not rows:
+        raise ValueError(f"Empty dataset: {path}")
+    dataset = CacheDataset(ChatDataset(rows, tokenizer, mask_prompt=True))
+    for index, row in enumerate(rows):
+        tokens, start = dataset[index]
+        if not 0 < start < len(tokens) <= ARGS.max_seq_length:
+            raise ValueError(f"Invalid length or mask in {path}, row {index + 1}")
+        answer = row["messages"][-1]["content"]
+        if tokenizer.decode(tokens[start:]) != answer + tokenizer.eos_token + "\n":
+            raise ValueError(f"Incorrect response boundary in {path}, row {index + 1}")
+    return dataset
+
+
+def setup():
+    if not MODEL.is_dir():
+        raise FileNotFoundError(MODEL)
+    model, tokenizer = load(str(MODEL))
+    splits = Path("data/splits")
+    train = load_split(splits / "train_sft.jsonl", tokenizer)
+    valid = load_split(splits / "validation_sft.jsonl", tokenizer)
+
+    mx.random.seed(42)
+    model.freeze()
+    linear_to_lora_layers(model, NUM_LAYERS, LORA)
+    ADAPTERS.mkdir(parents=True, exist_ok=True)
+    return model, train, valid
+
+
+if __name__ == "__main__":
+    model, train, valid = setup()
+    params = tree_flatten(model.trainable_parameters())
+    if not params or any(not name.endswith(("lora_a", "lora_b")) for name, _ in params):
+        raise ValueError("Expected only LoRA parameters to be trainable")
+    print("Trainable adapter parameters:", sum(p.size for _, p in params))
+    model.eval()
+    for name, dataset in [("train", train), ("validation", valid)]:
+        batches = iterate_batches(dataset, ARGS.batch_size, ARGS.max_seq_length, seed=42)
+        batch, lengths = next(batches)
+        loss, count = response_loss(model, batch, lengths)
+        start, end = lengths.tolist()[0]
+        if count.item() != end - start or not mx.isfinite(loss).item():
+            raise ValueError(f"Invalid masked loss for {name}")
+        print(name, len(dataset), "rows, sample loss", loss.item(), "response tokens", count.item())

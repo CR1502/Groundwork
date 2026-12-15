@@ -1,4 +1,4 @@
-"""Convert the training split into supervised fine-tuning conversations."""
+"""Convert one split at a time into supervised fine-tuning conversations."""
 
 import json
 from pathlib import Path
@@ -31,9 +31,7 @@ def make_conversation(row: dict) -> dict:
     }
 
 
-def prepare_training_data(splits: Path) -> None:
-    source = splits / "train.jsonl"
-    destination = splits / "train_sft.jsonl"
+def convert_split(source: Path, destination: Path) -> None:
     # Validate every row before replacing the previous training file.
     lines = []
     with source.open(encoding="utf-8") as file:
@@ -41,9 +39,18 @@ def prepare_training_data(splits: Path) -> None:
             conversation = make_conversation(json.loads(line))
             lines.append(json.dumps(conversation, ensure_ascii=False))
     if not lines:
-        raise ValueError("The training split is empty.")
+        raise ValueError("The split is empty.")
     destination.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def prepare_training_data(splits: Path) -> None:
+    convert_split(splits / "train.jsonl", splits / "train_sft.jsonl")
+
+
+def prepare_validation_data(splits: Path) -> None:
+    convert_split(splits / "validation.jsonl", splits / "validation_sft.jsonl")
 
 
 if __name__ == "__main__":
     prepare_training_data(Path("data/splits"))
+    prepare_validation_data(Path("data/splits"))

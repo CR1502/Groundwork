@@ -5,7 +5,11 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from groundwork.training.prepare import make_conversation, prepare_training_data
+from groundwork.training.prepare import (
+    make_conversation,
+    prepare_training_data,
+    prepare_validation_data,
+)
 
 
 @pytest.fixture
@@ -47,3 +51,35 @@ def test_inconsistent_status_rejected(row):
     row["output"]["status"] = "ok"
     with pytest.raises(ValidationError, match="requires_review"):
         make_conversation(row)
+
+
+def test_validation_stays_separate(tmp_path, row):
+    (tmp_path / "validation.jsonl").write_text(json.dumps(row) + "\n")
+    train = tmp_path / "train_sft.jsonl"
+    train.write_text("unchanged")
+    prepare_validation_data(tmp_path)
+    assert train.read_text() == "unchanged"
+    assert json.loads((tmp_path / "validation_sft.jsonl").read_text()) == make_conversation(row)
+
+
+def test_loss_ignores_prompt_and_padding():
+    import mlx.core as mx
+
+    from groundwork.training.finetune import response_loss
+
+    # All targets are token 0. Positions 2 and 3 are the response.
+    batch = mx.array([[0, 0, 0, 0, 0]])
+    lengths = mx.array([[2, 4]])
+    right = [10.0, 0.0]
+    wrong = [0.0, 10.0]
+
+    def score(predictions):
+        logits = mx.array([predictions])
+        loss, count = response_loss(lambda inputs: logits, batch, lengths)
+        assert count.item() == 2
+        return loss.item()
+
+    baseline = score([right, right, right, right])
+    assert score([wrong, right, right, wrong]) == pytest.approx(baseline)
+    assert score([right, wrong, right, right]) > baseline
+    assert score([right, right, wrong, right]) > baseline
