@@ -1,0 +1,38 @@
+{
+  "model_id": "c7597fc90b86",
+  "scoring": "Binary claim error detection on complete, schema-valid responses only. Each original sentence must occur exactly once. No retries.",
+  "standard": {
+    "model": "gemma4:12b",
+    "notes": 400,
+    "schema_valid_notes": 400,
+    "scorable_notes": 343,
+    "mean_seconds": 4.223590528642817,
+    "metrics_on_scorable_notes": {
+      "tp": 343,
+      "fp": 29,
+      "fn": 0,
+      "tn": 657,
+      "precision": 0.9220430107526881,
+      "recall": 1.0,
+      "f1": 0.9594405594405595
+    },
+    "reliability": 0.8575
+  },
+  "ood": {
+    "model": "gemma4:12b",
+    "notes": 400,
+    "schema_valid_notes": 400,
+    "scorable_notes": 386,
+    "mean_seconds": 4.811025013772159,
+    "metrics_on_scorable_notes": {
+      "tp": 384,
+      "fp": 159,
+      "fn": 0,
+      "tn": 615,
+      "precision": 0.7071823204419889,
+      "recall": 1.0,
+      "f1": 0.8284789644012944
+    },
+    "reliability": 0.965
+  }
+}
