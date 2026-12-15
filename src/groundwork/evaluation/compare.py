@@ -1,0 +1,129 @@
+"""Compare the original SmolLM2 and its 20-step adapter on validation notes."""
+
+import json
+from collections import Counter
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from groundwork.baselines.judge import check_reply, flagged
+from groundwork.evaluation.metrics import classification_metrics
+from groundwork.schemas import NoteInput, NoteOutput
+from groundwork.training.prepare import make_conversation
+
+REPLIES = Path("outputs/smollm2_comparison.jsonl")
+REPORT = Path("results/smollm2_comparison.json")
+
+
+def sample_notes():
+    rows = Path("data/splits/validation.jsonl").read_text().splitlines()
+    # Patients 833–852 were outside the pilot and training loss checks.
+    # Rotate through their four variants, using one note per patient.
+    return [json.loads(rows[128 + 4 * i + i % 4]) for i in range(20)]
+
+
+def generate_replies(rows):
+    from mlx_lm import generate, load
+    from mlx_lm.sample_utils import make_sampler
+
+    from groundwork.training.finetune import ADAPTERS, MODEL
+
+    model, tokenizer = load(str(MODEL))
+    prompts = []
+    for row in rows:
+        messages = make_conversation(row)["messages"][:2]
+        prompts.append(tokenizer.apply_chat_template(
+            messages, add_generation_prompt=True, return_dict=False
+        ))
+
+    REPLIES.parent.mkdir(parents=True, exist_ok=True)
+    with REPLIES.open("w", encoding="utf-8") as file:
+        for version in ("original", "lora"):
+            if version == "lora":
+                model, tokenizer = load(str(MODEL), adapter_path=str(ADAPTERS))
+            model.eval()
+            for row, prompt in zip(rows, prompts):
+                reply = generate(model, tokenizer, prompt=prompt, max_tokens=512,
+                                 sampler=make_sampler(temp=0.0))
+                record = {"version": version, "patient_id": row["patient_id"], "reply": reply}
+                print(json.dumps(record), file=file, flush=True)
+                print(version, row["patient_id"], len(reply), "characters", flush=True)
+
+
+def score(pairs):
+    """Score binary error flags only on complete predictions."""
+    if not pairs:
+        return None
+    tp = fp = fn = tn = 0
+    for gold, prediction in pairs:
+        expected = flagged(gold)
+        actual = flagged(prediction)
+        tp += len(actual & expected)
+        fp += len(actual - expected)
+        fn += len(expected - actual)
+        tn += len(set(prediction.supported_claims) - expected)
+    metrics = classification_metrics(tp, fp, fn, tn)
+    if not tp + fp:
+        metrics["precision"] = None
+    if not tp + fn:
+        metrics["recall"] = None
+    if not tp + fp + fn:
+        metrics["f1"] = None
+    return metrics
+
+
+def compare(rows, records):
+    notes = {row["patient_id"]: row for row in rows}
+    results = {"split": "validation", "patient_ids": list(notes), "max_tokens": 512,
+               "temperature": 0, "model": "SmolLM2-360M-Instruct", "adapter_steps": 20}
+    scorable = {}
+    for version in ("original", "lora"):
+        replies = [r for r in records if r["version"] == version]
+        if sorted(r["patient_id"] for r in replies) != sorted(notes) or len(notes) != len(rows):
+            raise ValueError("Expected exactly one prediction per patient per version")
+        pairs = {}
+        failures = Counter()
+        json_valid = schema_valid = 0
+        for record in replies:
+            patient = record["patient_id"]
+            row = notes[patient]
+            note = NoteInput.model_validate(row["input"])
+            reply = record["reply"]
+            try:
+                json.loads(reply)
+                json_valid += 1
+                NoteOutput.model_validate_json(reply)
+                schema_valid += 1
+                prediction = check_reply(note, reply)
+            except json.JSONDecodeError:
+                failures["invalid JSON"] += 1
+                continue
+            except ValidationError as error:
+                for problem in error.errors():
+                    field = ".".join(map(str, problem["loc"]))
+                    failures[f"{field} {problem['type']}"] += 1
+                continue
+            except ValueError:
+                failures["claim mismatch"] += 1
+                continue
+            pairs[patient] = (NoteOutput.model_validate(row["output"]), prediction)
+        scorable[version] = pairs
+        results[version] = {
+            "notes": len(rows), "valid_json": json_valid, "valid_schema": schema_valid,
+            "scorable": len(pairs), "reliability": len(pairs) / len(rows),
+            "validation_error_counts": dict(failures),
+            "metrics_on_scorable_notes": score(list(pairs.values())),
+        }
+
+    shared = sorted(scorable["original"].keys() & scorable["lora"].keys())
+    results["shared"] = {"patient_ids": shared}
+    for version, pairs in scorable.items():
+        results["shared"][version] = score([pairs[patient] for patient in shared])
+    return results
+
+
+if __name__ == "__main__":
+    rows = sample_notes()
+    generate_replies(rows)
+    records = [json.loads(line) for line in REPLIES.read_text().splitlines()]
+    REPORT.write_text(json.dumps(compare(rows, records), indent=2) + "\n")
