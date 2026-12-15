@@ -83,3 +83,29 @@ def test_loss_ignores_prompt_and_padding():
     assert score([wrong, right, right, wrong]) == pytest.approx(baseline)
     assert score([right, wrong, right, right]) > baseline
     assert score([right, right, wrong, right]) > baseline
+
+
+def test_validation_loss_weights_each_response_token_equally(monkeypatch):
+    from unittest.mock import Mock
+
+    import mlx.core as mx
+
+    from groundwork.training import prototype
+
+    model = Mock()
+    batches = [(mx.array(1.0), mx.array(3)), (mx.array(3.0), mx.array(1))]
+    monkeypatch.setattr(prototype, "response_loss", lambda model, loss, count: (loss, count))
+    assert prototype.validation_loss(model, batches) == pytest.approx(1.5)
+    model.eval.assert_called_once()
+    model.train.assert_called_once()
+
+
+def test_prototype_preserves_existing_report(tmp_path, monkeypatch):
+    from groundwork.training import prototype
+
+    report = tmp_path / "results.json"
+    report.write_text("previous run")
+    monkeypatch.setattr(prototype, "REPORT", report)
+    with pytest.raises(FileExistsError):
+        prototype.run()
+    assert report.read_text() == "previous run"
