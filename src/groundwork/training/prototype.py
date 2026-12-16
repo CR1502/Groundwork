@@ -1,4 +1,4 @@
-"""Run a SmolLM2 experiment and verify the saved LoRA adapter."""
+"""Run a local LoRA experiment and verify the saved LoRA adapter."""
 
 import argparse
 import json
@@ -14,7 +14,7 @@ from mlx_lm import load
 from mlx_lm.tuner.trainer import iterate_batches
 
 from groundwork.training.finetune import (
-    ADAPTERS, ARGS, LEARNING_RATE, LORA, MODEL, NUM_LAYERS, response_loss, setup,
+    ADAPTERS, ARGS, LEARNING_RATE, LORA, MODELS, NUM_LAYERS, response_loss, setup,
 )
 
 REPORT = Path("results/smollm2_prototype.json")
@@ -33,20 +33,25 @@ def validation_loss(model, batches):
     return total / tokens
 
 
-def adapter_directory(steps):
-    return ADAPTERS if steps == 20 else ADAPTERS.with_name(f"smollm2_{steps}")
+def adapter_directory(steps, name="smollm2"):
+    if name == "smollm2" and steps == 20:
+        return ADAPTERS
+    return ADAPTERS.with_name(f"{name}_{steps}")
 
 
-def run(steps=ARGS.iters):
-    directory = adapter_directory(steps)
-    report_path = REPORT if steps == 20 else REPORT.with_name(f"smollm2_prototype_{steps}.json")
+def run(steps=ARGS.iters, name="smollm2"):
+    model_path = MODELS[name]
+    directory = adapter_directory(steps, name)
+    report_path = REPORT.with_name(f"{name}_prototype_{steps}.json")
+    if name == "smollm2" and steps == 20:
+        report_path = REPORT
     weights = directory / "adapters.safetensors"
     config = directory / "adapter_config.json"
     if any(path.exists() for path in (weights, config, report_path)):
         raise FileExistsError("This prototype already has saved outputs.")
 
     directory.mkdir(parents=True, exist_ok=True)
-    model, train, valid = setup()
+    model, train, valid = setup(name)
     params = tree_flatten(model.trainable_parameters())
     if not params or any(not key.endswith(("lora_a", "lora_b")) for key, _ in params):
         raise ValueError("Only LoRA adapters should be trainable.")
@@ -92,14 +97,18 @@ def run(steps=ARGS.iters):
     prompt = batch[:, :lengths[0, 0].item()]
     model.eval()
     expected = model(prompt)[:, -1, :]
-    restored, _ = load(str(MODEL), adapter_path=str(directory))
+    # Release the training model before loading a fresh copy on unified memory.
+    mx.eval(expected)
+    del model, optimizer, loss_and_grad, gradients
+    mx.clear_cache()
+    restored, _ = load(str(model_path), adapter_path=str(directory))
     restored.eval()
     actual = restored(prompt)[:, -1, :]
     if not mx.allclose(expected, actual).item():
         raise ValueError("Reloaded predictions differ from the trained model.")
 
     report = {
-        "model": MODEL.name, "seed": 42, "optimizer": "Adam",
+        "model": model_path.name, "seed": 42, "optimizer": "Adam",
         "learning_rate": LEARNING_RATE, "batch_size": ARGS.batch_size,
         "steps": steps, "validation_batches": len(fixed), **settings,
         "trainable_parameters": sum(p.size for _, p in params),
@@ -114,5 +123,7 @@ def run(steps=ARGS.iters):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--model", choices=MODELS, default="smollm2")
     parser.add_argument("--steps", type=int, choices=[20, 200], default=20)
-    run(parser.parse_args().steps)
+    args = parser.parse_args()
+    run(args.steps, args.model)

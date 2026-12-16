@@ -164,3 +164,16 @@ def test_local_qwen_masks_empty_thinking_block(row):
     assert prompt.count("/no_think") == 1
     assert prompt.endswith("<think>\n\n</think>\n\n")
     assert tokenizer.decode(tokens[start:]) == chat["messages"][-1]["content"] + "<|im_end|>\n"
+
+
+def test_qwen_run_keeps_smollm2_outputs_separate(tmp_path, monkeypatch):
+    from groundwork.training import prototype
+
+    monkeypatch.setattr(prototype, "ADAPTERS", tmp_path / "smollm2")
+    monkeypatch.setattr(prototype, "REPORT", tmp_path / "smollm2_prototype.json")
+    assert prototype.adapter_directory(200, "qwen3") == tmp_path / "qwen3_200"
+    report = tmp_path / "qwen3_prototype_200.json"
+    report.write_text("previous run")
+    with pytest.raises(FileExistsError):
+        prototype.run(200, "qwen3")
+    assert report.read_text() == "previous run"
