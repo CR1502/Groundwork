@@ -64,3 +64,24 @@ def test_extended_comparison_records_step_count():
     result = compare([row], records, steps=200)
     assert result["adapter_steps"] == 200
     assert result["shared"]["lora"]["f1"] == 1
+
+
+def test_untuned_qwen_summary_counts_invalid_replies_and_all_timings():
+    from groundwork.evaluation.qwen_baseline import summarize
+
+    rows = [example("A"), example("B"), example("C")]
+    replies = [json.dumps(rows[0]["output"]), "{}", "invalid"]
+    records = [
+        {"patient_id": row["patient_id"], "reply": reply, "seconds": seconds,
+         "mlx_peak_bytes": 100 + i}
+        for i, (row, reply, seconds) in enumerate(zip(rows, replies, [1, 2, 6]))
+    ]
+    result = summarize(rows, records)
+    assert result["adapter_steps"] == 0
+    assert result["valid_json"] == 2
+    assert result["valid_schema"] == result["scorable"] == 1
+    assert result["reliability"] == 1 / 3
+    assert result["metrics_on_scorable_notes"]["tp"] == 1
+    assert result["mean_generation_seconds"] == 3
+    assert result["median_generation_seconds"] == 2
+    assert result["mlx_peak_bytes"] == 102

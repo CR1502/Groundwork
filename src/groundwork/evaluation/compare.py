@@ -74,48 +74,52 @@ def score(pairs):
     return metrics
 
 
-def compare(rows, records, steps=20):
+def score_replies(rows, replies):
+    """Validate one set of predictions and keep complete pairs for comparison."""
     notes = {row["patient_id"]: row for row in rows}
-    results = {"split": "validation", "patient_ids": list(notes), "max_tokens": 512,
+    if sorted(r["patient_id"] for r in replies) != sorted(notes) or len(notes) != len(rows):
+        raise ValueError("Expected exactly one prediction per patient per version")
+    pairs = {}
+    failures = Counter()
+    json_valid = schema_valid = 0
+    for record in replies:
+        patient = record["patient_id"]
+        row = notes[patient]
+        note = NoteInput.model_validate(row["input"])
+        reply = record["reply"]
+        try:
+            json.loads(reply)
+            json_valid += 1
+            NoteOutput.model_validate_json(reply)
+            schema_valid += 1
+            prediction = check_reply(note, reply)
+        except json.JSONDecodeError:
+            failures["invalid JSON"] += 1
+            continue
+        except ValidationError as error:
+            for problem in error.errors():
+                field = ".".join(map(str, problem["loc"]))
+                failures[f"{field} {problem['type']}"] += 1
+            continue
+        except ValueError:
+            failures["claim mismatch"] += 1
+            continue
+        pairs[patient] = (NoteOutput.model_validate(row["output"]), prediction)
+    return {
+        "notes": len(rows), "valid_json": json_valid, "valid_schema": schema_valid,
+        "scorable": len(pairs), "reliability": len(pairs) / len(rows),
+        "validation_error_counts": dict(failures),
+        "metrics_on_scorable_notes": score(list(pairs.values())),
+    }, pairs
+
+
+def compare(rows, records, steps=20):
+    results = {"split": "validation", "patient_ids": [row["patient_id"] for row in rows], "max_tokens": 512,
                "temperature": 0, "model": "SmolLM2-360M-Instruct", "adapter_steps": steps}
     scorable = {}
     for version in ("original", "lora"):
         replies = [r for r in records if r["version"] == version]
-        if sorted(r["patient_id"] for r in replies) != sorted(notes) or len(notes) != len(rows):
-            raise ValueError("Expected exactly one prediction per patient per version")
-        pairs = {}
-        failures = Counter()
-        json_valid = schema_valid = 0
-        for record in replies:
-            patient = record["patient_id"]
-            row = notes[patient]
-            note = NoteInput.model_validate(row["input"])
-            reply = record["reply"]
-            try:
-                json.loads(reply)
-                json_valid += 1
-                NoteOutput.model_validate_json(reply)
-                schema_valid += 1
-                prediction = check_reply(note, reply)
-            except json.JSONDecodeError:
-                failures["invalid JSON"] += 1
-                continue
-            except ValidationError as error:
-                for problem in error.errors():
-                    field = ".".join(map(str, problem["loc"]))
-                    failures[f"{field} {problem['type']}"] += 1
-                continue
-            except ValueError:
-                failures["claim mismatch"] += 1
-                continue
-            pairs[patient] = (NoteOutput.model_validate(row["output"]), prediction)
-        scorable[version] = pairs
-        results[version] = {
-            "notes": len(rows), "valid_json": json_valid, "valid_schema": schema_valid,
-            "scorable": len(pairs), "reliability": len(pairs) / len(rows),
-            "validation_error_counts": dict(failures),
-            "metrics_on_scorable_notes": score(list(pairs.values())),
-        }
+        results[version], scorable[version] = score_replies(rows, replies)
 
     shared = sorted(scorable["original"].keys() & scorable["lora"].keys())
     results["shared"] = {"patient_ids": shared}
