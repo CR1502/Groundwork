@@ -1,4 +1,4 @@
-"""Run untuned Qwen3 locally on the same validation notes as SmolLM2."""
+"""Run Qwen3 on validation notes with or without a local adapter."""
 
 import json
 from pathlib import Path
@@ -12,7 +12,7 @@ REPLIES = Path("outputs/qwen3_mlx_baseline.jsonl")
 REPORT = Path("results/qwen3_mlx_baseline.json")
 
 
-def generate_replies(rows):
+def generate_replies(rows, destination=REPLIES, adapter=None):
     import mlx.core as mx
     from mlx_lm import generate, load
     from mlx_lm.sample_utils import make_sampler
@@ -22,11 +22,11 @@ def generate_replies(rows):
     path = MODELS["qwen3"]
     if not path.is_dir():
         raise FileNotFoundError(path)
-    model, tokenizer = load(str(path))
+    model, tokenizer = load(str(path), adapter_path=str(adapter) if adapter else None)
     model.eval()
     sampler = make_sampler(temp=0.0)
-    REPLIES.parent.mkdir(parents=True, exist_ok=True)
-    with REPLIES.open("x", encoding="utf-8") as file:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("x", encoding="utf-8") as file:
         for row in rows:
             # Only the system and user messages go to the model.
             messages = make_conversation(row)["messages"][:2]
@@ -35,18 +35,18 @@ def generate_replies(rows):
             reply = generate(model, tokenizer, prompt=prompt, sampler=sampler, max_tokens=512)
             seconds = perf_counter() - start
             record = {
-                "patient_id": row["patient_id"], "version": "original",
+                "patient_id": row["patient_id"], "version": "lora" if adapter else "original",
                 "reply": reply, "seconds": seconds, "mlx_peak_bytes": mx.get_peak_memory(),
             }
             print(json.dumps(record), file=file, flush=True)
             print(row["patient_id"], round(seconds, 2), "seconds", flush=True)
 
 
-def summarize(rows, records):
+def summarize(rows, records, steps=0):
     scores, _ = score_replies(rows, records)
     times = [record["seconds"] for record in records]
     return {
-        "model": "Qwen3-1.7B", "framework": "MLX", "adapter_steps": 0,
+        "model": "Qwen3-1.7B", "framework": "MLX", "adapter_steps": steps,
         "split": "validation", "patient_ids": [row["patient_id"] for row in rows],
         "temperature": 0, "max_tokens": 512, "enable_thinking": False,
         "mean_generation_seconds": mean(times), "median_generation_seconds": median(times),

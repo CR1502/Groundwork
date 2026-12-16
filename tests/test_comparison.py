@@ -85,3 +85,38 @@ def test_untuned_qwen_summary_counts_invalid_replies_and_all_timings():
     assert result["mean_generation_seconds"] == 3
     assert result["median_generation_seconds"] == 2
     assert result["mlx_peak_bytes"] == 102
+
+
+def test_wrong_error_category_counts_as_detection_but_not_category_match():
+    from groundwork.evaluation.qwen_comparison import comparison
+
+    row = example("A")
+    wrong = dict(row["output"], contradicted_claims=[],
+                 unsupported_claims=[{"claim": "Cough.", "reason": "Missing."}])
+    metadata = {"patient_id": "A", "seconds": 1, "mlx_peak_bytes": 100}
+    original = [dict(metadata, version="original", reply="{}")]
+    tuned = [dict(metadata, version="lora", reply=json.dumps(wrong))]
+    report = comparison([row], original, tuned)
+    assert report["shared_scorable_patients"] == []
+    assert report["original"]["categories_on_scorable_notes"]["accuracy"] is None
+    assert report["lora"]["metrics_on_scorable_notes"]["f1"] == 1
+    categories = report["lora"]["categories_on_scorable_notes"]
+    assert categories["accuracy"] == 0
+    assert categories["actual_by_predicted"]["contradicted"]["unsupported"] == 1
+    with pytest.raises(ValueError, match="original"):
+        comparison([row], tuned, original)
+
+
+def test_rewritten_claim_excluded_from_category_accuracy():
+    from groundwork.evaluation.qwen_comparison import comparison
+
+    rows = [example("A"), example("B")]
+    metadata = {"seconds": 1, "mlx_peak_bytes": 100}
+    original = [dict(metadata, patient_id=r["patient_id"], version="original",
+                     reply=json.dumps(r["output"])) for r in rows]
+    tuned = [dict(r, version="lora") for r in original]
+    tuned[1]["reply"] = tuned[1]["reply"].replace("Cough.", "Coughing.")
+    report = comparison(rows, original, tuned)
+    assert report["shared_scorable_patients"] == ["A"]
+    assert report["lora"]["reliability"] == 0.5
+    assert report["lora"]["categories_on_scorable_notes"]["total"] == 1

@@ -1,0 +1,150 @@
+{
+  "original": {
+    "model": "Qwen3-1.7B",
+    "framework": "MLX",
+    "adapter_steps": 0,
+    "split": "validation",
+    "patient_ids": [
+      "patient-0833",
+      "patient-0834",
+      "patient-0835",
+      "patient-0836",
+      "patient-0837",
+      "patient-0838",
+      "patient-0839",
+      "patient-0840",
+      "patient-0841",
+      "patient-0842",
+      "patient-0843",
+      "patient-0844",
+      "patient-0845",
+      "patient-0846",
+      "patient-0847",
+      "patient-0848",
+      "patient-0849",
+      "patient-0850",
+      "patient-0851",
+      "patient-0852"
+    ],
+    "temperature": 0,
+    "max_tokens": 512,
+    "enable_thinking": false,
+    "mean_generation_seconds": 4.707275362405926,
+    "median_generation_seconds": 4.836406896036351,
+    "mlx_peak_bytes": 3762801640,
+    "notes": 20,
+    "valid_json": 20,
+    "valid_schema": 0,
+    "scorable": 0,
+    "reliability": 0.0,
+    "validation_error_counts": {
+      "status missing": 13,
+      "unsupported_claims missing": 18,
+      "contradicted_claims missing": 18,
+      "supported_claims missing": 18,
+      "note extra_forbidden": 15,
+      "confidence missing": 11,
+      "note_sentences extra_forbidden": 5,
+      "reasons extra_forbidden": 2,
+      "claims extra_forbidden": 3,
+      "claim_analysis extra_forbidden": 2
+    },
+    "metrics_on_scorable_notes": null,
+    "categories_on_scorable_notes": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null,
+      "actual_by_predicted": {
+        "supported": {
+          "supported": 0,
+          "unsupported": 0,
+          "contradicted": 0
+        },
+        "unsupported": {
+          "supported": 0,
+          "unsupported": 0,
+          "contradicted": 0
+        },
+        "contradicted": {
+          "supported": 0,
+          "unsupported": 0,
+          "contradicted": 0
+        }
+      }
+    }
+  },
+  "lora": {
+    "model": "Qwen3-1.7B",
+    "framework": "MLX",
+    "adapter_steps": 200,
+    "split": "validation",
+    "patient_ids": [
+      "patient-0833",
+      "patient-0834",
+      "patient-0835",
+      "patient-0836",
+      "patient-0837",
+      "patient-0838",
+      "patient-0839",
+      "patient-0840",
+      "patient-0841",
+      "patient-0842",
+      "patient-0843",
+      "patient-0844",
+      "patient-0845",
+      "patient-0846",
+      "patient-0847",
+      "patient-0848",
+      "patient-0849",
+      "patient-0850",
+      "patient-0851",
+      "patient-0852"
+    ],
+    "temperature": 0,
+    "max_tokens": 512,
+    "enable_thinking": false,
+    "mean_generation_seconds": 2.0055401626887033,
+    "median_generation_seconds": 1.9722503125085495,
+    "mlx_peak_bytes": 4057223596,
+    "notes": 20,
+    "valid_json": 20,
+    "valid_schema": 20,
+    "scorable": 13,
+    "reliability": 0.65,
+    "validation_error_counts": {
+      "claim mismatch": 7
+    },
+    "metrics_on_scorable_notes": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 27,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "categories_on_scorable_notes": {
+      "correct": 39,
+      "total": 39,
+      "accuracy": 1.0,
+      "actual_by_predicted": {
+        "supported": {
+          "supported": 27,
+          "unsupported": 0,
+          "contradicted": 0
+        },
+        "unsupported": {
+          "supported": 0,
+          "unsupported": 5,
+          "contradicted": 0
+        },
+        "contradicted": {
+          "supported": 0,
+          "unsupported": 0,
+          "contradicted": 7
+        }
+      }
+    }
+  },
+  "shared_scorable_patients": []
+}
