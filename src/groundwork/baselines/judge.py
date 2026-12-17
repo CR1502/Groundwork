@@ -34,11 +34,15 @@ Source: {note.source}
 Generated note: {note.generated_note}"""
 
 
-def predict(note: NoteInput, cache: Path, model: str) -> dict:
-    payload = chat_request(model, make_prompt(note))
+def cache_path(payload, cache: Path) -> Path:
     # A different prompt, schema, model or setting gets a different cache entry.
     key = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
-    path = cache / f"{key}.json"
+    return cache / f"{key}.json"
+
+
+def predict(note: NoteInput, cache: Path, model: str) -> dict:
+    payload = chat_request(model, make_prompt(note))
+    path = cache_path(payload, cache)
     if path.exists():
         return json.loads(path.read_text())
 

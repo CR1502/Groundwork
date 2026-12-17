@@ -1,0 +1,423 @@
+{
+  "experiment": "456fefde7d0e8d15461388881b6cdc702cd87d4951bc12f9b24e11dc6ea1f2fb",
+  "adapter": "Qwen3-1.7B BF16 MLX, 200 LoRA steps, temperature 0, 512 token limit, thinking disabled",
+  "scoring": "Binary and category metrics use only schema-valid model replies copying every claim exactly once. End-to-end requires all categories and status correct over all notes. Explanations and confidence quality are ungraded. The overlap rule only produces binary flags.",
+  "comparison": "Scorable subsets differ. Ollama used different prompts, quantization and constrained decoding. MLX peak allocation is cumulative within a process. Ollama resident size is a different measurement. Null means undefined or unavailable.",
+  "models": {
+    "gemma4:12b": {
+      "standard": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 400,
+        "scorable": 343,
+        "reliability": 0.8575,
+        "validation_error_counts": {
+          "claim mismatch": 57
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 343,
+          "fp": 29,
+          "fn": 0,
+          "tn": 657,
+          "precision": 0.9220430107526881,
+          "recall": 1.0,
+          "f1": 0.9594405594405595
+        },
+        "categories_on_scorable_notes": {
+          "correct": 996,
+          "total": 1029,
+          "accuracy": 0.967930029154519,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 657,
+              "unsupported": 29,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 199,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 4,
+              "contradicted": 140
+            }
+          }
+        },
+        "fully_correct_notes": 310,
+        "end_to_end_accuracy": 0.775,
+        "mean_seconds": 4.223590528642817,
+        "median_seconds": 4.2098874374933075,
+        "mlx_peak_bytes": null,
+        "ollama_size_bytes_after_split": null
+      },
+      "ood": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 400,
+        "scorable": 386,
+        "reliability": 0.965,
+        "validation_error_counts": {
+          "claim mismatch": 14
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 384,
+          "fp": 159,
+          "fn": 0,
+          "tn": 615,
+          "precision": 0.7071823204419889,
+          "recall": 1.0,
+          "f1": 0.8284789644012944
+        },
+        "categories_on_scorable_notes": {
+          "correct": 971,
+          "total": 1158,
+          "accuracy": 0.8385146804835925,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 615,
+              "unsupported": 159,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 169,
+              "contradicted": 28
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 187
+            }
+          }
+        },
+        "fully_correct_notes": 227,
+        "end_to_end_accuracy": 0.5675,
+        "mean_seconds": 4.811025013772159,
+        "median_seconds": 4.799896729527973,
+        "mlx_peak_bytes": null,
+        "ollama_size_bytes_after_split": null
+      },
+      "standard_minus_ood_f1_points": 13.096159503926508
+    },
+    "hf.co/unsloth/SmolLM2-360M-Instruct-GGUF:Q4_K_M": {
+      "standard": {
+        "notes": 400,
+        "valid_json": 229,
+        "valid_schema": 229,
+        "scorable": 180,
+        "reliability": 0.45,
+        "validation_error_counts": {
+          "invalid JSON": 171,
+          "claim mismatch": 49
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 170,
+          "tn": 370,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "categories_on_scorable_notes": {
+          "correct": 370,
+          "total": 540,
+          "accuracy": 0.6851851851851852,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 370,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 102,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 68,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 52,
+        "end_to_end_accuracy": 0.13,
+        "mean_seconds": 1.6078339798087837,
+        "median_seconds": 0.5837706249731127,
+        "mlx_peak_bytes": null,
+        "ollama_size_bytes_after_split": 386777742
+      },
+      "ood": {
+        "notes": 400,
+        "valid_json": 285,
+        "valid_schema": 285,
+        "scorable": 51,
+        "reliability": 0.1275,
+        "validation_error_counts": {
+          "claim mismatch": 234,
+          "invalid JSON": 115
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 40,
+          "tn": 113,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "categories_on_scorable_notes": {
+          "correct": 113,
+          "total": 153,
+          "accuracy": 0.738562091503268,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 113,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 18,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 22,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 18,
+        "end_to_end_accuracy": 0.045,
+        "mean_seconds": 1.1951075322607358,
+        "median_seconds": 0.5113733330217656,
+        "mlx_peak_bytes": null,
+        "ollama_size_bytes_after_split": 386777742
+      },
+      "standard_minus_ood_f1_points": 0.0
+    },
+    "hf.co/unsloth/Qwen3-1.7B-GGUF:Q4_K_M": {
+      "standard": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 177,
+        "scorable": 92,
+        "reliability": 0.23,
+        "validation_error_counts": {
+          " value_error": 223,
+          "claim mismatch": 85
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 12,
+          "tn": 261,
+          "precision": 0.6666666666666666,
+          "recall": 0.14285714285714285,
+          "f1": 0.23529411764705882
+        },
+        "categories_on_scorable_notes": {
+          "correct": 262,
+          "total": 276,
+          "accuracy": 0.9492753623188406,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 261,
+              "unsupported": 1,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 3,
+              "unsupported": 1,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 9,
+              "unsupported": 1,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 79,
+        "end_to_end_accuracy": 0.1975,
+        "mean_seconds": 1.3287551769631682,
+        "median_seconds": 1.318683207995491,
+        "mlx_peak_bytes": null,
+        "ollama_size_bytes_after_split": 1412043897
+      },
+      "ood": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 124,
+        "scorable": 3,
+        "reliability": 0.0075,
+        "validation_error_counts": {
+          "claim mismatch": 121,
+          " value_error": 276
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 9,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "categories_on_scorable_notes": {
+          "correct": 9,
+          "total": 9,
+          "accuracy": 1.0,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 9,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 3,
+        "end_to_end_accuracy": 0.0075,
+        "mean_seconds": 1.2873141224049323,
+        "median_seconds": 1.322021833009785,
+        "mlx_peak_bytes": null,
+        "ollama_size_bytes_after_split": 1412043897
+      },
+      "standard_minus_ood_f1_points": null
+    },
+    "qwen3_200_mlx": {
+      "standard": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 400,
+        "scorable": 319,
+        "reliability": 0.7975,
+        "validation_error_counts": {
+          "claim mismatch": 81
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 290,
+          "fp": 0,
+          "fn": 15,
+          "tn": 652,
+          "precision": 1.0,
+          "recall": 0.9508196721311475,
+          "f1": 0.9747899159663865
+        },
+        "categories_on_scorable_notes": {
+          "correct": 942,
+          "total": 957,
+          "accuracy": 0.9843260188087775,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 652,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 146,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 15,
+              "unsupported": 0,
+              "contradicted": 144
+            }
+          }
+        },
+        "fully_correct_notes": 304,
+        "end_to_end_accuracy": 0.76,
+        "mean_seconds": 1.972874678203516,
+        "median_seconds": 1.9854231665085535,
+        "mlx_peak_bytes": 4052665252
+      },
+      "ood": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 400,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "claim mismatch": 400
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0,
+        "mean_seconds": 2.1307310177174803,
+        "median_seconds": 2.19573879201198,
+        "mlx_peak_bytes": 4161424740
+      },
+      "standard_minus_ood_f1_points": null
+    },
+    "overlap": {
+      "standard": {
+        "metrics_on_scorable_notes": {
+          "tp": 292,
+          "fp": 108,
+          "fn": 108,
+          "tn": 692,
+          "precision": 0.73,
+          "recall": 0.73,
+          "f1": 0.7299999999999999
+        },
+        "end_to_end_accuracy": null,
+        "notes": 400,
+        "scorable": 400,
+        "reliability": 1.0
+      },
+      "ood": {
+        "metrics_on_scorable_notes": {
+          "tp": 124,
+          "fp": 0,
+          "fn": 276,
+          "tn": 800,
+          "precision": 1.0,
+          "recall": 0.31,
+          "f1": 0.47328244274809156
+        },
+        "end_to_end_accuracy": null,
+        "notes": 400,
+        "scorable": 400,
+        "reliability": 1.0
+      },
+      "standard_minus_ood_f1_points": 25.67175572519083
+    }
+  }
+}

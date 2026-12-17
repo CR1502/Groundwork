@@ -74,17 +74,19 @@ def score(pairs):
     return metrics
 
 
-def score_replies(rows, replies):
+def score_replies(rows, replies, key="patient_id"):
     """Validate one set of predictions and keep complete pairs for comparison."""
-    notes = {row["patient_id"]: row for row in rows}
-    if sorted(r["patient_id"] for r in replies) != sorted(notes) or len(notes) != len(rows):
+    notes = {row[key]: row for row in rows}
+    if sorted(r[key] for r in replies) != sorted(notes) or len(notes) != len(rows):
+        if key != "patient_id":
+            raise ValueError("Expected exactly one prediction per note")
         raise ValueError("Expected exactly one prediction per patient per version")
     pairs = {}
     failures = Counter()
     json_valid = schema_valid = 0
     for record in replies:
-        patient = record["patient_id"]
-        row = notes[patient]
+        identifier = record[key]
+        row = notes[identifier]
         note = NoteInput.model_validate(row["input"])
         reply = record["reply"]
         try:
@@ -104,7 +106,7 @@ def score_replies(rows, replies):
         except ValueError:
             failures["claim mismatch"] += 1
             continue
-        pairs[patient] = (NoteOutput.model_validate(row["output"]), prediction)
+        pairs[identifier] = (NoteOutput.model_validate(row["output"]), prediction)
     return {
         "notes": len(rows), "valid_json": json_valid, "valid_schema": schema_valid,
         "scorable": len(pairs), "reliability": len(pairs) / len(rows),

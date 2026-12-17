@@ -120,3 +120,52 @@ def test_rewritten_claim_excluded_from_category_accuracy():
     assert report["shared_scorable_patients"] == ["A"]
     assert report["lora"]["reliability"] == 0.5
     assert report["lora"]["categories_on_scorable_notes"]["total"] == 1
+
+
+def test_benchmark_counts_every_variant_and_requires_correct_category():
+    from groundwork.evaluation.benchmark import summarize
+
+    rows = [example("A") for _ in range(4)]
+    gold = rows[0]["output"]
+    wrong_label = dict(gold, contradicted_claims=[],
+                       unsupported_claims=[{"claim": "Cough.", "reason": "Unknown."}])
+    rewritten = dict(gold, contradicted_claims=[{"claim": "Coughing.", "source_says": "No cough."}])
+    replies = [json.dumps(dict(gold, confidence="low")), json.dumps(wrong_label),
+               json.dumps(rewritten), "{"]
+    result = summarize(rows, [{"reply": reply, "seconds": 1} for reply in replies])
+    assert result["valid_json"] == result["valid_schema"] == 3
+    assert result["reliability"] == 0.5
+    assert result["metrics_on_scorable_notes"]["f1"] == 1
+    assert result["categories_on_scorable_notes"]["accuracy"] == 0.5
+    assert result["end_to_end_accuracy"] == 0.25
+
+
+def test_benchmark_no_scorable_notes():
+    from groundwork.evaluation.benchmark import f1_gap, summarize
+
+    result = summarize([example("A")], [{"reply": "{}", "seconds": 1}])
+    assert result["metrics_on_scorable_notes"] is None
+    assert result["categories_on_scorable_notes"]["accuracy"] is None
+    assert result["end_to_end_accuracy"] == 0
+    assert f1_gap({"standard": result, "ood": result}) is None
+
+
+def test_benchmark_resumes_by_input(tmp_path, monkeypatch):
+    from groundwork.evaluation import benchmark
+
+    rows = [example("A"), example("A")]
+    rows[1]["input"]["source"] = "Denies cough."
+    calls = []
+
+    def predict(rows, adapter):
+        for row in rows:
+            calls.append(row)
+            yield {"patient_id": "A", "version": "lora", "reply": row["input"]["source"]}
+
+    monkeypatch.setattr(benchmark, "predict_rows", predict)
+    benchmark.generate_missing(rows[:1], tmp_path)
+    benchmark.generate_missing(rows, tmp_path)
+    benchmark.generate_missing(rows, tmp_path)
+    assert calls == rows
+    records = benchmark.load_cached(rows, tmp_path, "lora")
+    assert [r["reply"] for r in records] == ["No cough.", "Denies cough."]

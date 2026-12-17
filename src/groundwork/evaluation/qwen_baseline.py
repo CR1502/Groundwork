@@ -1,4 +1,4 @@
-"""Run Qwen3 on validation notes with or without a local adapter."""
+"""Run Qwen3 on local notes with or without a local adapter."""
 
 import json
 from pathlib import Path
@@ -12,7 +12,7 @@ REPLIES = Path("outputs/qwen3_mlx_baseline.jsonl")
 REPORT = Path("results/qwen3_mlx_baseline.json")
 
 
-def generate_replies(rows, destination=REPLIES, adapter=None):
+def predict_rows(rows, adapter=None):
     import mlx.core as mx
     from mlx_lm import generate, load
     from mlx_lm.sample_utils import make_sampler
@@ -25,21 +25,26 @@ def generate_replies(rows, destination=REPLIES, adapter=None):
     model, tokenizer = load(str(path), adapter_path=str(adapter) if adapter else None)
     model.eval()
     sampler = make_sampler(temp=0.0)
+    for row in rows:
+        # Only the system and user messages go to the model.
+        messages = make_conversation(row)["messages"][:2]
+        prompt = qwen_tokens(tokenizer, messages, add_generation_prompt=True)
+        start = perf_counter()
+        reply = generate(model, tokenizer, prompt=prompt, sampler=sampler, max_tokens=512)
+        seconds = perf_counter() - start
+        record = {
+            "patient_id": row["patient_id"], "version": "lora" if adapter else "original",
+            "reply": reply, "seconds": seconds, "mlx_peak_bytes": mx.get_peak_memory(),
+        }
+        yield record
+
+
+def generate_replies(rows, destination=REPLIES, adapter=None):
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("x", encoding="utf-8") as file:
-        for row in rows:
-            # Only the system and user messages go to the model.
-            messages = make_conversation(row)["messages"][:2]
-            prompt = qwen_tokens(tokenizer, messages, add_generation_prompt=True)
-            start = perf_counter()
-            reply = generate(model, tokenizer, prompt=prompt, sampler=sampler, max_tokens=512)
-            seconds = perf_counter() - start
-            record = {
-                "patient_id": row["patient_id"], "version": "lora" if adapter else "original",
-                "reply": reply, "seconds": seconds, "mlx_peak_bytes": mx.get_peak_memory(),
-            }
+        for record in predict_rows(rows, adapter):
             print(json.dumps(record), file=file, flush=True)
-            print(row["patient_id"], round(seconds, 2), "seconds", flush=True)
+            print(record["patient_id"], round(record["seconds"], 2), "seconds", flush=True)
 
 
 def summarize(rows, records, steps=0):
