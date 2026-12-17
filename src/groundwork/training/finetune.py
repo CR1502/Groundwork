@@ -30,7 +30,8 @@ ARGS = TrainingArgs(
 )
 
 
-def response_loss(model, batch, lengths):
+def response_token_losses(model, batch, lengths):
+    """Return negative log probabilities, zeroing prompt and padding positions."""
     # Each token predicts the next one, so target positions start at 1.
     logits = model(batch[:, :-1])
     targets = batch[:, 1:]
@@ -39,8 +40,12 @@ def response_loss(model, batch, lengths):
     end = lengths[:, 1:2]    # first padding token
     mask = (positions >= start) & (positions < end)
     losses = nn.losses.cross_entropy(logits, targets)
-    count = mask.sum()
-    return (losses * mask).astype(mx.float32).sum() / count, count
+    return (losses * mask).astype(mx.float32), mask.sum()
+
+
+def response_loss(model, batch, lengths):
+    losses, count = response_token_losses(model, batch, lengths)
+    return losses.sum() / count, count
 
 
 def qwen_tokens(tokenizer, messages, *, add_generation_prompt):
