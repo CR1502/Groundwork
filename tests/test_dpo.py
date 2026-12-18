@@ -45,3 +45,29 @@ def test_beta_must_be_positive():
     scores = mx.array([-1.0])
     with pytest.raises(ValueError, match="beta"):
         dpo_loss(scores, scores, scores, scores, beta=0)
+
+
+def test_pair_loss_uses_both_reference_scores_and_response_masks():
+    from groundwork.training.train_dpo import BETA, pair_loss
+
+    def uniform(batch):
+        return mx.zeros((*batch.shape, 2))
+
+    chosen = (mx.array([[0, 1, 0]]), mx.array([[2, 3]]), mx.array([-1.0]))
+    rejected = (mx.array([[1, 0, 1, 0]]), mx.array([[2, 4]]), mx.array([-3.0]))
+    expected = math.log1p(math.exp(-BETA * (math.log(2) - 2)))
+    assert pair_loss(uniform, [chosen, rejected]).item() == pytest.approx(expected)
+
+
+def test_training_rejects_stale_reference_scores(tmp_path, monkeypatch):
+    from groundwork.training import train_dpo
+    import json
+
+    train = tmp_path / "train.jsonl"
+    train.write_text("{}\n")
+    cache = tmp_path / "scores.json"
+    cache.write_text(json.dumps({"identity": {}, "scores": []}))
+    monkeypatch.setattr(train_dpo, "TRAIN", train)
+    monkeypatch.setattr(train_dpo, "CACHE", cache)
+    with pytest.raises(ValueError, match="changed"):
+        train_dpo.training_sample(1)
