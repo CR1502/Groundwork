@@ -1,0 +1,11 @@
+{
+  "model": "Qwen3-1.7B",
+  "adapter": "qwen3_200",
+  "adapter_sha256": "87653b24a505b658de975c513dcdb39360f4b78c64a47db4836afd9968964e35",
+  "pairs": 12,
+  "responses": 24,
+  "load_seconds": 1.616651458083652,
+  "scoring_seconds": 6.932505666976795,
+  "seconds_per_pair": 0.5777088055813996,
+  "mlx_peak_bytes": 4085530660
+}
