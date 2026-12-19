@@ -74,21 +74,28 @@ def load_cached(rows, directory, model):
     return records
 
 
-def summarize(rows, records):
+def quality(rows, records):
     # Records are loaded in input order by exact cache key, including all variants.
     inputs = [dict(row, note_id=i) for i, row in enumerate(rows)]
     replies = [dict(record, note_id=i) for i, record in enumerate(records)]
     scores, pairs = score_replies(inputs, replies, key="note_id")
-    correct = sum(
-        gold.status == predicted.status and categories(gold) == categories(predicted)
-        for gold, predicted in pairs.values()
-    )
-    times = [record["seconds"] for record in records]
+    correct = {
+        i for i, (gold, predicted) in pairs.items()
+        if gold.status == predicted.status and categories(gold) == categories(predicted)
+    }
     return {
         **scores,
         "categories_on_scorable_notes": category_scores(pairs.values()),
-        "fully_correct_notes": correct,
-        "end_to_end_accuracy": correct / len(rows),
+        "fully_correct_notes": len(correct),
+        "end_to_end_accuracy": len(correct) / len(rows),
+    }, correct
+
+
+def summarize(rows, records):
+    scores, _ = quality(rows, records)
+    times = [record["seconds"] for record in records]
+    return {
+        **scores,
         "mean_seconds": mean(times),
         "median_seconds": median(times),
         "mlx_peak_bytes": max((r.get("mlx_peak_bytes", 0) for r in records)) or None,

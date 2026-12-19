@@ -1,0 +1,1844 @@
+{
+  "model": "Qwen3-1.7B MLX",
+  "temperature": 0,
+  "thinking": false,
+  "max_tokens": 512,
+  "batch_size": 8,
+  "quantization": "dpo4 and sft4 use 4-bit affine base weights in groups of 64 with unchanged adapters.",
+  "timing": "Single-note generation on 12 validation prompts after one warmup. Peak MLX allocation since model preparation. Batch throughput measured separately.",
+  "scoring": "Binary and category metrics require complete, exact claim coverage. End-to-end counts every note, requiring correct status and claim categories. Explanations are ungraded. Null indicates unavailable or undefined.",
+  "calibration": "Validation accuracy per reported confidence level on 100 validation notes maps labels to probabilities. Brier and ECE exclude invalid schemas and levels unseen in validation. These are post-hoc estimates.",
+  "diagnostic": "100 OOD notes rephrased in training style with unchanged source and facts. Compare with original_ood_subset only. No changes to test files.",
+  "models": {
+    "base": {
+      "timing": {
+        "key": "b658c00200a606bb62768a3b2a0531d5c3df7fea73500d832bda074034f30ed7",
+        "parameter_bytes": 3441149952,
+        "serial_seconds": [
+          4.0684442919446155,
+          6.444978957995772,
+          4.918419291963801,
+          4.829315125010908,
+          5.0624629580415785,
+          4.721587708918378,
+          3.4911940000019968,
+          3.963231583009474,
+          2.97649608401116,
+          5.539141083019786,
+          3.647035166970454,
+          2.841747083934024
+        ],
+        "mean_seconds": 4.375337777901829,
+        "median_seconds": 4.395016000431497,
+        "serial_peak_bytes": 3765357548
+      },
+      "standard": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 0,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "unsupported_claims missing": 379,
+          "contradicted_claims missing": 379,
+          "supported_claims missing": 379,
+          "note extra_forbidden": 311,
+          "claims extra_forbidden": 157,
+          "status missing": 170,
+          "confidence missing": 164,
+          "note_sentences extra_forbidden": 89,
+          "claim_analysis extra_forbidden": 50,
+          "reasons extra_forbidden": 20,
+          "source_says extra_forbidden": 5,
+          "claim_status extra_forbidden": 3,
+          "conflicting_facts extra_forbidden": 5,
+          "supported_claims.0 string_type": 3,
+          "supported_claims.1 string_type": 3,
+          "supported_claims.2 string_type": 3,
+          "claim extra_forbidden": 1,
+          "reason extra_forbidden": 1,
+          "unsupported_claims.0 model_type": 2
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          }
+        },
+        "verbatim_claims_in_valid_replies": 0,
+        "batch_seconds": 357.68490420642775,
+        "notes_per_second": 1.1183027164298533,
+        "peak_bytes": 4385501084,
+        "calibration": {
+          "mapped_notes": 0,
+          "brier": null,
+          "expected_calibration_error": null
+        }
+      },
+      "ood": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 0,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "status missing": 371,
+          "unsupported_claims missing": 399,
+          "contradicted_claims missing": 399,
+          "supported_claims missing": 399,
+          "confidence missing": 368,
+          "note extra_forbidden": 400,
+          "claims extra_forbidden": 28,
+          "conflicting_facts extra_forbidden": 5,
+          "unsupported_claims.0 model_type": 1,
+          "reasons extra_forbidden": 1
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          }
+        },
+        "verbatim_claims_in_valid_replies": 0,
+        "batch_seconds": 409.78961529477965,
+        "notes_per_second": 0.9761106310911819,
+        "peak_bytes": 4385501084,
+        "calibration": {
+          "mapped_notes": 0,
+          "brier": null,
+          "expected_calibration_error": null
+        }
+      },
+      "validation": {
+        "notes": 100,
+        "valid_json": 100,
+        "valid_schema": 0,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "unsupported_claims missing": 94,
+          "contradicted_claims missing": 94,
+          "supported_claims missing": 94,
+          "note extra_forbidden": 83,
+          "claims extra_forbidden": 34,
+          "status missing": 51,
+          "confidence missing": 50,
+          "note_sentences extra_forbidden": 17,
+          "claim_analysis extra_forbidden": 7,
+          "supported_claims.0 string_type": 1,
+          "supported_claims.1 string_type": 1,
+          "supported_claims.2 string_type": 1,
+          "source_says extra_forbidden": 1,
+          "claim_status extra_forbidden": 2,
+          "reasons extra_forbidden": 4
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          }
+        },
+        "verbatim_claims_in_valid_replies": 0,
+        "batch_seconds": 88.80059608491138,
+        "notes_per_second": 1.126118566866147,
+        "peak_bytes": 4385501084
+      },
+      "rephrased": {
+        "notes": 100,
+        "valid_json": 100,
+        "valid_schema": 0,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "status missing": 99,
+          "unsupported_claims missing": 99,
+          "contradicted_claims missing": 99,
+          "supported_claims missing": 99,
+          "confidence missing": 99,
+          "note extra_forbidden": 99,
+          " model_type": 1
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          }
+        },
+        "verbatim_claims_in_valid_replies": 0,
+        "batch_seconds": 109.61667562485673,
+        "notes_per_second": 0.9122699573761198,
+        "peak_bytes": 4385501084
+      },
+      "standard_minus_ood_f1_points": null,
+      "original_ood_subset": {
+        "notes": 100,
+        "valid_json": 100,
+        "valid_schema": 0,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "status missing": 92,
+          "unsupported_claims missing": 99,
+          "contradicted_claims missing": 99,
+          "supported_claims missing": 99,
+          "confidence missing": 91,
+          "note extra_forbidden": 100,
+          "claims extra_forbidden": 7,
+          "unsupported_claims.0 model_type": 1,
+          "reasons extra_forbidden": 1
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0
+      }
+    },
+    "sft": {
+      "timing": {
+        "key": "3d5332c4640be28af18fd9f905066125feff6e9e54e06d12db45a60b7bc0320e",
+        "parameter_bytes": 3461072896,
+        "serial_seconds": [
+          2.1415937079582363,
+          2.2157195420004427,
+          2.1825167910428718,
+          1.6771623340900987,
+          2.1556947919307277,
+          2.224939625011757,
+          2.037174875033088,
+          1.7109459999483079,
+          2.068418666953221,
+          2.192698167054914,
+          2.036522875074297,
+          1.6348444999894127
+        ],
+        "mean_seconds": 2.023185989673948,
+        "median_seconds": 2.1050061874557287,
+        "serial_peak_bytes": 3968732300
+      },
+      "standard": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 400,
+        "scorable": 324,
+        "reliability": 0.81,
+        "validation_error_counts": {
+          "claim mismatch": 76
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 297,
+          "fp": 0,
+          "fn": 14,
+          "tn": 661,
+          "precision": 1.0,
+          "recall": 0.954983922829582,
+          "f1": 0.9769736842105263
+        },
+        "categories_on_scorable_notes": {
+          "correct": 958,
+          "total": 972,
+          "accuracy": 0.98559670781893,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 661,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 149,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 14,
+              "unsupported": 0,
+              "contradicted": 148
+            }
+          }
+        },
+        "fully_correct_notes": 310,
+        "end_to_end_accuracy": 0.775,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 400,
+            "correct": 310,
+            "accuracy": 0.775
+          }
+        },
+        "verbatim_claims_in_valid_replies": 1154,
+        "batch_seconds": 181.4908279995434,
+        "notes_per_second": 2.2039681256014014,
+        "peak_bytes": 4723405640,
+        "calibration": {
+          "mapped_notes": 400,
+          "brier": 0.1757907356392205,
+          "expected_calibration_error": 0.037626262626262674
+        }
+      },
+      "ood": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 400,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "claim mismatch": 400
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 400,
+            "correct": 0,
+            "accuracy": 0.0
+          }
+        },
+        "verbatim_claims_in_valid_replies": 3,
+        "batch_seconds": 196.806401915499,
+        "notes_per_second": 2.0324542093490656,
+        "peak_bytes": 4723405640,
+        "calibration": {
+          "mapped_notes": 400,
+          "brier": 0.5437200285685134,
+          "expected_calibration_error": 0.7373737373737373
+        }
+      },
+      "validation": {
+        "notes": 100,
+        "valid_json": 100,
+        "valid_schema": 99,
+        "scorable": 77,
+        "reliability": 0.77,
+        "validation_error_counts": {
+          "claim mismatch": 22,
+          " value_error": 1
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 65,
+          "fp": 0,
+          "fn": 4,
+          "tn": 162,
+          "precision": 1.0,
+          "recall": 0.9420289855072463,
+          "f1": 0.9701492537313433
+        },
+        "categories_on_scorable_notes": {
+          "correct": 227,
+          "total": 231,
+          "accuracy": 0.9826839826839827,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 162,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 32,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 4,
+              "unsupported": 0,
+              "contradicted": 33
+            }
+          }
+        },
+        "fully_correct_notes": 73,
+        "end_to_end_accuracy": 0.73,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 99,
+            "correct": 73,
+            "accuracy": 0.7373737373737373
+          }
+        },
+        "verbatim_claims_in_valid_replies": 282,
+        "batch_seconds": 46.656673876335844,
+        "notes_per_second": 2.14331609375009,
+        "peak_bytes": 4723405640
+      },
+      "rephrased": {
+        "notes": 100,
+        "valid_json": 100,
+        "valid_schema": 100,
+        "scorable": 55,
+        "reliability": 0.55,
+        "validation_error_counts": {
+          "claim mismatch": 45
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 53,
+          "fp": 0,
+          "fn": 9,
+          "tn": 103,
+          "precision": 1.0,
+          "recall": 0.8548387096774194,
+          "f1": 0.9217391304347826
+        },
+        "categories_on_scorable_notes": {
+          "correct": 156,
+          "total": 165,
+          "accuracy": 0.9454545454545454,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 103,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 33,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 9,
+              "unsupported": 0,
+              "contradicted": 20
+            }
+          }
+        },
+        "fully_correct_notes": 46,
+        "end_to_end_accuracy": 0.46,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 100,
+            "correct": 46,
+            "accuracy": 0.46
+          }
+        },
+        "verbatim_claims_in_valid_replies": 280,
+        "batch_seconds": 47.89506854105275,
+        "notes_per_second": 2.0878976280049804,
+        "peak_bytes": 4723405640
+      },
+      "standard_minus_ood_f1_points": null,
+      "original_ood_subset": {
+        "notes": 100,
+        "valid_json": 100,
+        "valid_schema": 100,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "claim mismatch": 100
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0
+      }
+    },
+    "sft4": {
+      "timing": {
+        "key": "dbd4ac47baa5c96ed5b7004efe974adbcce75c8cc5623187ab70b9da19631763",
+        "parameter_bytes": 987924480,
+        "serial_seconds": [
+          1.5039962090086192,
+          0.6212790000718087,
+          1.1786436670226976,
+          0.6898684169864282,
+          0.8244774169288576,
+          0.8299039580160752,
+          0.8037429159739986,
+          0.6826316670048982,
+          0.8087211250094697,
+          0.6985952920513228,
+          0.8240101669216529,
+          0.8971556249307469
+        ],
+        "mean_seconds": 0.8635854549938813,
+        "median_seconds": 0.8163656459655613,
+        "serial_peak_bytes": 1493339508
+      },
+      "standard": {
+        "notes": 400,
+        "valid_json": 399,
+        "valid_schema": 392,
+        "scorable": 286,
+        "reliability": 0.715,
+        "validation_error_counts": {
+          "claim mismatch": 106,
+          " value_error": 5,
+          "invalid JSON": 1,
+          "contradicted_claims.0.supported_claims extra_forbidden": 1,
+          "contradicted_claims.0.confidence extra_forbidden": 1,
+          "supported_claims missing": 1,
+          "contradicted_claims.0.patient_says extra_forbidden": 1
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 231,
+          "fp": 0,
+          "fn": 33,
+          "tn": 594,
+          "precision": 1.0,
+          "recall": 0.875,
+          "f1": 0.9333333333333333
+        },
+        "categories_on_scorable_notes": {
+          "correct": 825,
+          "total": 858,
+          "accuracy": 0.9615384615384616,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 594,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 133,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 33,
+              "unsupported": 0,
+              "contradicted": 98
+            }
+          }
+        },
+        "fully_correct_notes": 253,
+        "end_to_end_accuracy": 0.6325,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 392,
+            "correct": 253,
+            "accuracy": 0.6454081632653061
+          }
+        },
+        "verbatim_claims_in_valid_replies": 1093,
+        "batch_seconds": 133.5979952889029,
+        "notes_per_second": 2.9940569028375634,
+        "peak_bytes": 2498244584,
+        "calibration": {
+          "mapped_notes": 392,
+          "brier": 0.22950204081632652,
+          "expected_calibration_error": 0.025408163265306153
+        }
+      },
+      "ood": {
+        "notes": 400,
+        "valid_json": 400,
+        "valid_schema": 400,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "claim mismatch": 400
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 400,
+            "correct": 0,
+            "accuracy": 0.0
+          }
+        },
+        "verbatim_claims_in_valid_replies": 39,
+        "batch_seconds": 129.59779791429173,
+        "notes_per_second": 3.0864721965764894,
+        "peak_bytes": 2498244584,
+        "calibration": {
+          "mapped_notes": 400,
+          "brier": 0.3844000000000001,
+          "expected_calibration_error": 0.62
+        }
+      },
+      "validation": {
+        "notes": 100,
+        "valid_json": 100,
+        "valid_schema": 100,
+        "scorable": 69,
+        "reliability": 0.69,
+        "validation_error_counts": {
+          "claim mismatch": 31
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 54,
+          "fp": 0,
+          "fn": 7,
+          "tn": 146,
+          "precision": 1.0,
+          "recall": 0.8852459016393442,
+          "f1": 0.9391304347826086
+        },
+        "categories_on_scorable_notes": {
+          "correct": 200,
+          "total": 207,
+          "accuracy": 0.966183574879227,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 146,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 31,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 7,
+              "unsupported": 0,
+              "contradicted": 23
+            }
+          }
+        },
+        "fully_correct_notes": 62,
+        "end_to_end_accuracy": 0.62,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 100,
+            "correct": 62,
+            "accuracy": 0.62
+          }
+        },
+        "verbatim_claims_in_valid_replies": 274,
+        "batch_seconds": 30.620332083082758,
+        "notes_per_second": 3.2658039020827077,
+        "peak_bytes": 2498244584
+      },
+      "rephrased": {
+        "notes": 100,
+        "valid_json": 100,
+        "valid_schema": 100,
+        "scorable": 33,
+        "reliability": 0.33,
+        "validation_error_counts": {
+          "claim mismatch": 67
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 5,
+          "tn": 62,
+          "precision": 1.0,
+          "recall": 0.8648648648648649,
+          "f1": 0.927536231884058
+        },
+        "categories_on_scorable_notes": {
+          "correct": 94,
+          "total": 99,
+          "accuracy": 0.9494949494949495,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 62,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 22,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 5,
+              "unsupported": 0,
+              "contradicted": 10
+            }
+          }
+        },
+        "fully_correct_notes": 28,
+        "end_to_end_accuracy": 0.28,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 100,
+            "correct": 28,
+            "accuracy": 0.28
+          }
+        },
+        "verbatim_claims_in_valid_replies": 275,
+        "batch_seconds": 32.015384040772915,
+        "notes_per_second": 3.1234983741767977,
+        "peak_bytes": 2498244584
+      },
+      "standard_minus_ood_f1_points": null,
+      "original_ood_subset": {
+        "notes": 100,
+        "valid_json": 100,
+        "valid_schema": 100,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "claim mismatch": 100
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0
+      }
+    },
+    "dpo": {
+      "timing": {
+        "key": "7d38775b627841ece46377fefed76080f123f1bfe7cea8598d9f451c844ffca6",
+        "parameter_bytes": 3461072896,
+        "serial_seconds": [
+          1.9639277079841122,
+          14.918982582981698,
+          2.3086618329398334,
+          1.604928083019331,
+          2.1142077080439776,
+          1.9980646249605343,
+          2.3716839170083404,
+          1.4796737090218812,
+          0.4013173329876736,
+          2.3952922500902787,
+          2.7141350830206648,
+          1.5721372079569846
+        ],
+        "mean_seconds": 2.986917670001276,
+        "median_seconds": 2.056136166502256,
+        "serial_peak_bytes": 3968732300
+      },
+      "standard": {
+        "notes": 400,
+        "valid_json": 202,
+        "valid_schema": 127,
+        "scorable": 95,
+        "reliability": 0.2375,
+        "validation_error_counts": {
+          "invalid JSON": 198,
+          "contradicted_claims.0 model_type": 43,
+          "contradicted_claims.1 model_type": 41,
+          "status missing": 26,
+          "unsupported_claims missing": 20,
+          "contradicted_claims missing": 20,
+          "supported_claims missing": 28,
+          "contradicted_claims.0.supported_claims extra_forbidden": 8,
+          "contradicted_claims.0.confidence extra_forbidden": 8,
+          "claim mismatch": 32,
+          "confidence missing": 2,
+          "claim extra_forbidden": 2,
+          "reason extra_forbidden": 2,
+          "source_says extra_forbidden": 1,
+          "conflicting_claims extra_forbidden": 1,
+          "contradicted_claims.2 model_type": 4,
+          "sore_throat extra_forbidden": 1,
+          "error extra_forbidden": 3,
+          "category extra_forbidden": 1
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 111,
+          "fp": 0,
+          "fn": 0,
+          "tn": 174,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "categories_on_scorable_notes": {
+          "correct": 285,
+          "total": 285,
+          "accuracy": 1.0,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 174,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 69,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 42
+            }
+          }
+        },
+        "fully_correct_notes": 95,
+        "end_to_end_accuracy": 0.2375,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 127,
+            "correct": 95,
+            "accuracy": 0.7480314960629921
+          }
+        },
+        "verbatim_claims_in_valid_replies": 377,
+        "batch_seconds": 488.36090558371507,
+        "notes_per_second": 0.81906638190438,
+        "peak_bytes": 4723422024,
+        "calibration": {
+          "mapped_notes": 127,
+          "brier": 0.19060431027436447,
+          "expected_calibration_error": 0.046086150995831354
+        }
+      },
+      "ood": {
+        "notes": 400,
+        "valid_json": 238,
+        "valid_schema": 206,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "invalid JSON": 162,
+          "claim mismatch": 206,
+          "contradicted_claims.0 model_type": 27,
+          "contradicted_claims.1 model_type": 27,
+          "contradicted_claims.2 model_type": 12,
+          "contradicted_claims.3 model_type": 5,
+          "contradicted_claims.4 model_type": 3,
+          "contradicted_claims.5 model_type": 3,
+          "contradicted_claims.6 model_type": 2,
+          "contradicted_claims.7 model_type": 1,
+          "status missing": 4,
+          "unsupported_claims missing": 4,
+          "contradicted_claims missing": 4,
+          "supported_claims missing": 5,
+          "contradicted_claims.0.supported_claims extra_forbidden": 1,
+          "contradicted_claims.0.confidence extra_forbidden": 1
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 206,
+            "correct": 0,
+            "accuracy": 0.0
+          }
+        },
+        "verbatim_claims_in_valid_replies": 1,
+        "batch_seconds": 456.84593166585546,
+        "notes_per_second": 0.8755687033075442,
+        "peak_bytes": 4723422024,
+        "calibration": {
+          "mapped_notes": 206,
+          "brier": 0.6306228373702423,
+          "expected_calibration_error": 0.7941176470588234
+        }
+      },
+      "validation": {
+        "notes": 100,
+        "valid_json": 53,
+        "valid_schema": 34,
+        "scorable": 27,
+        "reliability": 0.27,
+        "validation_error_counts": {
+          "invalid JSON": 47,
+          "claim mismatch": 7,
+          "contradicted_claims.0 model_type": 10,
+          "contradicted_claims.1 model_type": 10,
+          "status missing": 8,
+          "unsupported_claims missing": 6,
+          "contradicted_claims missing": 5,
+          "supported_claims missing": 6,
+          "confidence missing": 1,
+          "claim extra_forbidden": 1,
+          "reason extra_forbidden": 1,
+          "contradicted_claims.0.supported_claims extra_forbidden": 2,
+          "contradicted_claims.0.confidence extra_forbidden": 2,
+          "contradicted_claims.0.source_says missing": 1,
+          "contradicted_claims.0.reason extra_forbidden": 1,
+          "copy extra_forbidden": 1,
+          "source_says extra_forbidden": 1,
+          "conflicting_claims extra_forbidden": 1,
+          "error extra_forbidden": 1
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 31,
+          "fp": 0,
+          "fn": 0,
+          "tn": 50,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "categories_on_scorable_notes": {
+          "correct": 81,
+          "total": 81,
+          "accuracy": 1.0,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 50,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 19,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 12
+            }
+          }
+        },
+        "fully_correct_notes": 27,
+        "end_to_end_accuracy": 0.27,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 34,
+            "correct": 27,
+            "accuracy": 0.7941176470588235
+          }
+        },
+        "verbatim_claims_in_valid_replies": 102,
+        "batch_seconds": 307.9116999998223,
+        "notes_per_second": 0.3247684319889686,
+        "peak_bytes": 4723422024
+      },
+      "rephrased": {
+        "notes": 100,
+        "valid_json": 54,
+        "valid_schema": 39,
+        "scorable": 16,
+        "reliability": 0.16,
+        "validation_error_counts": {
+          "invalid JSON": 46,
+          "status missing": 3,
+          "unsupported_claims missing": 3,
+          "contradicted_claims missing": 3,
+          "supported_claims missing": 4,
+          "confidence missing": 2,
+          "claim extra_forbidden": 2,
+          "reason extra_forbidden": 2,
+          "contradicted_claims.0 model_type": 10,
+          "contradicted_claims.1 model_type": 10,
+          "claim mismatch": 23,
+          "contradicted_claims.2 model_type": 6,
+          "report extra_forbidden": 1,
+          " value_error": 1,
+          "contradicted_claims.0.supported_claims extra_forbidden": 1,
+          "contradicted_claims.0.confidence extra_forbidden": 1
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 21,
+          "fp": 1,
+          "fn": 0,
+          "tn": 26,
+          "precision": 0.9545454545454546,
+          "recall": 1.0,
+          "f1": 0.9767441860465117
+        },
+        "categories_on_scorable_notes": {
+          "correct": 47,
+          "total": 48,
+          "accuracy": 0.9791666666666666,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 26,
+              "unsupported": 0,
+              "contradicted": 1
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 10,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 11
+            }
+          }
+        },
+        "fully_correct_notes": 15,
+        "end_to_end_accuracy": 0.15,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 39,
+            "correct": 15,
+            "accuracy": 0.38461538461538464
+          }
+        },
+        "verbatim_claims_in_valid_replies": 108,
+        "batch_seconds": 192.76333070721012,
+        "notes_per_second": 0.5187708659791258,
+        "peak_bytes": 4723422024
+      },
+      "standard_minus_ood_f1_points": null,
+      "original_ood_subset": {
+        "notes": 100,
+        "valid_json": 53,
+        "valid_schema": 44,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "invalid JSON": 47,
+          "status missing": 3,
+          "unsupported_claims missing": 3,
+          "contradicted_claims missing": 3,
+          "supported_claims missing": 4,
+          "contradicted_claims.0 model_type": 5,
+          "contradicted_claims.1 model_type": 5,
+          "contradicted_claims.2 model_type": 3,
+          "claim mismatch": 44,
+          "contradicted_claims.0.supported_claims extra_forbidden": 1,
+          "contradicted_claims.0.confidence extra_forbidden": 1,
+          "contradicted_claims.3 model_type": 1
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0
+      }
+    },
+    "dpo4": {
+      "timing": {
+        "key": "010f916fd50dd8b26c96dab5d5d41d3143df545983585f4f1d381bac0cb02bcc",
+        "parameter_bytes": 987924480,
+        "serial_seconds": [
+          0.8093471250031143,
+          5.894314749981277,
+          1.0645290839020163,
+          1.0735232920851558,
+          0.8403644590871409,
+          0.8226674580946565,
+          0.9524526660097763,
+          1.4802254579262808,
+          4.198658625013195,
+          5.40239962504711,
+          10.78191850008443,
+          0.7259088749997318
+        ],
+        "mean_seconds": 2.837192493102824,
+        "median_seconds": 1.069026187993586,
+        "serial_peak_bytes": 1493339508
+      },
+      "standard": {
+        "notes": 400,
+        "valid_json": 208,
+        "valid_schema": 108,
+        "scorable": 58,
+        "reliability": 0.145,
+        "validation_error_counts": {
+          "invalid JSON": 192,
+          "contradicted_claims.0 model_type": 67,
+          "contradicted_claims.1 model_type": 66,
+          "claim mismatch": 50,
+          "contradicted_claims.0.supported_claims extra_forbidden": 28,
+          "contradicted_claims.0.confidence extra_forbidden": 28,
+          "supported_claims missing": 28,
+          "contradicted_claims.0.patient_reports_cough extra_forbidden": 1,
+          "contradicted_claims.0.patient_deny_cough extra_forbidden": 1,
+          "contradicted_claims.0.generated_claims extra_forbidden": 3,
+          "confidence missing": 3,
+          "confidence_high extra_forbidden": 3,
+          "contradicted_claims.2 model_type": 20,
+          "contradicted_claims.3 model_type": 1,
+          "confidence_medium extra_forbidden": 1,
+          "confidence_low extra_forbidden": 1,
+          "confidence_medium_high extra_forbidden": 1,
+          "contradicted_claims.0.patient_claims extra_forbidden": 1,
+          "status missing": 2,
+          "unsupported_claims missing": 2,
+          "contradicted_claims missing": 2,
+          "error extra_forbidden": 1,
+          "reason extra_forbidden": 2,
+          "contradicted_claims.0.patient_deny fatigue extra_forbidden": 1
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 62,
+          "fp": 0,
+          "fn": 0,
+          "tn": 112,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "categories_on_scorable_notes": {
+          "correct": 174,
+          "total": 174,
+          "accuracy": 1.0,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 112,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 57,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 5
+            }
+          }
+        },
+        "fully_correct_notes": 58,
+        "end_to_end_accuracy": 0.145,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 108,
+            "correct": 58,
+            "accuracy": 0.5370370370370371
+          }
+        },
+        "verbatim_claims_in_valid_replies": 300,
+        "batch_seconds": 304.55771450244356,
+        "notes_per_second": 1.313379963641639,
+        "peak_bytes": 2498097128,
+        "calibration": {
+          "mapped_notes": 108,
+          "brier": 0.25804444444444447,
+          "expected_calibration_error": 0.09703703703703709
+        }
+      },
+      "ood": {
+        "notes": 400,
+        "valid_json": 229,
+        "valid_schema": 169,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "invalid JSON": 171,
+          "claim mismatch": 169,
+          "contradicted_claims.0 model_type": 36,
+          "contradicted_claims.1 model_type": 36,
+          "contradicted_claims.2 model_type": 22,
+          "contradicted_claims.0.supported_claims extra_forbidden": 20,
+          "contradicted_claims.0.confidence extra_forbidden": 23,
+          "supported_claims missing": 21,
+          "contradicted_claims.0.saturated_claims extra_forbidden": 3,
+          "unsupported_claims.0.supported_claims extra_forbidden": 1,
+          "unsupported_claims.0.confidence extra_forbidden": 1,
+          "contradicted_claims missing": 1,
+          "contradicted_claims.3 model_type": 1
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 169,
+            "correct": 0,
+            "accuracy": 0.0
+          }
+        },
+        "verbatim_claims_in_valid_replies": 0,
+        "batch_seconds": 196.1923050378682,
+        "notes_per_second": 2.038815946032102,
+        "peak_bytes": 2498097128,
+        "calibration": {
+          "mapped_notes": 169,
+          "brier": 0.19360000000000002,
+          "expected_calibration_error": 0.44
+        }
+      },
+      "validation": {
+        "notes": 100,
+        "valid_json": 49,
+        "valid_schema": 25,
+        "scorable": 11,
+        "reliability": 0.11,
+        "validation_error_counts": {
+          "invalid JSON": 51,
+          "contradicted_claims.0 model_type": 18,
+          "contradicted_claims.1 model_type": 18,
+          "contradicted_claims.0.supported_claims extra_forbidden": 4,
+          "contradicted_claims.0.confidence extra_forbidden": 4,
+          "supported_claims missing": 6,
+          "contradicted_claims.2 model_type": 7,
+          "claim mismatch": 14,
+          "status missing": 2,
+          "unsupported_claims missing": 2,
+          "contradicted_claims missing": 2,
+          "confidence missing": 3,
+          "claim extra_forbidden": 2,
+          "reason extra_forbidden": 2,
+          "confidence_high extra_forbidden": 1
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "tn": 21,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "categories_on_scorable_notes": {
+          "correct": 33,
+          "total": 33,
+          "accuracy": 1.0,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 21,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 11,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 1
+            }
+          }
+        },
+        "fully_correct_notes": 11,
+        "end_to_end_accuracy": 0.11,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 25,
+            "correct": 11,
+            "accuracy": 0.44
+          }
+        },
+        "verbatim_claims_in_valid_replies": 66,
+        "batch_seconds": 83.30040333501529,
+        "notes_per_second": 1.2004743794315464,
+        "peak_bytes": 2498097128
+      },
+      "rephrased": {
+        "notes": 100,
+        "valid_json": 47,
+        "valid_schema": 32,
+        "scorable": 2,
+        "reliability": 0.02,
+        "validation_error_counts": {
+          "invalid JSON": 53,
+          "claim mismatch": 30,
+          "contradicted_claims.0 model_type": 13,
+          "contradicted_claims.1 model_type": 13,
+          "contradicted_claims.2 model_type": 6,
+          "contradicted_claims.3 model_type": 1,
+          " value_error": 1,
+          "contradicted_claims.0.patient_reports extra_forbidden": 1
+        },
+        "metrics_on_scorable_notes": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "categories_on_scorable_notes": {
+          "correct": 6,
+          "total": 6,
+          "accuracy": 1.0,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 3,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 2,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 1
+            }
+          }
+        },
+        "fully_correct_notes": 2,
+        "end_to_end_accuracy": 0.02,
+        "confidence": {
+          "low": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "medium": {
+            "notes": 0,
+            "correct": 0,
+            "accuracy": null
+          },
+          "high": {
+            "notes": 32,
+            "correct": 2,
+            "accuracy": 0.0625
+          }
+        },
+        "verbatim_claims_in_valid_replies": 81,
+        "batch_seconds": 47.474092872813344,
+        "notes_per_second": 2.1064120228249017,
+        "peak_bytes": 2498097128
+      },
+      "standard_minus_ood_f1_points": null,
+      "original_ood_subset": {
+        "notes": 100,
+        "valid_json": 61,
+        "valid_schema": 45,
+        "scorable": 0,
+        "reliability": 0.0,
+        "validation_error_counts": {
+          "invalid JSON": 39,
+          "claim mismatch": 45,
+          "contradicted_claims.0 model_type": 10,
+          "contradicted_claims.1 model_type": 10,
+          "contradicted_claims.2 model_type": 7,
+          "contradicted_claims.0.saturated_claims extra_forbidden": 1,
+          "contradicted_claims.0.confidence extra_forbidden": 6,
+          "contradicted_claims.0.supported_claims extra_forbidden": 5,
+          "supported_claims missing": 5
+        },
+        "metrics_on_scorable_notes": null,
+        "categories_on_scorable_notes": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null,
+          "actual_by_predicted": {
+            "supported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "unsupported": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            },
+            "contradicted": {
+              "supported": 0,
+              "unsupported": 0,
+              "contradicted": 0
+            }
+          }
+        },
+        "fully_correct_notes": 0,
+        "end_to_end_accuracy": 0.0
+      }
+    }
+  },
+  "paired_end_to_end": {
+    "base_vs_sft": {
+      "standard": {
+        "both_correct": 0,
+        "left_only": 0,
+        "right_only": 310,
+        "both_wrong": 90,
+        "right_minus_left_points": 77.5
+      },
+      "ood": {
+        "both_correct": 0,
+        "left_only": 0,
+        "right_only": 0,
+        "both_wrong": 400,
+        "right_minus_left_points": 0.0
+      }
+    },
+    "sft_vs_dpo": {
+      "standard": {
+        "both_correct": 75,
+        "left_only": 235,
+        "right_only": 20,
+        "both_wrong": 70,
+        "right_minus_left_points": -53.75
+      },
+      "ood": {
+        "both_correct": 0,
+        "left_only": 0,
+        "right_only": 0,
+        "both_wrong": 400,
+        "right_minus_left_points": 0.0
+      }
+    },
+    "dpo_vs_dpo4": {
+      "standard": {
+        "both_correct": 43,
+        "left_only": 52,
+        "right_only": 15,
+        "both_wrong": 290,
+        "right_minus_left_points": -9.25
+      },
+      "ood": {
+        "both_correct": 0,
+        "left_only": 0,
+        "right_only": 0,
+        "both_wrong": 400,
+        "right_minus_left_points": 0.0
+      }
+    },
+    "sft_vs_sft4": {
+      "standard": {
+        "both_correct": 240,
+        "left_only": 70,
+        "right_only": 13,
+        "both_wrong": 77,
+        "right_minus_left_points": -14.25
+      },
+      "ood": {
+        "both_correct": 0,
+        "left_only": 0,
+        "right_only": 0,
+        "both_wrong": 400,
+        "right_minus_left_points": 0.0
+      }
+    }
+  }
+}
