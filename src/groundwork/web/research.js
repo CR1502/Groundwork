@@ -152,7 +152,7 @@ function initialize() {
 }
 
 let loading = false;
-async function navigate() {
+async function navigate(event) {
   const research = location.hash === "#benchmarks";
   $("checker").hidden = research;
   $("benchmarks").hidden = !research;
@@ -161,6 +161,7 @@ async function navigate() {
     if (link.hash === (research ? "#benchmarks" : "#checker")) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   });
+  if (event) document.querySelector("main:not([hidden]) h1").focus({preventScroll:true});
   window.scrollTo(0,0);
   if (!research || data || loading) return;
   loading = true;

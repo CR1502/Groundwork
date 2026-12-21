@@ -105,3 +105,78 @@ def test_invalid_draft(request_local, monkeypatch, reply):
     })
     code, data = request_local("/api/generate", '{"source":"Cough."}')
     assert code == 422 and "generated_note" not in json.loads(data)
+
+
+def test_busy_server_recovers_without_running_second_model(request_local):
+    with server.inference:
+        for path in ("/api/import/txt", "/api/check", "/api/generate"):
+            assert request_local(path, "example")[0] == 409
+    assert request_local("/api/import/txt", "example")[0] == 200
+
+
+def test_private_headers_and_error_redaction(request_local, monkeypatch):
+    with TestClient(server.app, base_url=f"http://localhost:{server.PORT}") as client:
+        assert client.get("/").headers["cache-control"] == "no-store"
+        assert client.get("/docs").status_code == 404
+        assert client.get("/openapi.json").status_code == 404
+        assert client.post("/api/check", content=b"missing type").status_code == 415
+        assert client.post("/api/import/txt", content=b"example",
+                           headers={"Origin": "null"}).status_code == 403
+
+    def fail(payload):
+        raise RuntimeError(payload.decode())
+
+    monkeypatch.setattr(server, "check", fail)
+    code, body = request_local(data="synthetic marker")
+    assert code == 503 and b"synthetic marker" not in body
+    assert not server.inference.locked()
+
+
+def test_docx_preserves_breaks_and_rejects_malformed_xml(request_local):
+    from io import BytesIO
+    from zipfile import ZipFile
+    from groundwork.documents import WORD
+
+    def upload(xml):
+        buf = BytesIO()
+        with ZipFile(buf, "w") as archive:
+            archive.writestr("word/document.xml", xml)
+        return request_local("/api/import/docx", buf.getvalue())
+
+    code, data = upload(f'<w:document xmlns:w="{WORD[1:-1]}"><w:p><w:r><w:t>No</w:t>'
+                        '<w:tab/><w:t>cough.</w:t><w:br/><w:t>Fatigue.</w:t>'
+                        '</w:r></w:p></w:document>')
+    assert code == 200
+    assert json.loads(data)["source"] == "No\tcough.\nFatigue."
+    for xml in ("<corrupt", "<wrong/>", "<!DOCTYPE document><document/>"):
+        assert upload(xml)[0] == 422
+    assert request_local("/api/import/txt", b"binary\x01data")[0] == 422
+
+
+def test_memory_handoff_waits_for_release(monkeypatch):
+    from groundwork import generator
+    events = []
+    replies = iter([{"models": [{"name": generator.MODEL}]}, {"models": []}])
+    monkeypatch.setattr(generator, "ollama", lambda path: next(replies))
+    monkeypatch.setattr(generator, "sleep", events.append)
+    generator.wait_for_release()
+    assert events == [0.25]
+
+
+@pytest.mark.parametrize("status", [{}, {"models": [None]}, {"models": [{"name": "gemma4:12b"}]}])
+def test_invalid_or_busy_memory_status_blocks_handoff(status, monkeypatch):
+    from groundwork import generator
+    monkeypatch.setattr(generator, "ollama", lambda path: status)
+    monkeypatch.setattr(generator, "sleep", lambda _: None)
+    with pytest.raises(checker.CheckError) as error:
+        generator.wait_for_release()
+    assert error.value.code == 503
+
+
+def test_truncated_generation_is_not_verified(request_local, monkeypatch):
+    from groundwork import generator
+    monkeypatch.setattr(generator, "ollama", lambda *args: {
+        "models": [], "done_reason": "length", "message": {"content": '{"sentences":["Partial."]}'}
+    })
+    code, result = request_local("/api/generate", '{"source":"Cough."}')
+    assert code == 422 and "generated_note" not in json.loads(result)

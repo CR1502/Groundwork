@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Note checker · Groundwork</title>
-  <link rel="stylesheet" href="style.css?v=6">
-  <script defer src="app.js?v=6"></script>
+  <link rel="stylesheet" href="style.css?v=7">
+  <script defer src="app.js?v=7"></script>
   <link rel="stylesheet" href="research.css">
   <script defer src="research.js"></script>
 </head>
@@ -29,8 +29,8 @@
 <main class="wrap" id="checker">
   <div class="intro line">
     <div>
-      <h1>Note summary</h1>
-      <p id="caseTitle" aria-live="polite"></p>
+      <h1 tabindex="-1">Note summary</h1>
+      <p id="caseTitle"></p>
       <noscript>Enable JavaScript to see the sample cases.</noscript>
     </div>
     <label class="picker">
@@ -61,7 +61,7 @@
         <div id="legend"></div>
       </div>
       <button id="jump"><span id="summaryText"></span><i data-icon="down"></i></button>
-      <p role="status" id="empty" hidden>Choose a sample case to see its hand-labeled claims. Live checking is unavailable in this preview.</p>
+      <p id="empty" hidden>Choose a sample case to see its hand-labeled claims. Live checking is unavailable in this preview.</p>
     </section>
     <aside>
       <h2>Sample cases</h2>
@@ -77,15 +77,15 @@
           <button id="upload">Import document</button>
           <small>PDF, DOCX or TXT · Up to 5 MB</small>
         </div>
-        <textarea id="source" rows="2" spellcheck="false" placeholder="Enter a synthetic source document…" aria-describedby="notice"></textarea>
+        <textarea id="source" rows="2" autocomplete="off" spellcheck="false" placeholder="Enter a synthetic source document…" aria-describedby="notice"></textarea>
       </div>
       <div class="paper">
         <div class="line"><label for="note"><i data-icon="spark"></i>Generated note</label><small id="noteCount"></small><button data-copy="note" aria-label="Copy generated note" title="Copy note"><i data-icon="copy"></i></button></div>
-        <textarea id="note" rows="3" spellcheck="false" placeholder="Enter a synthetic generated note…" aria-describedby="notice"></textarea>
+        <textarea id="note" rows="3" autocomplete="off" spellcheck="false" placeholder="Enter a synthetic generated note…" aria-describedby="notice"></textarea>
       </div>
       <div id="runBar" hidden>
         <span aria-live="polite" id="guidance"></span>
-        <button id="check" class="primary"><i data-icon="scan"></i><span>Generate &amp; verify</span></button>
+        <button id="check" aria-describedby="guidance" class="primary"><i data-icon="scan"></i><span>Generate &amp; verify</span></button>
       </div>
     </section>
     <section id="results" aria-labelledby="heading">
@@ -168,7 +168,7 @@
         <div class="keys"><span>Training</span><span>Validation</span></div>
         <div id="curve"></div>
         <label for="step">Update <output id="stepValue"></output></label>
-        <input type="range" id="step" value="200" min="0" max="200" step="10">
+        <input type="range" id="step" aria-describedby="loss" value="200" min="0" max="200" step="10">
         <p id="loss" aria-live="polite"></p><p id="lossNote"></p>
       </section>
       <section class="paper">

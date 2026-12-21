@@ -20,7 +20,7 @@ If there are no clinical facts, return an empty sentences array."""
 
 def ollama(path, payload=None):
     # Explicit loopback connection, with no proxy or redirects.
-    connection = HTTPConnection("127.0.0.1", 11434, timeout=180)
+    connection = HTTPConnection("127.0.0.1", 11434, timeout=3 if path == "/api/ps" else 180)
     try:
         connection.request("POST" if payload else "GET", path,
                            body=json.dumps(payload) if payload else None,
@@ -28,17 +28,34 @@ def ollama(path, payload=None):
         response = connection.getresponse()
         if response.status != 200:
             raise CheckError("Ollama could not run gemma4:12b. Check the installed model.", 503)
-        return json.loads(response.read())
+        result = json.loads(response.read())
+        if not isinstance(result, dict):
+            raise CheckError("Invalid response from local Ollama.", 503)
+        return result
     except (HTTPException, OSError, ValueError):
         raise CheckError("Cannot reach local Ollama. Check that it is running and try again.", 503) from None
     finally:
         connection.close()
 
 
+def wait_for_release():
+    """Do not hand off to Qwen until Ollama confirms Gemma is unloaded."""
+    for _ in range(40):
+        models = ollama("/api/ps").get("models")
+        if not isinstance(models, list) or not all(
+            isinstance(item, dict) and isinstance(item.get("name"), str) for item in models
+        ):
+            raise CheckError("Cannot confirm that Gemma released memory. Try again.", 503)
+        if not any(item["name"] == MODEL for item in models):
+            return
+        sleep(0.25)
+    raise CheckError("Gemma is still loaded. Wait for memory to free up before retrying.", 503)
+
+
 def generate(payload):
     try:
         source = json.loads(payload)["source"].strip()
-    except (ValueError, TypeError, AttributeError, KeyError):
+    except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
         raise CheckError("Provide a synthetic source document.") from None
     if not source or len(source) > MAX_SOURCE:
         raise CheckError(f"Use a source between 1 and {MAX_SOURCE} characters. Select a short excerpt.")
@@ -60,19 +77,14 @@ def generate(payload):
             "required": ["sentences"], "additionalProperties": False},
         "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 512},
     })
-    for _ in range(40):
-        if not any(m.get("name") == MODEL for m in ollama("/api/ps")["models"]):
-            break
-        sleep(0.25)
-    else:
-        raise CheckError("Gemma is still loaded. Wait for memory to free up before retrying.", 503)
+    wait_for_release()
     if response.get("done_reason") == "length":
         raise CheckError("The draft was cut off. Try a shorter source.")
     try:
         items = json.loads(response["message"]["content"])["sentences"]
         if not isinstance(items, list) or not all(isinstance(x, str) and x.strip() for x in items):
             raise ValueError()
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, RecursionError):
         raise CheckError("Gemma returned an invalid draft. No verification was run.") from None
     if not items:
         raise CheckError("No findings were generated. Try a more specific synthetic source.")
