@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Note checker · Groundwork</title>
-  <link rel="stylesheet" href="style.css?v=5">
-  <script defer src="app.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script defer src="app.js?v=6"></script>
   <link rel="stylesheet" href="research.css">
   <script defer src="research.js"></script>
 </head>
@@ -42,7 +42,15 @@
       <button id="review" class="primary"><i data-icon="scan"></i><span>Review flags</span></button>
     </div>
   </div>
+  <div id="pipeline" hidden>
+    <div class="switch" role="group" aria-label="Note workflow">
+      <button id="auto" aria-pressed="true">Generate &amp; verify</button>
+      <button id="manual" aria-pressed="false">Verify existing note</button>
+    </div>
+    <p>Synthetic data only · Local processing · Review all predictions</p>
+  </div>
   <div class="workspace">
+    <div class="caseColumn">
     <section class="paper overview" aria-labelledby="breakdown">
       <div class="line"><h2 id="breakdown">Claim breakdown</h2><i data-icon="pulse"></i></div>
       <div id="summary" aria-live="polite">
@@ -55,24 +63,31 @@
       <button id="jump"><span id="summaryText"></span><i data-icon="down"></i></button>
       <p role="status" id="empty" hidden>Choose a sample case to see its hand-labeled claims. Live checking is unavailable in this preview.</p>
     </section>
+    <aside>
+      <h2>Sample cases</h2>
+      <nav id="cases" class="paper" aria-label="Synthetic cases"></nav>
+    </aside>
+    </div>
+    <div class="noteColumn">
     <section class="documents" aria-label="Compare notes">
-      <div id="runBar" hidden>
-        <span>Qwen3 1.7B · Supervised LoRA<br><small>Synthetic text only. Verify every result.</small></span>
-        <button id="check" class="primary"><i data-icon="scan"></i><span>Check note</span></button>
-      </div>
       <div class="paper">
         <div class="line"><label for="source"><i data-icon="file"></i>Source document</label><small id="sourceCount"></small><button data-copy="source" aria-label="Copy source document" title="Copy source"><i data-icon="copy"></i></button></div>
+        <div id="importBar" hidden>
+          <input type="file" id="file" accept=".txt,.pdf,.docx" hidden>
+          <button id="upload">Import document</button>
+          <small>PDF, DOCX or TXT · Up to 5 MB</small>
+        </div>
         <textarea id="source" rows="2" spellcheck="false" placeholder="Enter a synthetic source document…" aria-describedby="notice"></textarea>
       </div>
       <div class="paper">
         <div class="line"><label for="note"><i data-icon="spark"></i>Generated note</label><small id="noteCount"></small><button data-copy="note" aria-label="Copy generated note" title="Copy note"><i data-icon="copy"></i></button></div>
         <textarea id="note" rows="3" spellcheck="false" placeholder="Enter a synthetic generated note…" aria-describedby="notice"></textarea>
       </div>
+      <div id="runBar" hidden>
+        <span aria-live="polite" id="guidance"></span>
+        <button id="check" class="primary"><i data-icon="scan"></i><span>Generate &amp; verify</span></button>
+      </div>
     </section>
-    <aside>
-      <h2>Sample cases</h2>
-      <nav id="cases" class="paper" aria-label="Synthetic cases"></nav>
-    </aside>
     <section id="results" aria-labelledby="heading">
       <div class="line resultsHead">
         <h2 id="heading" tabindex="-1">Claim details</h2>
@@ -83,6 +98,7 @@
       </div>
       <div id="claims" class="paper" aria-live="polite"></div>
     </section>
+    </div>
   </div>
   <p id="notice"><i data-icon="lock"></i>Synthetic examples only. Text stays on this device.</p>
   <div role="status" id="status"></div>

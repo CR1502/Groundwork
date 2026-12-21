@@ -151,3 +151,36 @@ dialog button { width:100% }
 #runBar small { font-weight:400 }
 #claims { overflow-wrap:anywhere }
 #check:disabled { cursor:default }
+
+#pipeline:not([hidden]),#importBar:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px }
+#pipeline { justify-content:space-between }
+#pipeline p { font-size:.88rem }
+#pipeline .switch { flex-wrap:wrap }
+#pipeline .switch button { min-height:44px }
+#importBar:not([hidden]) { margin:0 0 8px }
+#upload { font-size:.88rem; background:var(--bg); padding-inline:14px }
+#upload:hover { background:var(--hover) }
+#guidance { flex:1 1 215px; font-size:.9rem; color:var(--sub); font-weight:450 }
+body[data-mode=local] #source { min-height:5.1em }
+#note:read-only { resize:vertical }
+textarea:disabled { opacity:1 }
+#empty { line-height:1.6 }
+body[data-mode=local] .overview { align-self:start }
+@media(max-width:540px) {
+  #pipeline .switch { width:100% }
+  #pipeline .switch button { flex:1; padding:4px 6px; font-size:.88rem }
+  #check { width:100% }
+  .documents #importBar small { display:inline }
+}
+
+.caseColumn,.noteColumn { display:contents }
+@media(min-width:861px) {
+  body[data-mode=local] .caseColumn,body[data-mode=local] .noteColumn { display:grid; gap:22px }
+  body[data-mode=local] #summary { min-height:192px }
+  body[data-mode=examples] .documents { grid-column:2; grid-row:1 }
+  body[data-mode=examples] aside { grid-column:1; grid-row:2 }
+}
+@media(max-width:860px) {
+  body[data-mode=local] .documents { grid-row:1 }
+  #importBar:not([hidden]) { justify-content:flex-start; gap:6px 12px }
+}

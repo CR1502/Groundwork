@@ -39,3 +39,69 @@ def test_prediction_and_failures(request_local, monkeypatch):
         code, result = request_local(data=note)
         assert code == 422
         assert list(json.loads(result)) == ["error"]
+
+
+def test_file_imports(request_local, monkeypatch):
+    from io import BytesIO
+    from zipfile import ZipFile
+    from groundwork import documents
+
+    text = "The patient denies nausea."
+    data = BytesIO()
+    with ZipFile(data, "w") as archive:
+        archive.writestr("word/document.xml",
+                         f'<w:document xmlns:w="{documents.WORD[1:-1]}"><w:p><w:r>'
+                         f'<w:t>{text}</w:t></w:r></w:p></w:document>')
+    monkeypatch.setattr(documents, "pdf_text", lambda data: text)
+    for kind, raw in [("txt", text.encode()), ("docx", data.getvalue()), ("pdf", b"%PDF-test")]:
+        code, result = request_local("/api/import/" + kind, raw)
+        assert code == 200
+        assert json.loads(result) == {"source": text}
+    for kind, raw in [("txt", b" "), ("txt", b"\xff"), ("docx", b"broken"),
+                      ("pdf", b"wrong"), ("exe", b"test")]:
+        assert request_local("/api/import/" + kind, raw)[0] == 422
+    assert request_local("/api/import/txt", b"x" * (documents.MAX_FILE + 1))[0] == 413
+
+
+def test_draft_passes_to_verifier_unchanged(request_local, monkeypatch):
+    from groundwork import generator
+
+    def local(path, payload=None):
+        if path == "/api/ps":
+            return {"models": []}
+        assert path == "/api/chat"
+        assert payload["model"] == "gemma4:12b" and payload["keep_alive"] == 0
+        assert payload["messages"][-1]["content"] == "Cough. No nausea."
+        return {"message": {"content": '{"sentences":["Cough.", "No nausea."]}'}}
+
+    monkeypatch.setattr(generator, "ollama", local)
+    source = {"source": "Cough. No nausea."}
+    code, reply = request_local("/api/generate", json.dumps(source))
+    assert code == 200
+    draft = json.loads(reply)["generated_note"]
+    assert draft == source["source"]
+
+    def infer(note):
+        assert note.generated_note == draft and note.source == source["source"]
+        return json.dumps(dict(status="ok", supported_claims=["Cough.", "No nausea."],
+                               contradicted_claims=[], unsupported_claims=[], confidence="high")), 0.1
+
+    monkeypatch.setattr(checker, "infer", infer)
+    assert request_local(data=json.dumps({**source, "generated_note": draft}))[0] == 200
+
+
+@pytest.mark.parametrize("bad", ["", "x" * 1201, None])
+def test_invalid_source_never_loads_model(request_local, monkeypatch, bad):
+    from groundwork import generator
+    monkeypatch.setattr(generator, "ollama", lambda *args: pytest.fail("unexpected request"))
+    assert request_local("/api/generate", json.dumps({"source": bad}))[0] == 422
+
+
+@pytest.mark.parametrize("reply", ["{}", "{", '{"sentences":[]}', '{"sentences":[42]}'])
+def test_invalid_draft(request_local, monkeypatch, reply):
+    from groundwork import generator
+    monkeypatch.setattr(generator, "ollama", lambda *args: {
+        "message": {"content": reply}, "models": []
+    })
+    code, data = request_local("/api/generate", '{"source":"Cough."}')
+    assert code == 422 and "generated_note" not in json.loads(data)

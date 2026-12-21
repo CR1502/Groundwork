@@ -67,8 +67,11 @@ const noteText = claims => claims.map(item => item[1]).join(live ? " " : "\n");
 const live = document.body.dataset.mode === "local" &&
   ["127.0.0.1", "localhost"].includes(location.hostname);
 let current;
-let revision = 0;
 let busy = false;
+let automatic = live;
+let manualDraft = "";
+let generated = "";
+let selected = null;
 function showClaims(flagged) {
   $("all").setAttribute("aria-pressed", !flagged);
   $("flags").setAttribute("aria-pressed", flagged);
@@ -122,28 +125,39 @@ function drawBreakdown(claims) {
 }
 
 function update() {
-  revision++;
   for (const field of fields) {
     const count = field.value.trim().match(/\S+/g)?.length || 0;
     $(field.id + "Count").textContent = count + (count === 1 ? " word" : " words");
     document.querySelector(`[data-copy="${field.id}"]`).disabled = !count;
   }
-  current = examples.find(([, source, claims]) =>
+  if (!live) current = examples.find(([, source, claims]) =>
     source === $("source").value && noteText(claims) === $("note").value);
-  $("check").disabled = busy || fields.some(field => !field.value.trim());
+  if (live) {
+    const missingSource = !$("source").value.trim();
+    const tooLong = automatic && [...$("source").value.trim()].length > 1200;
+    const missingNote = !automatic && !$("note").value.trim();
+    $("check").disabled = busy || missingSource || missingNote || tooLong;
+    $("check").querySelector("span").textContent = automatic ? "Generate & verify" : "Check note";
+    $("guidance").textContent = missingSource ? "Paste a synthetic source or import a file." :
+      tooLong ? "Select a shorter excerpt. Generation accepts up to 1,200 characters." :
+      missingNote ? "Add the note to verify in the second box." :
+      automatic ? "Gemma 4 drafts the note, then Qwen3 checks it." : "Qwen3 checks the note against the source.";
+    current = null;
+  }
   $("review").hidden = live;
   $("results").hidden = !current;
   [...$("cases").children].forEach((button, i) => {
-    button.setAttribute("aria-pressed", examples[i] === current);
+    button.setAttribute("aria-pressed", examples[i] === (live ? selected : current));
   });
   $("empty").hidden = !!current;
-  $("example").value = current ? String(examples.indexOf(current)) : "";
+  $("example").value = String(examples.indexOf(live ? selected : current));
   $("caseTitle").textContent = current ? current[0] + " · Hand-labeled example" : (live ? "Custom text · Ready for a local check" : "Custom text · Preview only");
+  if (live) $("caseTitle").textContent = selected ? selected[0] + " · Synthetic example" : "Local mode · Synthetic text only";
   $("summary").hidden = $("jump").hidden = !current;
   $("clear").disabled = fields.every(field => !field.value);
   if (!current) {
     $("claims").replaceChildren();
-    $("empty").textContent = live ? "Use short sentences ending in periods. Select Check note to run Qwen3 on this Mac." : "Live checking is unavailable in this preview. Load an example to see its hand-labeled claims.";
+    $("empty").textContent = live ? (automatic ? "Start with a source document. Your draft and claim breakdown will appear here after both models run." : "Supply both documents. Use short sentences ending in periods.") : "Live checking is unavailable in this preview. Load an example to see its hand-labeled claims.";
     $("review").querySelector("span").textContent = "Load example";
     return;
   }
@@ -164,7 +178,10 @@ function renderClaims() {
 function load(index) {
   const [, source, claims] = examples[index];
   $("source").value = source;
-  $("note").value = noteText(claims);
+  selected = examples[index];
+  generated = "";
+  manualDraft = noteText(claims);
+  $("note").value = automatic ? "" : manualDraft;
   update();
 }
 $("example").add(new Option("Load example", ""));
@@ -189,8 +206,17 @@ examples.forEach(([name, , claims], i) => {
   $("cases").append(button);
 });
 $("example").onchange = event => load(event.target.value);
-fields.forEach(field => field.oninput = update);
+fields.forEach(field => field.oninput = () => {
+  selected = null;
+  if (field === $("source")) {
+    generated = "";
+    if (automatic) $("note").value = "";
+  } else manualDraft = field.value;
+  update();
+});
 $("clear").onclick = () => {
+  generated = manualDraft = "";
+  selected = null;
   fields.forEach(field => field.value = "");
   update();
   $("source").focus();
@@ -235,48 +261,119 @@ function modelClaims(output) {
   return items.sort((a, b) => $("note").value.indexOf(a[1]) - $("note").value.indexOf(b[1]));
 }
 
-async function runCheck() {
-  if (!live || busy) return;
-  busy = true;
-  const request = ++revision;
-  $("check").disabled = true;
-  $("check").querySelector("span").textContent = "Checking…";
+function setMode(auto) {
+  automatic = auto;
+  $("auto").setAttribute("aria-pressed", auto);
+  $("manual").setAttribute("aria-pressed", !auto);
+  $("note").readOnly = auto;
+  $("note").value = auto ? generated : manualDraft;
+  $("note").placeholder = auto ? "Gemma’s draft will appear here." : "Enter the note you want to check…";
+  const label = document.querySelector("label[for=note]");
+  label.lastChild.textContent = auto ? "Generated note" : "Existing note";
+  [...$("cases").children].forEach(button => {
+    button.querySelector("small").textContent = auto ? "Synthetic source" : "Synthetic note pair";
+  });
+  update();
+}
+
+function lockControls(locked) {
+  busy = locked;
+  for (const control of document.querySelectorAll("#cases button, #example, #clear, #auto, #manual, #upload, #check, textarea")) {
+    control.disabled = locked;
+  }
+  if (!locked) {
+    $("check").disabled = !$("source").value.trim() || (automatic
+      ? [...$("source").value.trim()].length > 1200 : !$("note").value.trim());
+    $("clear").disabled = fields.every(field => !field.value);
+    $("check").querySelector("span").textContent = automatic ? "Generate & verify" : "Check note";
+  }
+}
+
+function stage(title, message) {
+  current = null;
   $("results").hidden = $("summary").hidden = $("jump").hidden = true;
   $("empty").hidden = false;
-  $("empty").textContent = "Checking on your Mac. The first run loads the model.";
-  $("caseTitle").textContent = "Local check in progress";
+  $("empty").textContent = message;
+  $("guidance").textContent = message;
+  $("caseTitle").textContent = title;
+  $("check").querySelector("span").textContent = title;
+}
+
+async function post(path, payload) {
+  const file = payload instanceof File;
+  const response = await fetch("./api/" + path, {
+    method:"POST", mode:"same-origin", redirect:"error",
+    headers:{"Content-Type":file ? "application/octet-stream" : "application/json"},
+    body:file ? payload : JSON.stringify(payload)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "The local request failed.");
+  return result;
+}
+
+async function runCheck() {
+  if (!live || busy || $("check").disabled) return;
+  lockControls(true);
+  const source = $("source").value;
+  let timing = "";
   try {
-    const response = await fetch("./api/check", {
-      method:"POST", mode:"same-origin", redirect:"error",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({source:$("source").value, generated_note:$("note").value})
-    });
-    const result = await response.json();
-    if (revision !== request) return;
-    if (!response.ok) {
-      $("caseTitle").textContent = "Check incomplete";
-      $("empty").textContent = result.error || "No verdict available.";
-      return;
+    if (automatic) {
+      $("note").value = generated = "";
+      $("noteCount").textContent = "";
+      stage("Generating…", "Step 1 of 2 · Gemma 4 is writing a draft on your Mac.");
+      const draft = await post("generate", {source});
+      $("note").value = generated = draft.generated_note;
+      timing = "Gemma 4 · " + draft.seconds.toFixed(2) + " s  /  ";
+      update();
+      lockControls(true);
     }
-    current = ["Local prediction", $("source").value, modelClaims(result.output)];
-    $("caseTitle").textContent = "Qwen3 prediction · " + result.seconds.toFixed(2) + " s generation";
+    stage("Verifying…", (automatic ? "Step 2 of 2 · " : "") + "Qwen3 is comparing each claim with the source.");
+    const result = await post("check", {source, generated_note:$("note").value});
+    current = ["Local prediction", source, modelClaims(result.output)];
+    $("caseTitle").textContent = timing + "Qwen3 prediction · " + result.seconds.toFixed(2) + " s";
+    $("guidance").textContent = "Check complete. Review the draft and source for omissions and errors.";
     renderClaims();
-  } catch {
-    if (revision !== request) return;
-    $("caseTitle").textContent = "Check incomplete";
-    $("empty").textContent = "Could not read the local response. Check that the server is running.";
+  } catch (error) {
+    const message = error instanceof TypeError ? "Check that the local server is running." : error.message;
+    stage("Check incomplete", message + (automatic && generated ? " The draft is unverified. Switch to Verify existing note to edit it." : ""));
   } finally {
-    busy = false;
-    $("check").disabled = fields.some(field => !field.value.trim());
-    $("check").querySelector("span").textContent = "Check note";
+    lockControls(false);
+  }
+}
+
+async function importSource(file) {
+  if (!live || busy || !file) return;
+  lockControls(true);
+  stage("Reading…", "Extracting document text locally.");
+  try {
+    const kind = file.name.split(".").pop().toLowerCase();
+    if (!["pdf","docx","txt"].includes(kind)) throw new Error("Select a PDF, DOCX or TXT document.");
+    if (file.size > 5 * 1024 * 1024) throw new Error("Select a document up to 5 MB.");
+    const result = await post("import/" + kind, file);
+    $("source").value = result.source;
+    $("source").oninput();
+    $("caseTitle").textContent = "Document imported · Review the extracted text before continuing";
+  } catch (error) {
+    stage("Import failed", error.message + " Previous text was kept.");
+  } finally {
+    $("file").value = "";
+    lockControls(false);
   }
 }
 
 if (live) {
-  $("runBar").hidden = false;
+  $("pipeline").hidden = $("runBar").hidden = $("importBar").hidden = false;
+  $("auto").onclick = () => setMode(true);
+  $("manual").onclick = () => {
+    if (automatic && generated) manualDraft = generated;
+    setMode(false);
+  };
+  $("upload").onclick = () => $("file").click();
+  $("file").onchange = () => importSource($("file").files[0]);
   $("check").onclick = runCheck;
   $("about").querySelector("span").textContent = "Local mode";
   $("about").title = $("dialogTitle").textContent = "Local mode";
   $("about").setAttribute("aria-label", "About local mode");
-  $("instructions").textContent = "Samples start with hand-labeled answers. Check note replaces them with a local prediction. The model often rewrites unfamiliar wording and may miss errors.";
+  $("instructions").textContent = "Gemma 4 drafts a note from your synthetic source. Qwen3 checks the draft or a note you supply. Read the extracted text first. Both models can miss errors and omit details.";
+  setMode(true);
 }

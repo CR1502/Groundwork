@@ -10,6 +10,8 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from groundwork.checker import CheckError, check
+from groundwork.documents import MAX_FILE, extract
+from groundwork.generator import generate
 
 WEB = Path(__file__).with_name("web")
 PORT = 8765
@@ -41,18 +43,26 @@ def index():
 
 
 @app.post("/api/check")
-async def check_note(request: Request):
-    if request.headers.get("content-type", "").split(";")[0] != "application/json":
+@app.post("/api/generate")
+@app.post("/api/import/{kind}")
+async def process(request: Request):
+    kind = request.path_params.get("kind")
+    operation = generate if request.url.path == "/api/generate" else check
+    if not kind and request.headers.get("content-type", "").split(";")[0] != "application/json":
         return JSONResponse({"error": "Expected JSON."}, status_code=415)
     payload = bytearray()
+    limit = MAX_FILE if kind else 16384
     async for chunk in request.stream():
-        if len(payload) + len(chunk) > 16384:
-            return JSONResponse({"error": "Shorten the source and note."}, status_code=413)
+        if len(payload) + len(chunk) > limit:
+            message = "Select a file up to 5 MB." if kind else "Shorten the source and note."
+            return JSONResponse({"error": message}, status_code=413)
         payload.extend(chunk)
     if not inference.acquire(blocking=False):
-        return JSONResponse({"error": "Another check is running. Try again shortly."}, status_code=409)
+        return JSONResponse({"error": "Another task is running. Try again shortly."}, status_code=409)
     try:
-        return await run_in_threadpool(check, bytes(payload))
+        if kind:
+            return await run_in_threadpool(extract, kind, bytes(payload))
+        return await run_in_threadpool(operation, bytes(payload))
     except CheckError as error:
         return JSONResponse({"error": str(error)}, status_code=error.code)
     except Exception:
