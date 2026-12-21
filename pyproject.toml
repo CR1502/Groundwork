@@ -5,12 +5,15 @@ description = "Check clinical note claims against their source text locally."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.168.4",
     "mlx-lm>=0.32.2",
     "pydantic>=2,<3",
+    "uvicorn>=0.58.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest>=9.2.0",
 ]
 

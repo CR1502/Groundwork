@@ -1,85 +1,68 @@
-"""Serve only the demo assets and a loopback-only synthetic note checker."""
+"""Serve the local demo on loopback with a single supervised MLX model."""
 
-import json
-import mimetypes
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
-from urllib.parse import urlsplit
+
+import uvicorn
+from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from groundwork.checker import CheckError, check
 
 WEB = Path(__file__).with_name("web")
 PORT = 8765
+app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
 inference = Lock()
 
 
-class Handler(BaseHTTPRequestHandler):
-    def log_message(self, format, *args):
-        # Do not persist request paths or input text.
-        pass
+@app.middleware("http")
+async def local_only(request: Request, call_next):
+    host = request.headers.get("host")
+    if host not in (f"localhost:{PORT}", f"127.0.0.1:{PORT}") or request.headers.get(
+        "origin"
+    ) not in (None, f"http://{host}"):
+        return JSONResponse({"error": "Local requests only."}, status_code=403)
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+    )
+    return response
 
-    def send(self, code, content, mime="application/json"):
-        if isinstance(content, dict):
-            content = json.dumps(content).encode()
-        self.send_response(code)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
-        self.send_header("Content-Length", str(len(content)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy",
-                         "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'")
-        self.end_headers()
-        self.wfile.write(content)
 
-    def local(self):
-        port = self.server.server_port
-        host = self.headers.get("Host")
-        return (host in (f"localhost:{port}", f"127.0.0.1:{port}")
-                and self.headers.get("Origin") in (None, f"http://{host}"))
+@app.get("/")
+@app.get("/index.html")
+def index():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    return HTMLResponse(html.replace('data-mode="examples"', 'data-mode="local"'))
 
-    def do_GET(self):
-        if not self.local():
-            return self.send(403, {"error": "Local requests only."})
-        name = urlsplit(self.path).path.removeprefix("/") or "index.html"
-        if "/" in name or name.startswith(".") or not (WEB / name).is_file():
-            return self.send(404, {"error": "Unknown resource."})
-        content = (WEB / name).read_bytes()
-        if name == "index.html":
-            content = content.replace(b'data-mode="examples"', b'data-mode="local"')
-        self.send(200, content, mimetypes.guess_type(name)[0] or "text/plain")
 
-    def do_POST(self):
-        if not self.local():
-            return self.send(403, {"error": "Local requests only."})
-        if self.path != "/api/check":
-            return self.send(404, {"error": "Unknown resource."})
-        if self.headers.get_content_type() != "application/json":
-            return self.send(415, {"error": "Expected JSON."})
-        try:
-            size = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            return self.send(400, {"error": "Invalid payload size."})
-        if not 0 < size <= 16384:
-            return self.send(413, {"error": "Shorten the source and note."})
-        payload = self.rfile.read(size)
-        if not inference.acquire(blocking=False):
-            return self.send(409, {"error": "Another local check is running. Try again shortly."})
-        try:
-            result = check(payload)
-        except CheckError as error:
-            return self.send(error.code, {"error": str(error)})
-        except Exception:
-            return self.send(503, {"error": "Local inference failed. Check the weights and available memory."})
-        finally:
-            inference.release()
-        self.send(200, result)
+@app.post("/api/check")
+async def check_note(request: Request):
+    if request.headers.get("content-type", "").split(";")[0] != "application/json":
+        return JSONResponse({"error": "Expected JSON."}, status_code=415)
+    payload = bytearray()
+    async for chunk in request.stream():
+        if len(payload) + len(chunk) > 16384:
+            return JSONResponse({"error": "Shorten the source and note."}, status_code=413)
+        payload.extend(chunk)
+    if not inference.acquire(blocking=False):
+        return JSONResponse({"error": "Another check is running. Try again shortly."}, status_code=409)
+    try:
+        return await run_in_threadpool(check, bytes(payload))
+    except CheckError as error:
+        return JSONResponse({"error": str(error)}, status_code=error.code)
+    except Exception:
+        return JSONResponse({"error": "Local inference failed. Check the weights and available memory."},
+                            status_code=503)
+    finally:
+        inference.release()
 
+
+app.mount("/", StaticFiles(directory=WEB), name="preview")
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", PORT), Handler) as server:
-        print(f"Groundwork at http://127.0.0.1:{PORT}", flush=True)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+    uvicorn.run(app, host="127.0.0.1", port=PORT, access_log=False, proxy_headers=False)

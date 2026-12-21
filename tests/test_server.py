@@ -1,7 +1,6 @@
 """Exercise the local HTTP boundary without loading weights."""
 import json
-from http.client import HTTPConnection
-from threading import Thread
+from fastapi.testclient import TestClient
 
 import pytest
 
@@ -10,24 +9,12 @@ from groundwork import checker, server
 
 @pytest.fixture
 def request_local():
-    with server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as http:
-        thread = Thread(target=http.serve_forever, kwargs={"poll_interval": 0.02})
-        thread.start()
-
+    with TestClient(server.app, base_url=f"http://127.0.0.1:{server.PORT}") as client:
         def call(path="/api/check", data=None, **headers):
-            conn = HTTPConnection(*http.server_address)
-            conn.request("GET" if data is None else "POST", path, body=data,
-                         headers={"Content-Type": "application/json", **headers})
-            response = conn.getresponse()
-            content = response.read()
-            conn.close()
-            return response.status, content
-
-        try:
-            yield call
-        finally:
-            http.shutdown()
-            thread.join()
+            response = client.request("GET" if data is None else "POST", path, content=data,
+                                      headers={"Content-Type": "application/json", **headers})
+            return response.status_code, response.content
+        yield call
 
 
 def test_only_serve_local_demo(request_local):
