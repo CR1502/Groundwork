@@ -1,0 +1,23 @@
+"""Keep public metrics and the saved case explorer aligned with the benchmark."""
+
+import json
+from pathlib import Path
+
+from groundwork.evaluation.export_dashboard import DESTINATION, outcome
+
+
+def test_exported_report_matches_experiments():
+    saved = json.loads(DESTINATION.read_text())
+    report = json.loads(Path("results/phase6.json").read_text())
+    for split in ("standard", "ood"):
+        for variant, model in report["models"].items():
+            summary = saved["models"][variant][split]
+            assert summary["accuracy"] == model[split]["end_to_end_accuracy"]
+            assert summary["scorable"] == model[split]["scorable"]
+            assert summary.get("f1") == (model[split]["metrics_on_scorable_notes"] or {}).get("f1")
+        assert len(saved["cases"][split]) == 25
+        for case in saved["cases"][split]:
+            row = {"input": case["input"], "output": case["gold"]}
+            assert case["predictions"].keys() == report["models"].keys()
+            for prediction in case["predictions"].values():
+                assert outcome(row, prediction["text"]) == prediction["status"]

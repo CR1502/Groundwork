@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Note checker · Groundwork</title>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="app.js?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="app.js?v=5"></script>
+  <link rel="stylesheet" href="research.css">
+  <script defer src="research.js"></script>
 </head>
 <body data-mode="examples">
 <header>
@@ -15,13 +17,16 @@
       <rect width="36" height="36" rx="10" fill="url(#blue)"/>
       <path d="M6 19h6l4-10 5 18 4-12 2 4h3" stroke="white" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>Groundwork</div>
+    <nav class="pages" aria-label="Main">
+      <a href="#checker">Note checker</a><a href="#benchmarks">Benchmarks</a>
+    </nav>
     <div class="tools">
       <button id="about" aria-label="About this preview" title="About this preview"><i data-icon="info"></i><span>Example mode</span></button>
       <button id="theme" aria-label="Switch appearance"></button>
     </div>
   </div>
 </header>
-<main class="wrap">
+<main class="wrap" id="checker">
   <div class="intro line">
     <div>
       <h1>Note summary</h1>
@@ -81,6 +86,108 @@
   </div>
   <p id="notice"><i data-icon="lock"></i>Synthetic examples only. Text stays on this device.</p>
   <div role="status" id="status"></div>
+</main>
+<main class="wrap research" id="benchmarks" hidden>
+  <div class="intro line">
+    <div><h1 tabindex="-1" id="researchTitle">Benchmarks</h1>
+      <p>Qwen3 1.7B · Five configurations · 800 synthetic test notes</p>
+    </div>
+    <div class="switch" role="group" aria-label="Test set">
+      <button id="standard" aria-pressed="true">Standard</button>
+      <button id="ood" aria-pressed="false">Unfamiliar (OOD)</button>
+    </div>
+  </div>
+  <p id="fetchState" role="status">Loading saved results…</p>
+  <div id="report" hidden>
+    <div class="board">
+      <section class="paper compare">
+        <div class="line">
+          <h2>Model comparison</h2>
+          <select id="metric" aria-label="Comparison metric">
+            <option value="accuracy">Whole-note accuracy</option>
+            <option value="coverage">Scorable replies</option>
+            <option value="schema">Schema validity</option>
+            <option value="precision">Precision</option>
+            <option value="recall">Recall</option>
+            <option value="f1">F1 score</option>
+          </select>
+        </div>
+        <div id="bars" role="group" aria-label="Select a model for details"></div>
+        <p id="definition"></p>
+      </section>
+      <section class="paper" aria-live="polite">
+        <h2 id="selected"></h2>
+        <div class="big" id="score"></div>
+        <p id="coverage"></p>
+        <div id="metrics"></div>
+        <p id="explain"></p>
+      </section>
+    </div>
+    <section class="paper">
+      <div class="line">
+        <h2>Explore saved predictions</h2>
+        <div class="line">
+          <button id="prev" aria-label="Previous case">←</button>
+          <select id="case" aria-label="Synthetic case"></select>
+          <button id="next" aria-label="Next case">→</button>
+        </div>
+      </div>
+      <div class="pair">
+        <div><h3>Source</h3><div id="caseSource"></div></div>
+        <div><h3>Generated note</h3><div id="caseNote"></div></div>
+      </div>
+      <div class="pair">
+        <div><h3>Gold labels</h3><div id="gold"></div></div>
+        <div><select id="prediction" aria-label="Saved model prediction"></select>
+          <strong id="outcome"></strong><div id="predictionText"></div></div>
+      </div>
+      <details><summary>Original model response</summary><pre id="raw"></pre></details>
+      <p>Saved batch output from 25 patients per split. Change the test set above to explore the other 25 cases.</p>
+    </section>
+    <div class="board">
+      <section class="paper">
+        <div class="line"><h2>Learning curves</h2><select id="training" aria-label="Training method">
+          <option value="sft">Supervised LoRA</option><option value="dpo">DPO</option>
+        </select></div>
+        <div class="keys"><span>Training</span><span>Validation</span></div>
+        <div id="curve"></div>
+        <label for="step">Update <output id="stepValue"></output></label>
+        <input type="range" id="step" value="200" min="0" max="200" step="10">
+        <p id="loss" aria-live="polite"></p><p id="lossNote"></p>
+      </section>
+      <section class="paper">
+        <h2>What changed after DPO?</h2>
+        <p class="big">−53.75 points</p>
+        <p>Standard accuracy fell from 77.5% to 23.75%. The model learned to rank supplied answers, yet 198 of 400 generated replies were invalid JSON.</p>
+        <h3>Unfamiliar language</h3>
+        <p>All five configurations failed exact claim coverage on every OOD test note. Rewriting only the note in familiar language raised supervised accuracy from 0 to 46 of 100 matched cases.</p>
+      </section>
+    </div>
+    <section class="paper">
+      <h2>Speed and memory</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Resource measurements">
+        <table>
+          <thead><tr><th>Model</th><th>Seconds per note</th><th>Peak MLX</th><th>Parameters</th><th>Standard accuracy</th></tr></thead>
+          <tbody id="resources"></tbody>
+        </table>
+      </div>
+      <p>Mean of 12 single-note runs after warmup. Peak allocation excludes loading and conversion. Using 4-bit base weights cut supervised parameter memory by 71% and cost 14.25 points of accuracy.</p>
+    </section>
+    <div class="board">
+      <section class="paper">
+        <h2>Can confidence predict mistakes?</h2>
+        <p>Every schema-valid test response reported high confidence. A single label cannot distinguish reliable cases from failures.</p>
+        <h3 id="calibrationModel"></h3><p id="calibration"></p>
+        <p>We mapped each label to its validation accuracy. Smaller Brier scores and calibration gaps are better. Invalid replies are excluded.</p>
+      </section>
+      <section class="paper">
+        <h2>Earlier Ollama benchmarks</h2>
+        <div id="baselines"></div>
+        <p>Fully correct notes out of 400 on the selected split. Different prompts, quantization and constrained decoding limit direct comparisons.</p>
+      </section>
+    </div>
+    <p class="method">MLX · Greedy decoding · 512 tokens · Batches of eight · 100 patients per split with four notes each. All data is synthetic. No clinical use.</p>
+  </div>
 </main>
 <dialog aria-labelledby="dialogTitle">
   <h2 id="dialogTitle">Example mode</h2>

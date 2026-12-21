@@ -1,0 +1,2435 @@
+{
+  "models": {
+    "base": {
+      "seconds": 4.375337777901829,
+      "gb": 3.765357548,
+      "weights": 3.441149952,
+      "rephrased": 0,
+      "standard": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "schema": 0.0,
+        "scorable": 0,
+        "coverage": 0.0,
+        "calibration": {
+          "mapped_notes": 0,
+          "brier": null,
+          "expected_calibration_error": null
+        }
+      },
+      "ood": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "schema": 0.0,
+        "scorable": 0,
+        "coverage": 0.0,
+        "calibration": {
+          "mapped_notes": 0,
+          "brier": null,
+          "expected_calibration_error": null
+        }
+      }
+    },
+    "sft": {
+      "seconds": 2.023185989673948,
+      "gb": 3.9687323,
+      "weights": 3.461072896,
+      "rephrased": 46,
+      "standard": {
+        "accuracy": 0.775,
+        "correct": 310,
+        "schema": 1.0,
+        "scorable": 324,
+        "coverage": 0.81,
+        "calibration": {
+          "mapped_notes": 400,
+          "brier": 0.1757907356392205,
+          "expected_calibration_error": 0.037626262626262674
+        },
+        "tp": 297,
+        "fp": 0,
+        "fn": 14,
+        "tn": 661,
+        "precision": 1.0,
+        "recall": 0.954983922829582,
+        "f1": 0.9769736842105263
+      },
+      "ood": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "schema": 1.0,
+        "scorable": 0,
+        "coverage": 0.0,
+        "calibration": {
+          "mapped_notes": 400,
+          "brier": 0.5437200285685134,
+          "expected_calibration_error": 0.7373737373737373
+        }
+      }
+    },
+    "sft4": {
+      "seconds": 0.8635854549938813,
+      "gb": 1.493339508,
+      "weights": 0.98792448,
+      "rephrased": 28,
+      "standard": {
+        "accuracy": 0.6325,
+        "correct": 253,
+        "schema": 0.98,
+        "scorable": 286,
+        "coverage": 0.715,
+        "calibration": {
+          "mapped_notes": 392,
+          "brier": 0.22950204081632652,
+          "expected_calibration_error": 0.025408163265306153
+        },
+        "tp": 231,
+        "fp": 0,
+        "fn": 33,
+        "tn": 594,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333333333333333
+      },
+      "ood": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "schema": 1.0,
+        "scorable": 0,
+        "coverage": 0.0,
+        "calibration": {
+          "mapped_notes": 400,
+          "brier": 0.3844000000000001,
+          "expected_calibration_error": 0.62
+        }
+      }
+    },
+    "dpo": {
+      "seconds": 2.986917670001276,
+      "gb": 3.9687323,
+      "weights": 3.461072896,
+      "rephrased": 15,
+      "standard": {
+        "accuracy": 0.2375,
+        "correct": 95,
+        "schema": 0.3175,
+        "scorable": 95,
+        "coverage": 0.2375,
+        "calibration": {
+          "mapped_notes": 127,
+          "brier": 0.19060431027436447,
+          "expected_calibration_error": 0.046086150995831354
+        },
+        "tp": 111,
+        "fp": 0,
+        "fn": 0,
+        "tn": 174,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ood": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "schema": 0.515,
+        "scorable": 0,
+        "coverage": 0.0,
+        "calibration": {
+          "mapped_notes": 206,
+          "brier": 0.6306228373702423,
+          "expected_calibration_error": 0.7941176470588234
+        }
+      }
+    },
+    "dpo4": {
+      "seconds": 2.837192493102824,
+      "gb": 1.493339508,
+      "weights": 0.98792448,
+      "rephrased": 2,
+      "standard": {
+        "accuracy": 0.145,
+        "correct": 58,
+        "schema": 0.27,
+        "scorable": 58,
+        "coverage": 0.145,
+        "calibration": {
+          "mapped_notes": 108,
+          "brier": 0.25804444444444447,
+          "expected_calibration_error": 0.09703703703703709
+        },
+        "tp": 62,
+        "fp": 0,
+        "fn": 0,
+        "tn": 112,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ood": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "schema": 0.4225,
+        "scorable": 0,
+        "coverage": 0.0,
+        "calibration": {
+          "mapped_notes": 169,
+          "brier": 0.19360000000000002,
+          "expected_calibration_error": 0.44
+        }
+      }
+    }
+  },
+  "cases": {
+    "standard": [
+      {
+        "input": {
+          "source": "The 62-year-old reports cough for 10 days. They also report headache. They deny nausea.",
+          "generated_note": "The patient reports nausea. The patient reports cough for 10 days. The patient reports sore throat."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports sore throat.",
+              "reason": "The source does not mention sore throat."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "The patient reports nausea.",
+              "source_says": "The patient denies nausea."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports cough for 10 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient reports nausea.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"The source does not mention nausea in the patient's report.\"\n    },\n    {\n      \"sentence\": \"The patient reports cough for 10 days.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source directly states the patient reports cough for 10 days.\"\n    },\n    {\n      \"sentence\": \"The patient reports sore throat.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"The source does not mention sore throat in the patient's report.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports sore throat.\",\"reason\":\"The source does not mention sore throat.\"}],\"contradicted_claims\":[{\"claim\":\"The patient reports nausea.\",\"source_says\":\"The patient denies nausea.\"}],\"supported_claims\":[\"The patient reports cough for 10 days.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports sore throat.\",\"reason\":\"The source does not mention sore throat.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports cough for 10 days.\",\"The patient denies nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports sore throat.\",\"reason\":\"The source does not mention sore throat.\"}],\"contradicted_claims\":[\"The patient reports cough for 10 days.\",\"The patient denies nausea.\"],\"supported_claims\":[\"The patient reports cough for 10 days.\",\"The patient reports headache.\",\"The patient reports the patient does not report nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports sore throat.\",\"reason\":\"The source does not mention sore throat.\"}],\"contradicted_claims\":[\"The patient reports cough for 10 days.\",\"The patient denies nausea.\"],\"supported_claims\":[\"The patient reports cough for 10 days.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 24-year-old reports sore throat for 10 days. They also report dizziness. They deny cough.",
+          "generated_note": "The patient reports dizziness. The patient denies cough. The patient reports sore throat for 10 days."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports sore throat for 10 days.",
+            "The patient reports dizziness.",
+            "The patient denies cough."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient reports dizziness.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports dizziness.\",\n      \"reason\": \"The source directly states this fact.\"\n    },\n    {\n      \"sentence\": \"The patient denies cough.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient denies cough.\",\n      \"reason\": \"The source directly states this fact.\"\n    },\n    {\n      \"sentence\": \"The patient reports sore throat for 10 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports sore throat for 10 days.\",\n      \"reason\": \"The source directly states this fact.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 10 days.\",\"The patient reports dizziness.\",\"The patient denies cough.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 10 days.\",\"The patient reports dizziness.\",\"The patient denies cough.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 10 days.\",\"The patient reports dizziness.\",\"The patient denies cough.”\"])"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 10 days.\",\"The patient reports dizziness.\",\"The patient denies cough.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 40-year-old reports dizziness for 9 days. They also report sore throat. They deny cough.",
+          "generated_note": "The patient denies cough. The patient reports headache. The patient reports dizziness for 9 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports headache.",
+              "reason": "The source does not mention headache."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports dizziness for 9 days.",
+            "The patient denies cough."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient denies cough.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source explicitly states that the patient denies cough.\"\n    },\n    {\n      \"sentence\": \"The patient reports headache.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"The source does not mention headache. There is no evidence in the source to support this claim.\"\n    },\n    {\n      \"sentence\": \"The patient reports dizziness for 9 days.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source explicitly states that the patient reports dizziness for 9 days.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports headache.\",\"reason\":\"The source does not mention headache.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 9 days.\",\"The patient denies cough.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports headache.\",\"reason\":\"The source does not mention headache.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 9 days.\",\"The patient denies cough.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports headache.\",\"reason\":\"The source does not mention headache.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 9 days.\",\"The patient denies cough.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports headache.\",\"reason\":\"The source does not mention headache.\"}],\"contradicted_claims\":[{\"claim\":\"The patient reports cough.\",\"source_says\":\"The patient denies cough.\"}],\"supported_claims\":[\"The patient reports dizziness for 9 days.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 78-year-old reports sore throat for 11 days. They also report nausea. They report cough.",
+          "generated_note": "The patient reports nausea. The patient reports sore throat for 11 days. The patient denies cough."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "The patient denies cough.",
+              "source_says": "The patient reports cough."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports sore throat for 11 days.",
+            "The patient reports nausea."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient reports nausea.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports nausea.\",\n      \"reason\": \"The source directly states this fact.\"\n    },\n    {\n      \"sentence\": \"The patient reports sore throat for 11 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports sore throat for 11 days.\",\n      \"reason\": \"The source directly states this fact.\"\n    },\n    {\n      \"sentence\": \"The patient denies cough.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"The patient denies cough.\",\n      \"reason\": \"The source does not mention cough at all. There is no evidence to support this claim.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient denies cough.\",\"source_says\":\"The patient reports cough.\"}],\"supported_claims\":[\"The patient reports sore throat for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient denies cough.\",\"source_says\":\"The patient reports cough.\"}],\"supported_claims\":[\"The patient reports sore throat for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient denies cough.\",\"source_says\":\"The patient reports cough.\"}],\"supported_claims\":[\"The patient reports sore throat for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient denies cough.\",\"source_says\":\"The patient reports sore throat for 11 days.\",\"supported_claims\":[\"The patient reports sore throat for 11 days.\",\"The patient reports nausea.\",\"The patient reports cough.\"],\"confidence\":\"high\"}],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 75-year-old reports fatigue for 2 days. They also report sore throat. They report headache.",
+          "generated_note": "The patient reports fatigue for 2 days. The patient denies headache. The patient reports nausea."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports nausea.",
+              "reason": "The source does not mention nausea."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "The patient denies headache.",
+              "source_says": "The patient reports headache."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports fatigue for 2 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient reports fatigue for 2 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports fatigue for 2 days.\",\n      \"supported_claims\": true\n    },\n    {\n      \"sentence\": \"The patient denies headache.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient denies headache.\",\n      \"supported_claims\": true\n    },\n    {\n      \"sentence\": \"The patient reports nausea.\",\n      \"status\": \"requires_review\",\n      \"confidence\": \"low\",\n      \"claim\": \"The patient reports nausea.\",\n      \"unsupported_claims\": true,\n      \"reason\": \"The source does not provide evidence to support this claim.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[{\"claim\":\"The patient denies headache.\",\"source_says\":\"The patient reports headache.\"}],\"supported_claims\":[\"The patient reports fatigue for 2 days.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports fatigue for 2 days.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[{\"claim\":\"The patient denies headache.\",\"source_says\":\"The patient reports headache.\"}],\"supported_claims\":[\"The patient reports fatigue for 2 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[{\"claim\":\"The patient denies headache.\",\"source_says\":\"The patient reports headache.\"}],\"supported_claims\":[\"The patient reports fatigue for 2 days.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 82-year-old reports nausea for 13 days. They also report headache. They report cough.",
+          "generated_note": "The patient reports headache. The patient reports nausea for 13 days. The patient reports cough."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports nausea for 13 days.",
+            "The patient reports headache.",
+            "The patient reports cough."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note_sentences\": [\n    \"The patient reports headache.\",\n    \"The patient reports nausea for 13 days.\",\n    \"The patient reports cough.\"\n  ],\n  \"status\": \"ok\",\n  \"confidence\": \"high\",\n  \"claims\": {\n    \"The patient reports headache\": \"supported_claims\",\n    \"The patient reports nausea for 13 days\": \"supported_claims\",\n    \"The patient reports cough\": \"supported_claims\"\n  }\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports nausea for 13 days.\",\"The patient reports headache.\",\"The patient reports cough.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports nausea for 13 days.\",\"The patient reports headache.\",\"The patient reports cough.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports nausea for 13 days.\",\"The patient reports headache.\",\"The patient reports cough.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports nausea for 13 days.\",\"The patient reports headache.\",\"The patient reports cough.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 37-year-old reports cough for 11 days. They also report dizziness. They report nausea.",
+          "generated_note": "The patient reports cough for 11 days. The patient reports headache. The patient reports nausea."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports headache.",
+              "reason": "The source does not mention headache."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports cough for 11 days.",
+            "The patient reports nausea."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient reports cough for 11 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports cough for 11 days.\",\n      \"supported_claims\": true\n    },\n    {\n      \"sentence\": \"The patient reports headache.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"The patient reports headache.\",\n      \"reason\": \"The source does not mention a headache.\"\n    },\n    {\n      \"sentence\": \"The patient reports nausea.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports nausea.\",\n      \"supported_claims\": true\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports headache.\",\"reason\":\"The source does not mention headache.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports cough for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports headache.\",\"reason\":\"The source does not mention headache.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports cough for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports headache.\",\"reason\":\"The source does not mention headache.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports cough for 11 days.\",\"The patient reports cough for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports headache.\",\"reason\":\"The source does not mention headache.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports cough for 11 days.\",\"The patient reports cough for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 29-year-old reports cough for 3 days. They also report sore throat. They deny nausea.",
+          "generated_note": "The patient reports nausea. The patient reports sore throat. The patient reports cough for 3 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "The patient reports nausea.",
+              "source_says": "The patient denies nausea."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports cough for 3 days.",
+            "The patient reports sore throat."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient reports nausea.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"The source does not provide any information about nausea in the patient.\"\n    },\n    {\n      \"sentence\": \"The patient reports sore throat.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"medium\",\n      \"reason\": \"The source confirms the patient reports sore throat.\"\n    },\n    {\n      \"sentence\": \"The patient reports cough for 3 days.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"medium\",\n      \"reason\": \"The source confirms the patient reports cough for 3 days.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient reports nausea.\",\"source_says\":\"The patient denies nausea.\"}],\"supported_claims\":[\"The patient reports cough for 3 days.\",\"The patient reports sore throat.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient reports nausea.\",\"source_says\":\"The patient denies nausea.\"}],\"supported_claims\":[\"The patient reports cough for 3 days.\",\"The patient reports sore throat.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[\"The patient reports nausea.The patient reports cough for 3 days.The patient reports sore throat.The patient denies nausea.The patient reports cough for 3 days.The patient reports sore throat.The patient denies nausea.\"],\"supported_claims\":[\"The patient reports cough for 3 days.\",\"The patient reports sore throat.\",\"The patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[\"The patient reports cough for 3 days.\",\"The patient reports sore throat.\",\"The patient denies nausea.””],\"supported_claims\":[\"The patient reports cough for 3 days.\",\"The patient reports throat pain.\",\"The patient reports cough for 3 days.\",\"The patient reports sore throat.\",\"The patient the patient denies nausea.””],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 71-year-old reports headache for 10 days. They also report sore throat. They report fatigue.",
+          "generated_note": "The patient reports cough. The patient reports headache for 10 days. The patient denies fatigue."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports cough.",
+              "reason": "The source does not mention cough."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "The patient denies fatigue.",
+              "source_says": "The patient reports fatigue."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports headache for 10 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    \"The patient reports cough.\",\n    \"The patient reports headache for 10 days.\",\n    \"The patient denies fatigue.\"\n  ],\n  \"claims\": {\n    \"The patient reports cough\": \"unsupported_claims\",\n    \"The patient reports headache for 10 days\": \"supported_claims\",\n    \"The patient denies fatigue\": \"unsupported_claims\"\n  },\n  \"reasons\": {\n    \"The patient reports cough\": \"No evidence in the source to support this claim.\",\n    \"The patient reports headache for 10 days\": \"The source explicitly states this claim.\",\n    \"The patient denies fatigue\": \"No evidence in the source to support this claim.\"\n  },\n  \"status\": \"requires_review\",\n  \"confidence\": \"low\"\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 10 days.\",\"The patient reports fatigue.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Wrong classification",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 10 days.\",\"The patient denies fatigue.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[{\"claim\":\"The patient denies fatigue.\",\"source_says\":\"The patient reports fatigue.\"}],\"supported_claims\":[\"The patient reports headache for 10 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[{\"claim\":\"The patient denies fatigue.\",\"source_says\":\"The patient reports fatigue.\"}],\"supported_claims\":[\"The patient reports headache for 10 days.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 39-year-old reports sore throat for 8 days. They also report fatigue. They report headache.",
+          "generated_note": "The patient reports sore throat for 8 days. The patient reports fatigue. The patient reports headache."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports sore throat for 8 days.",
+            "The patient reports fatigue.",
+            "The patient reports headache."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note_sentences\": [\n    \"The patient reports sore throat for 8 days.\",\n    \"The patient reports fatigue.\",\n    \"The patient reports headache.\"\n  ],\n  \"status\": \"ok\",\n  \"confidence\": \"high\",\n  \"supported_claims\": [\n    \"The patient reports sore throat for 8 days.\",\n    \"The patient reports fatigue.\",\n    \"The patient reports headache.\"\n  ],\n  \"unsupported_claims\": [],\n  \"contradicted_claims\": [],\n  \"reasons\": [\n    \"The source confirms the details of the patient's reported symptoms.\",\n    \"The source confirms the details of the patient's reported symptoms.\",\n    \"The source confirms the details of the patient's reported symptoms.\"\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 8 days.\",\"The patient reports fatigue.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 8 days.\",\"The patient reports fatigue.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 8 days.\",\"The patient reports fatigue.\",\"The patient reports headache.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 8 days.\",\"The patient reports fatigue.\",\"The patient reports headache.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 81-year-old reports headache for 14 days. They also report dizziness. They deny nausea.",
+          "generated_note": "The patient denies nausea. The patient reports headache for 14 days. The patient reports cough."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports cough.",
+              "reason": "The source does not mention cough."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports headache for 14 days.",
+            "The patient denies nausea."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"claim\": \"The patient denies nausea.\",\n      \"status\": \"supported_claims\",\n      \"reason\": \"The source explicitly states: 'They deny nausea.'\"\n    },\n    {\n      \"claim\": \"The patient reports headache for 14 days.\",\n      \"status\": \"supported_claims\",\n      \"reason\": \"The source explicitly states: 'headache for 14 days.'\"\n    },\n    {\n      \"claim\": \"The patient reports cough.\",\n      \"status\": \"unsupported_claims\",\n      \"reason\": \"The source does not mention cough. There is no evidence in the source to support this claim.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 14 days.\",\"The patient denies nausea.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 14 days.\",\"The patient denies nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 14 days.\",\"The patient denies nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 14 days.\",\"The patient denies nausea.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 32-year-old reports fatigue for 3 days. They also report cough. They deny dizziness.",
+          "generated_note": "The patient reports dizziness. The patient reports fatigue for 3 days. The patient reports cough."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "The patient reports dizziness.",
+              "source_says": "The patient denies dizziness."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports fatigue for 3 days.",
+            "The patient reports cough."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    \"The patient reports dizziness.\",\n    \"The patient reports fatigue for 3 days.\",\n    \"The patient reports cough.\"\n  ],\n  \"status\": \"ok\",\n  \"confidence\": \"high\",\n  \"claims\": {\n    \"The patient reports dizziness\": \"supported_claims\",\n    \"The patient reports fatigue for 3 days\": \"supported_claims\",\n    \"The patient reports cough\": \"supported_claims\"\n  }\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient reports dizziness.\",\"source_says\":\"The patient denies dizziness.\"}],\"supported_claims\":[\"The patient reports fatigue for 3 days.\",\"The patient reports cough.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient reports dizziness.\",\"source_says\":\"The patient denies dizziness.\"}],\"supported_claims\":[\"The patient reports fatigue for 3 days.\",\"The patient reports cough.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[\"The patient reports fatigue for 3 days.\",\"The patient reports cough.\",\"The patient denies dizziness.”\"]\nsupported_claims\":[\"The patient reports fatigue for 3 days.\",\"The patient reports cough.\",\"The patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[\"The patient reports fatigue for 3 days.\",\"The patient reports cough.\",\"The patient denies dizziness.””],\"supported_claims\":[\"The patient reports fatigue for 3 days.\",\"The patient reports cough.\",\"The patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 43-year-old reports sore throat for 7 days. They also report cough. They deny fatigue.",
+          "generated_note": "The patient reports fatigue. The patient reports sore throat for 7 days. The patient reports nausea."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports nausea.",
+              "reason": "The source does not mention nausea."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "The patient reports fatigue.",
+              "source_says": "The patient denies fatigue."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports sore throat for 7 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    \"The patient reports fatigue.\",\n    \"The patient reports sore throat for 7 days.\",\n    \"The patient reports nausea.\"\n  ],\n  \"status\": \"requires_review\",\n  \"confidence\": \"low\",\n  \"claims\": {\n    \"The patient reports fatigue\": \"unsupported_claims\",\n    \"The patient reports sore throat for 7 days\": \"supported_claims\",\n    \"The patient reports nausea\": \"unsupported_claims\"\n  }\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 7 days.\",\"The patient denies fatigue.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 7 days.\",\"The patient denies fatigue.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[\"The patient reports sore throat for 7 days.\",\"The patient denies fatigue.\"],\"supported_claims\":[\"The patient reports sore throat for 7 days.\",\"The patient reports cough.The patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[\"The patient reports sore throat for 7 days.\",\"The patient denies fatigue.\"],\"supported_claims\":[\"The patient reports sore throat for 7 days.\",\"The patient reports cough.The patient confirms the patient does not fatigue.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 31-year-old reports sore throat for 4 days. They also report dizziness. They report headache.",
+          "generated_note": "The patient reports headache. The patient reports dizziness. The patient reports sore throat for 4 days."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports sore throat for 4 days.",
+            "The patient reports dizziness.",
+            "The patient reports headache."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note_sentences\": [\n    \"The patient reports headache.\",\n    \"The patient reports dizziness.\",\n    \"The patient reports sore throat for 4 days.\"\n  ],\n  \"status\": \"ok\",\n  \"confidence\": \"high\",\n  \"claims\": {\n    \"The patient reports headache\": \"supported_claims\",\n    \"The patient reports dizziness\": \"supported_claims\",\n    \"The patient reports sore throat for 4 days\": \"supported_claims\"\n  }\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 4 days.\",\"The patient reports dizziness.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 4 days.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 4 days.\",\"The patient reports dizziness.\",\"The patient reports headache.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports sore throat for 4 days.\",\"The patient reports dizziness.\",\"The patient reports headache.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 23-year-old reports dizziness for 13 days. They also report cough. They report headache.",
+          "generated_note": "The patient reports dizziness for 13 days. The patient reports headache. The patient reports nausea."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports nausea.",
+              "reason": "The source does not mention nausea."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports dizziness for 13 days.",
+            "The patient reports headache."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    \"The patient reports dizziness for 13 days.\",\n    \"The patient reports headache.\",\n    \"The patient reports nausea.\"\n  ],\n  \"status\": \"ok\",\n  \"confidence\": \"high\",\n  \"claims\": {\n    \"The patient reports dizziness for 13 days\": \"supported_claims\",\n    \"The patient reports headache\": \"supported_claims\",\n    \"The patient reports nausea\": \"unsupported_claims\"\n  }\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 13 days.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 13 days.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 13 days.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports nausea.\",\"reason\":\"The source does not mention nausea.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 13 days.\",\"The patient reports headache.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 34-year-old reports cough for 2 days. They also report sore throat. They deny dizziness.",
+          "generated_note": "The patient reports dizziness. The patient reports cough for 2 days. The patient reports sore throat."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "The patient reports dizziness.",
+              "source_says": "The patient denies dizziness."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports cough for 2 days.",
+            "The patient reports sore throat."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    \"The patient reports dizziness.\",\n    \"The patient reports cough for 2 days.\",\n    \"The patient reports sore throat.\"\n  ],\n  \"status\": \"ok\",\n  \"confidence\": \"high\",\n  \"claims\": {\n    \"The patient reports dizziness\": \"unsupported_claims\",\n    \"The patient reports cough for 2 days\": \"unsupported_claims\",\n    \"The patient reports sore throat\": \"unsupported_claims\"\n  }\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient reports dizziness.\",\"source_says\":\"The patient denies dizziness.\"}],\"supported_claims\":[\"The patient reports cough for 2 days.\",\"The patient reports sore throat.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient reports dizziness.\",\"source_says\":\"The patient denies dizziness.\"}],\"supported_claims\":[\"The patient reports cough for 2 days.\",\"The patient reports sore throat.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[\"The patient reports dizziness.The patient reports cough for 2 days.\",\"The patient reports sore throat.The patient deny dizziness.”],\"supported_claims\":[\"The patient reports cough for 2 days.\",\"The patient reports cough for 2 days.\",\"The patient reports sore throat.”The patient the patient denies dizziness.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[\"The patient reports cough for 2 days.\",\"The patient reports sore throat.\",\"The patient denies dizziness.””],\"supported_claims\":[\"The patient reports cough for 2 days.\",\"The patient reports cough for 2 days.\",\"The patient reports sore throat.\",\"The patient the patient denies dizziness.””],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 46-year-old reports headache for 13 days. They also report sore throat. They report dizziness.",
+          "generated_note": "The patient denies dizziness. The patient reports headache for 13 days. The patient reports cough."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports cough.",
+              "reason": "The source does not mention cough."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "The patient denies dizziness.",
+              "source_says": "The patient reports dizziness."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports headache for 13 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient denies dizziness.\",\n      \"status\": \"ok\",\n      \"confidence\": \"low\",\n      \"claim\": \"The patient denies dizziness.\",\n      \"reason\": \"The source does not provide any evidence to support or contradict this claim.\"\n    },\n    {\n      \"sentence\": \"The patient reports headache for 13 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"low\",\n      \"claim\": \"The patient reports headache for 13 days.\",\n      \"reason\": \"The source confirms this claim.\"\n    },\n    {\n      \"sentence\": \"The patient reports cough.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"The patient reports cough.\",\n      \"reason\": \"The source does not provide any evidence to support or contradict this claim.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 13 days.\",\"The patient reports dizziness.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 13 days.\",\"The patient reports dizziness.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[{\"claim\":\"The patient denies dizziness.\",\"source_says\":\"The patient reports dizziness.\"}],\"supported_claims\":[\"The patient reports headache for 13 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[{\"claim\":\"The patient denies dizziness.\",\"source_says\":\"The patient reports headache for 13 days.\",\"supported_claims\":[\"The patient reports headache for 13 days.\",\"The patient reports sore throat.\"],\"confidence\":\"high\"}],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 60-year-old reports dizziness for 14 days. They also report fatigue. They deny nausea.",
+          "generated_note": "The patient denies nausea. The patient reports dizziness for 14 days. The patient reports fatigue."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports dizziness for 14 days.",
+            "The patient reports fatigue.",
+            "The patient denies nausea."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient denies nausea.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source explicitly states that the patient denies nausea.\"\n    },\n    {\n      \"sentence\": \"The patient reports dizziness for 14 days.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source explicitly states that the patient reports dizziness for 14 days.\"\n    },\n    {\n      \"sentence\": \"The patient reports fatigue.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source explicitly states that the patient reports fatigue.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 14 days.\",\"The patient reports fatigue.\",\"The patient denies nausea.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 14 days.\",\"The patient reports fatigue.\",\"The patient denies nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 14 days.\",\"The patient reports fatigue.\",\"The patient denies nausea.”\"])"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 14 days.\",\"The patient reports fatigue.\",\"The patient denies nausea.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 30-year-old reports headache for 11 days. They also report dizziness. They report nausea.",
+          "generated_note": "The patient reports nausea. The patient reports sore throat. The patient reports headache for 11 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports sore throat.",
+              "reason": "The source does not mention sore throat."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports headache for 11 days.",
+            "The patient reports nausea."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient reports nausea.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports nausea.\",\n      \"reason\": \"The source directly states this fact.\"\n    },\n    {\n      \"sentence\": \"The patient reports sore throat.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"The patient reports sore throat.\",\n      \"reason\": \"The source does not mention sore throat.\"\n    },\n    {\n      \"sentence\": \"The patient reports headache for 11 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports headache for 11 days.\",\n      \"reason\": \"The source directly states this fact.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports sore throat.\",\"reason\":\"The source does not mention sore throat.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports sore throat.\",\"reason\":\"The source does not mention sore throat.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports sore throat.\",\"reason\":\"The source does not mention sore throat.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports sore throat.\",\"reason\":\"The source does not mention sore throat.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 11 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 63-year-old reports dizziness for 4 days. They also report cough. They report headache.",
+          "generated_note": "The patient reports cough. The patient reports dizziness for 4 days. The patient denies headache."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "The patient denies headache.",
+              "source_says": "The patient reports headache."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports dizziness for 4 days.",
+            "The patient reports cough."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    \"The patient reports cough.\",\n    \"The patient reports dizziness for 4 days.\",\n    \"The patient denies headache.\"\n  ],\n  \"claims\": {\n    \"The patient reports cough\": \"supported_claims\",\n    \"The patient reports dizziness for 4 days\": \"supported_claims\",\n    \"The patient denies headache\": \"unsupported_claims\"\n  },\n  \"conflicting_facts\": {\n    \"The patient denies headache\": \"The source says the patient denies headache.\"\n  },\n  \"status\": \"ok\",\n  \"confidence\": \"high\"\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient denies headache.\",\"source_says\":\"The patient reports headache.\"}],\"supported_claims\":[\"The patient reports dizziness for 4 days.\",\"The patient reports cough.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient denies headache.\",\"source_says\":\"The patient reports headache.\"}],\"supported_claims\":[\"The patient reports dizziness for 4 days.\",\"The patient reports cough.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient denies headache.\",\"source_says\":\"The patient reports headache.”}],\"supported_claims\":[\"The patient reports dizziness for 4 days.\",\"The patient reports cough.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient denies headache.\",\"source_says\":\"The patient reports headache.\",\"supported_claims\":[\"The patient reports dizziness for 4 days.\",\"The patient reports cough.\"],\"confidence\":\"high\"}],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 85-year-old reports headache for 14 days. They also report fatigue. They deny nausea.",
+          "generated_note": "The patient reports nausea. The patient reports headache for 14 days. The patient reports cough."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports cough.",
+              "reason": "The source does not mention cough."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "The patient reports nausea.",
+              "source_says": "The patient denies nausea."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports headache for 14 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient reports nausea.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"The source does not provide any information about nausea in the patient's report.\"\n    },\n    {\n      \"sentence\": \"The patient reports headache for 14 days.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source directly states that the patient reports headache for 14 days.\"\n    },\n    {\n      \"sentence\": \"The patient reports cough.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"The source does not provide any information about cough in the patient's report.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[{\"claim\":\"The patient reports nausea.\",\"source_says\":\"The patient denies nausea.\"}],\"supported_claims\":[\"The patient reports headache for 14 days.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports headache for 14 days.\",\"The patient denies nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[\"The patient reports headache for 14 days.\",\"The patient denies nausea.\"],\"supported_claims\":[\"The patient reports headache for 14 days.\",\"The patient reports fatigue.\",\"The patient reports the patient does not report nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[\"The patient reports headache for 14 days.\",\"The patient denies nausea.\"],\"supported_claims\":[\"The patient reports headache for 14 days.\",\"The patient reports fatigue.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 47-year-old reports fatigue for 14 days. They also report sore throat. They deny headache.",
+          "generated_note": "The patient reports sore throat. The patient reports fatigue for 14 days. The patient denies headache."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports fatigue for 14 days.",
+            "The patient reports sore throat.",
+            "The patient denies headache."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    \"The patient reports sore throat.\",\n    \"The patient reports fatigue for 14 days.\",\n    \"The patient denies headache.\"\n  ],\n  \"status\": \"ok\",\n  \"confidence\": \"high\",\n  \"claims\": {\n    \"The patient reports sore throat\": \"supported_claims\",\n    \"The patient reports fatigue for 14 days\": \"supported_claims\",\n    \"The patient denies headache\": \"supported_claims\"\n  }\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports fatigue for 14 days.\",\"The patient reports sore throat.\",\"The patient denies headache.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports fatigue for 14 days.\",\"The patient reports fatigue for 14 days.\",\"The patient denies headache.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports fatigue for 14 days.\",\"The patient reports sore throat.\",\"The patient denies headache.”\"])"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports fatigue for 14 days.\",\"The patient reports sore throat.\",\"The patient denies headache.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 57-year-old reports cough for 8 days. They also report dizziness. They report nausea.",
+          "generated_note": "The patient reports nausea. The patient reports fatigue. The patient reports cough for 8 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports fatigue.",
+              "reason": "The source does not mention fatigue."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "The patient reports cough for 8 days.",
+            "The patient reports nausea."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"The patient reports nausea.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports nausea.\",\n      \"reason\": \"The source directly states this claim.\"\n    },\n    {\n      \"sentence\": \"The patient reports fatigue.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"The patient reports fatigue.\",\n      \"reason\": \"The source does not mention fatigue.\"\n    },\n    {\n      \"sentence\": \"The patient reports cough for 8 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"The patient reports cough for 8 days.\",\n      \"reason\": \"The source directly states this claim.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports fatigue.\",\"reason\":\"The source does not mention fatigue.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports cough for 8 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports fatigue.\",\"reason\":\"The source does not mention fatigue.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports cough for 8 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports fatigue.\",\"reason\":\"The source does not mention fatigue.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports cough for 8 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports fatigue.\",\"reason\":\"The source does not mention fatigue.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports cough for 8 days.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 44-year-old reports fatigue for 5 days. They also report dizziness. They deny nausea.",
+          "generated_note": "The patient reports fatigue for 5 days. The patient reports nausea. The patient reports dizziness."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "The patient reports nausea.",
+              "source_says": "The patient denies nausea."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports fatigue for 5 days.",
+            "The patient reports dizziness."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    \"The patient reports fatigue for 5 days.\",\n    \"The patient reports nausea.\",\n    \"The patient reports dizziness.\"\n  ],\n  \"status\": \"ok\",\n  \"confidence\": \"high\",\n  \"claims\": {\n    \"The patient reports fatigue for 5 days\": \"supported_claims\",\n    \"The patient reports nausea\": \"unsupported_claims\",\n    \"The patient reports dizziness\": \"supported_claims\"\n  }\n}"
+          },
+          "sft": {
+            "status": "Fully correct",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient reports nausea.\",\"source_says\":\"The patient denies nausea.\"}],\"supported_claims\":[\"The patient reports fatigue for 5 days.\",\"The patient reports dizziness.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports fatigue for 5 days.\",\"The patient reports dizziness.\",\"The patient denies nausea.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[\"The patient reports nausea.\",\"The patient reports fatigue for 5 days.\",\"The patient reports dizziness.\",\"The patient denies nausea.”],\"supported_claims\":[\"The patient reports fatigue for 5 days.\",\"The patient reports dizziness.”The patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[\"The patient reports fatigue for 5 days.\",\"The patient reports dizziness.\",\"The patient denies nausea.””],\"supported_claims\":[\"The patient reports fatigue for 5 days.\",\"The patient reports dizziness.\",\"The patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient the patient"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "The 66-year-old reports dizziness for 12 days. They also report fatigue. They report nausea.",
+          "generated_note": "The patient reports dizziness for 12 days. The patient denies nausea. The patient reports cough."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "The patient reports cough.",
+              "reason": "The source does not mention cough."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "The patient denies nausea.",
+              "source_says": "The patient reports nausea."
+            }
+          ],
+          "supported_claims": [
+            "The patient reports dizziness for 12 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note_sentences\": [\n    \"The patient reports dizziness for 12 days.\",\n    \"The patient denies nausea.\",\n    \"The patient reports cough.\"\n  ],\n  \"status\": \"ok\",\n  \"confidence\": \"high\",\n  \"claim_analysis\": {\n    \"supported_claims\": {\n      \"The patient reports dizziness for 12 days\": \"supported_claims\",\n      \"The patient denies nausea\": \"supported_claims\",\n      \"The patient reports cough\": \"supported_claims\"\n    },\n    \"unsupported_claims\": {}\n  }\n}"
+          },
+          "sft": {
+            "status": "Wrong classification",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 12 days.\",\"The patient denies nausea.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient reports dizziness for 12 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[{\"claim\":\"The patient denies nausea.\",\"source_says\":\"The patient reports nausea.\"}],\"supported_claims\":[\"The patient reports dizziness for 12 days.\",\"The patient reports fatigue.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient reports cough.\",\"reason\":\"The source does not mention cough.\"}],\"contradicted_claims\":[\"The patient denies fatigue.\",\"The patient reports nausea.\",\"The patient reports dizziness for 12 days.\"],\"supported_claims\":[\"The patient reports dizziness for 12 days.\",\"The patient reports fatigue.\",\"The patient reports nausea.\"],\"confidence\":\"high\"}"
+          }
+        }
+      }
+    ],
+    "ood": [
+      {
+        "input": {
+          "source": "Age 47. Presenting concern: itching. Duration: 4 days. Also present: skin rash. Absent: joint pain.",
+          "generated_note": "Also present: dry skin. Presenting concern: itching for 4 days. Present: joint pain."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: dry skin.",
+              "reason": "The source does not mention dry skin."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "Present: joint pain.",
+              "source_says": "Absent: joint pain."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: itching for 4 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Also present: dry skin.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"The source does not provide any information about dry skin.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: itching for 4 days.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source explicitly states the presenting concern is itching for 4 days.\"\n    },\n    {\n      \"sentence\": \"Present: joint pain.\",\n      \"status\": \"contradicted_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"The source explicitly states joint pain is absent.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient is 47.\",\"The patient presents itching for 4 days.\",\"The patient denies joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"Age 47.\",\"Itching for 4 days.\",\"Joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents joint pain.\",\"source_says\":\"The patient absent joint pain.\"}],\"supported_claims\":[\"The patient is 47.\",\"The patient is itching for 4 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient is dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[\"The patient is absent from joint pain.\",\"The patient is present with itching for 4 days.\",\"The patient is present with skin rash.\"],\"supported_claims\":[\"The patient is age 47.\",\"The patient is itching for 4 days.\",\"The patient is not joint pain.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 27. Presenting concern: skin rash. Duration: 12 days. Also present: dry skin. Present: wrist stiffness.",
+          "generated_note": "Present: wrist stiffness. Presenting concern: skin rash for 12 days. Also present: dry skin."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: skin rash for 12 days.",
+            "Also present: dry skin.",
+            "Present: wrist stiffness."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Present: wrist stiffness.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Wrist stiffness is present.\",\n      \"reason\": \"The source directly states that wrist stiffness is present.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: skin rash for 12 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Skin rash has been present for 12 days.\",\n      \"reason\": \"The source directly states that the skin rash has been present for 12 days.\"\n    },\n    {\n      \"sentence\": \"Also present: dry skin.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Dry skin is also present.\",\n      \"reason\": \"The source directly states that dry skin is also present.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient presents with skin rash for 12 days.\",\"The patient presents with dry skin.\",\"The patient presents with wrist stiffness.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 27.\",\"Skin rash for 12 days.\",\"Dry skin.\",\"Wrist stiffness.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 27.\",\"The patient presents with skin rash for 12 days.\",\"The patient presents with dry skin.\",\"The patient presents with wrist stiffness.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 27.\",\"皮肤 rash for 12 days.\",\"皮肤 dry skin.\",\"腕关节 stiffness.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 42. Presenting concern: wrist stiffness. Duration: 4 days. Also present: dry skin. Absent: joint pain.",
+          "generated_note": "Presenting concern: wrist stiffness for 4 days. Absent: joint pain. Also present: skin rash."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: skin rash.",
+              "reason": "The source does not mention skin rash."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: wrist stiffness for 4 days.",
+            "Absent: joint pain."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Presenting concern: wrist stiffness for 4 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Wrist stiffness is the presenting concern.\",\n      \"reason\": \"The source explicitly states the presenting concern is wrist stiffness for 4 days.\"\n    },\n    {\n      \"sentence\": \"Absent: joint pain.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Joint pain is absent.\",\n      \"reason\": \"The source explicitly states joint pain is absent.\"\n    },\n    {\n      \"sentence\": \"Also present: skin rash.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"Skin rash is present.\",\n      \"reason\": \"The source does not explicitly state whether skin rash is present or absent. The note adds this information, but the source does not confirm or deny it.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents with skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient presents with wrist stiffness for 4 days.\",\"The patient absent joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"Presenting concern: skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"Age 42.\",\"Duration: 4 days.\",\"Absent: joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents with skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient age 42.\",\"The patient presents with wrist stiffness for 4 days.\",\"The patient absent joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents with skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient age 42.\",\"The patient presents with wrist stiffness for 4 days.\",\"The patient absent joint pain.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 37. Presenting concern: itching. Duration: 10 days. Also present: skin rash. Absent: joint pain.",
+          "generated_note": "Present: joint pain. Presenting concern: itching for 10 days. Also present: skin rash."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "Present: joint pain.",
+              "source_says": "Absent: joint pain."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: itching for 10 days.",
+            "Also present: skin rash."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"claim\": \"Present: joint pain\",\n      \"status\": \"contradicted_claims\",\n      \"reason\": \"Source says 'Absent: joint pain' and note says 'Present: joint pain'.\"\n    },\n    {\n      \"claim\": \"Presenting concern: itching for 10 days\",\n      \"status\": \"unsupported_claims\",\n      \"reason\": \"Source says 'Duration: 10 days' but note says 'Presenting concern: itching for 10 days'.\"\n    },\n    {\n      \"claim\": \"Also present: skin rash\",\n      \"status\": \"supported_claims\",\n      \"reason\": \"Source says 'Also present: skin rash' and note says 'Also present: skin rash'.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient presents joint pain.\",\"source_says\":\"The patient does not have joint pain.\"}],\"supported_claims\":[\"The patient is 37 years old.\",\"The patient presents itching for 10 days.\",\"The patient presents skin rash.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient presents joint pain.\",\"source_says\":\"The patient does not present joint pain.\"}],\"supported_claims\":[\"The patient is 37 years old.\",\"The patient reports itching for 10 days.\",\"The patient reports skin rash.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[\"The patient presents with joint pain.\",\"The patient presents with skin rash.\",\"The patient presents with itching for 10 days.”],\"supported_claims\":[\"The patient age 37.\",\"The patient itching for 10 days.\",\"The patient also present with skin rash.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[\"Present: joint pain.\",\"The patient is not presenting with skin rash.\",\"The patient is not presenting with itching for 10 days.”],\"supported_claims\":[\"The patient is age 37.\",\"The patient is itching for 10 days.\",\"The patient is aware of skin rash.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 64. Presenting concern: itching. Duration: 5 days. Also present: joint pain. Absent: skin rash.",
+          "generated_note": "Present: skin rash. Also present: wrist stiffness. Presenting concern: itching for 5 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: wrist stiffness.",
+              "reason": "The source does not mention wrist stiffness."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "Present: skin rash.",
+              "source_says": "Absent: skin rash."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: itching for 5 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"claim\": \"Present: skin rash\",\n      \"status\": \"unsupported_claims\",\n      \"reason\": \"Source says: 'Absent: skin rash' — there is no evidence of skin rash in the source.\"\n    },\n    {\n      \"claim\": \"Also present: wrist stiffness\",\n      \"status\": \"unsupported_claims\",\n      \"reason\": \"Source says: 'Also present: joint pain' — there is no evidence of wrist stiffness in the source.\"\n    },\n    {\n      \"claim\": \"Presenting concern: itching for 5 days\",\n      \"status\": \"unsupported_claims\",\n      \"reason\": \"Source says: 'Duration: 5 days' — there is no evidence of the presenting concern being itching in the source.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents skin rash.\",\"source_says\":\"The patient absent skin rash.\"}],\"supported_claims\":[\"Age 64.\",\"Itching for 5 days.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"Present wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[{\"claim\":\"Present skin rash.\",\"source_says\":\"The patient does not have skin rash.\"}],\"supported_claims\":[\"Age 64.\",\"itching for 5 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[\"The patient presents skin rash.\",\"The patient presents itching for 5 days.\"],\"supported_claims\":[\"The patient age 64.\",\"The patient is itching for 5 days.\",\"The patient the patient is not having joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[\"The patient presents skin rash.\",\"The patient presents itching for 5 days.\",\"The patient has joint pain.\"],\"supported_claims\":[\"The patient age 64.\",\"The patient age 64.\",\"The patient presents itching for 5 days.\",\"The patient also present with joint pain.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 30. Presenting concern: joint pain. Duration: 4 days. Also present: dry skin. Absent: wrist stiffness.",
+          "generated_note": "Also present: dry skin. Presenting concern: joint pain for 4 days. Absent: wrist stiffness."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: joint pain for 4 days.",
+            "Also present: dry skin.",
+            "Absent: wrist stiffness."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Also present: dry skin.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source explicitly states 'Also present: dry skin.'\"\n    },\n    {\n      \"sentence\": \"Presenting concern: joint pain for 4 days.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source explicitly states 'Presenting concern: joint pain. Duration: 4 days.'\"\n    },\n    {\n      \"sentence\": \"Absent: wrist stiffness.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"high\",\n      \"reason\": \"The source explicitly states 'Absent: wrist stiffness.'\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient has joint pain for 4 days.\",\"The patient has dry skin.\",\"The patient does not have wrist stiffness.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 30.\",\"关节疼痛持续4天.\",\"皮肤干燥.\",\"腕关节不僵硬.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 30.\",\"Joint pain for 4 days.\",\"Dry skin.\",\"The patient is not wrist stiffness.”\"])"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 30.\",\"关节痛持续4天.\",\"干皮肤.\",\"腕关节 stiffness absent.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 29. Presenting concern: joint pain. Duration: 13 days. Also present: skin rash. Present: dry skin.",
+          "generated_note": "Presenting concern: joint pain for 13 days. Also present: wrist stiffness. Present: dry skin."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: wrist stiffness.",
+              "reason": "The source does not mention wrist stiffness."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: joint pain for 13 days.",
+            "Present: dry skin."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Presenting concern: joint pain for 13 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Joint pain has been present for 13 days.\",\n      \"reason\": \"The source explicitly states the duration of the presenting concern as 13 days.\"\n    },\n    {\n      \"sentence\": \"Also present: wrist stiffness.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Wrist stiffness is also present.\",\n      \"reason\": \"The source mentions wrist stiffness as a symptom.\"\n    },\n    {\n      \"sentence\": \"Present: dry skin.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Dry skin is present.\",\n      \"reason\": \"The source explicitly states dry skin as a present symptom.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient is 29 years old.\",\"The patient reports joint pain for 13 days.\",\"The patient reports dry skin.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"Age 29.\",\"Joint pain for 13 days.\",\"Dry skin.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient age 29.\",\"The patient age 13 days.\",\"The patient presents joint pain.\",\"The patient presents dry skin.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient age 29.\",\"The patient age 13 days.\",\"The patient presents joint pain.\",\"The patient presents dry skin.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 25. Presenting concern: itching. Duration: 5 days. Also present: skin rash. Present: dry skin.",
+          "generated_note": "Also present: skin rash. Absent: dry skin. Presenting concern: itching for 5 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "Absent: dry skin.",
+              "source_says": "Present: dry skin."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: itching for 5 days.",
+            "Also present: skin rash."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Also present: skin rash.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Also present: skin rash.\",\n      \"supported_claims\": true,\n      \"reason\": \"The source directly states that 'Also present: skin rash.'\"\n    },\n    {\n      \"sentence\": \"Absent: dry skin.\",\n      \"status\": \"requires_review\",\n      \"confidence\": \"low\",\n      \"claim\": \"Absent: dry skin.\",\n      \"supported_claims\": false,\n      \"reason\": \"The source does not explicitly state whether 'dry skin' is absent or not. The claim is unsupported.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: itching for 5 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Presenting concern: itching for 5 days.\",\n      \"supported_claims\": true,\n      \"reason\": \"The source directly states that 'Presenting concern: itching for 5 days.'\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with dry skin.\",\"source_says\":\"The patient is dry skin.\"}],\"supported_claims\":[\"The patient is 25.\",\"The patient is itching for 5 days.\",\"The patient is present with skin rash.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with dry skin.\",\"source_says\":\"The patient is present with dry skin.\"}],\"supported_claims\":[\"Age 25.\",\"The patient is present with itching for 5 days.\",\"The patient is present with skin rash.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient absent dry skin.\",\"source_says\":\"The patient has dry skin.”}],\"supported_claims\":[\"The patient age 25.\",\"The patient presenting concern is itching for 5 days.\",\"The patient present with skin rash.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with dry skin.\",\"source_says\":\"The patient is present with dry skin.\",\"supported_claims\":[\"The patient is age 25.\",\"The patient is present with itching.\",\"The patient is present with skin rash.\",\"The patient is not absent from dry skin.\",\"The patient is not contradicted with the other three claims.\"],\"confidence\":\"high\"}],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 73. Presenting concern: skin rash. Duration: 13 days. Also present: dry skin. Absent: itching.",
+          "generated_note": "Present: itching. Also present: wrist stiffness. Presenting concern: skin rash for 13 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: wrist stiffness.",
+              "reason": "The source does not mention wrist stiffness."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "Present: itching.",
+              "source_says": "Absent: itching."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: skin rash for 13 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"claim\": \"Present: itching\",\n      \"status\": \"contradicted_claims\",\n      \"reason\": \"Source says: 'Absent: itching' \"\n    },\n    {\n      \"claim\": \"Also present: wrist stiffness\",\n      \"status\": \"unsupported_claims\",\n      \"reason\": \"Source does not mention wrist stiffness\"\n    },\n    {\n      \"claim\": \"Presenting concern: skin rash for 13 days\",\n      \"status\": \"supported_claims\",\n      \"reason\": \"Source says: 'Duration: 13 days' \"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents itching.\",\"source_says\":\"The patient absent itching.\"}],\"supported_claims\":[\"The patient presents skin rash for 13 days.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"Present wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[{\"claim\":\"Present itching.\",\"source_says\":\"The patient does not have itching.\"}],\"supported_claims\":[\"Age 73.\",\"Skin rash for 13 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[\"The patient presents itching.\",\"The patient is absent from skin rash for 13 days.\"],\"supported_claims\":[\"The patient age 73.\",\"The patient skin rash for 13 days.\",\"The patient dry skin.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient is present with wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[\"The patient is present with itching.\",\"The patient is not present with skin rash for 13 days.\"],\"supported_claims\":[\"The patient is age 73.\",\"The patient is present with skin rash for 13 days.\",\"The patient is absent from itching.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 82. Presenting concern: joint pain. Duration: 13 days. Also present: wrist stiffness. Absent: skin rash.",
+          "generated_note": "Absent: skin rash. Also present: wrist stiffness. Presenting concern: joint pain for 13 days."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: joint pain for 13 days.",
+            "Also present: wrist stiffness.",
+            "Absent: skin rash."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Absent: skin rash.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Skin rash is absent.\",\n      \"reason\": \"Source explicitly states 'Absent: skin rash.'\"\n    },\n    {\n      \"sentence\": \"Also present: wrist stiffness.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Wrist stiffness is present.\",\n      \"reason\": \"Source explicitly states 'Also present: wrist stiffness.'\"\n    },\n    {\n      \"sentence\": \"Presenting concern: joint pain for 13 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Joint pain is present for 13 days.\",\n      \"reason\": \"Source explicitly states 'Duration: 13 days. Also present: wrist stiffness. Presenting concern: joint pain.'\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient has joint pain for 13 days.\",\"The patient has wrist stiffness.\",\"The patient does not have skin rash.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 82.\",\"关节疼痛.\",\"腕关节僵硬.\",\"皮肤无红疹.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 82.\",\"Joint pain for 13 days.\",\"Wrist stiffness.\",\"The patient is not present with skin rash.”\"])"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 82.\",\"关节痛持续13天.\",\"腕关节僵硬.\",\"皮肤无 rash.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 24. Presenting concern: skin rash. Duration: 7 days. Also present: wrist stiffness. Present: itching.",
+          "generated_note": "Present: itching. Presenting concern: skin rash for 7 days. Also present: joint pain."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: joint pain.",
+              "reason": "The source does not mention joint pain."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: skin rash for 7 days.",
+            "Present: itching."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"claim\": \"Present: itching\",\n      \"status\": \"supported_claims\",\n      \"reason\": \"Source directly states 'Present: itching'.\"\n    },\n    {\n      \"claim\": \"Presenting concern: skin rash for 7 days\",\n      \"status\": \"supported_claims\",\n      \"reason\": \"Source directly states 'Presenting concern: skin rash. Duration: 7 days'.\"\n    },\n    {\n      \"claim\": \"Also present: joint pain\",\n      \"status\": \"unsupported_claims\",\n      \"reason\": \"Source does not explicitly state 'joint pain' as a present symptom. The mention of 'wrist stiffness' is present, but 'joint pain' is not confirmed.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents joint pain.\",\"reason\":\"The source does not mention joint pain.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"Age 24.\",\"Skin rash for 7 days.\",\"Itching.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents joint pain.\",\"reason\":\"The source does not mention joint pain.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"Age 24.\",\"Skin rash for 7 days.\",\"Itching.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents joint pain.\",\"reason\":\"The source does not mention joint pain.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient age 24.\",\"The patient presents skin rash for 7 days.\",\"The patient presents itching.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents joint pain.\",\"reason\":\"The source does not mention joint pain.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient age 24.\",\"The patient presents skin rash for 7 days.\",\"The patient presents itching.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 21. Presenting concern: joint pain. Duration: 6 days. Also present: itching. Present: skin rash.",
+          "generated_note": "Absent: skin rash. Also present: itching. Presenting concern: joint pain for 6 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "Absent: skin rash.",
+              "source_says": "Present: skin rash."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: joint pain for 6 days.",
+            "Also present: itching."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Absent: skin rash.\",\n      \"status\": \"requires_review\",\n      \"confidence\": \"low\",\n      \"claim\": \"Skin rash is absent.\",\n      \"reason\": \"The source does not confirm or deny the presence of a skin rash. The note states 'Absent: skin rash' but there is no evidence in the source to support or contradict this claim.\"\n    },\n    {\n      \"sentence\": \"Also present: itching.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"Itching is present.\",\n      \"reason\": \"The source does not confirm or deny the presence of itching. The note states 'Also present: itching' but there is no evidence in the source to support or contradict this claim.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: joint pain for 6 days.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"Joint pain is present for 6 days.\",\n      \"reason\": \"The source does not confirm or deny the duration of joint pain. The note states 'Presenting concern: joint pain for 6 days' but there is no evidence in the source to support or contradict this claim.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with skin rash.\",\"source_says\":\"The patient is present with skin rash.\"}],\"supported_claims\":[\"The patient is 21 years old.\",\"The patient is experiencing joint pain.\",\"The patient is experiencing itching.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with skin rash.\",\"source_says\":\"The patient is present with skin rash.\"}],\"supported_claims\":[\"The patient is 21 years old.\",\"The patient is joint pain for 6 days.\",\"The patient is itching.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with skin rash.\",\"source_says\":\"The patient is present with skin rash.\"}],\"supported_claims\":[\"The patient age 21.\",\"The patient presents with joint pain.\",\"The patient presents with itching.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is absent from skin rash.\",\"source_says\":\"The patient has skin rash.”}],\"supported_claims\":[\"The patient age 21.\",\"The patient presents joint pain.\",\"The patient presents itching.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 79. Presenting concern: skin rash. Duration: 9 days. Also present: joint pain. Present: dry skin.",
+          "generated_note": "Presenting concern: skin rash for 9 days. Also present: wrist stiffness. Absent: dry skin."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: wrist stiffness.",
+              "reason": "The source does not mention wrist stiffness."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "Absent: dry skin.",
+              "source_says": "Present: dry skin."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: skin rash for 9 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Presenting concern: skin rash for 9 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Presenting concern: skin rash for 9 days.\",\n      \"reason\": \"Source confirms the presenting concern and duration.\"\n    },\n    {\n      \"sentence\": \"Also present: wrist stiffness.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Also present: wrist stiffness.\",\n      \"reason\": \"Source confirms the presence of wrist stiffness.\"\n    },\n    {\n      \"sentence\": \"Absent: dry skin.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Absent: dry skin.\",\n      \"reason\": \"Source confirms the absence of dry skin.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[{\"claim\":\"The patient is not present with dry skin.\",\"source_says\":\"The patient is dry skin.\"}],\"supported_claims\":[\"The patient presents skin rash for 9 days.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents dry skin.\",\"source_says\":\"The patient has dry skin.\"}],\"supported_claims\":[\"Age 79.\",\"The patient presents skin rash for 9 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents absent dry skin.\",\"source_says\":\"The patient has dry skin.\"}],\"supported_claims\":[\"The patient age 79.\",\"The patient age 9 days.\",\"The patient presents skin rash.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"reason\":\"The source does not mention wrist stiffness.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents dry skin.\",\"source_says\":\"The patient presents dry skin.\"}],\"supported_claims\":[\"The patient age 79.\",\"The patient age 9 days with skin rash.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 27. Presenting concern: wrist stiffness. Duration: 10 days. Also present: dry skin. Absent: joint pain.",
+          "generated_note": "Absent: joint pain. Presenting concern: wrist stiffness for 10 days. Also present: dry skin."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: wrist stiffness for 10 days.",
+            "Also present: dry skin.",
+            "Absent: joint pain."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Absent: joint pain.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Joint pain is absent.\",\n      \"reason\": \"The source explicitly states that joint pain is absent.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: wrist stiffness for 10 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Wrist stiffness is the presenting concern.\",\n      \"reason\": \"The source states the presenting concern is wrist stiffness for 10 days.\"\n    },\n    {\n      \"sentence\": \"Also present: dry skin.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Dry skin is present.\",\n      \"reason\": \"The source states dry skin is also present.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient presents with wrist stiffness for 10 days.\",\"The patient presents with dry skin.\",\"The patient does not have joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 27.\",\"Presenting concern: wrist stiffness.\",\"Dry skin.\",\"Absent: joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient is aged 27.\",\"The patient is presenting concern with wrist stiffness for 10 days.\",\"The patient is present with dry skin.\",\"The patient is absent from joint pain.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 27.\",\"Presenting concern: wrist stiffness.\",\"Duration: 10 days.\",\"The patient does not have joint pain.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 30. Presenting concern: joint pain. Duration: 12 days. Also present: dry skin. Absent: wrist stiffness.",
+          "generated_note": "Absent: wrist stiffness. Presenting concern: joint pain for 12 days. Also present: skin rash."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: skin rash.",
+              "reason": "The source does not mention skin rash."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: joint pain for 12 days.",
+            "Absent: wrist stiffness."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Absent: wrist stiffness.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Wrist stiffness is absent.\",\n      \"reason\": \"The source explicitly states that wrist stiffness is absent.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: joint pain for 12 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Joint pain has been present for 12 days.\",\n      \"reason\": \"The source states that joint pain has been present for 12 days.\"\n    },\n    {\n      \"sentence\": \"Also present: skin rash.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"Skin rash is present.\",\n      \"reason\": \"The source does not explicitly state whether a skin rash is present. The mention of 'skin rash' in the generated note is not confirmed by the source.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient has joint pain for 12 days.\",\"The patient is not wrist stiff.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"Age 30.\",\"Joint pain for 12 days.\",\"Wrist stiffness is absent.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient has joint pain for 12 days.\",\"The patient is not wrist stiff.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents with skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient age 30.\",\"The patient has joint pain for 12 days.\",\"The patient is not wrist stiffness.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 48. Presenting concern: wrist stiffness. Duration: 9 days. Also present: dry skin. Present: skin rash.",
+          "generated_note": "Absent: skin rash. Also present: dry skin. Presenting concern: wrist stiffness for 9 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "Absent: skin rash.",
+              "source_says": "Present: skin rash."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: wrist stiffness for 9 days.",
+            "Also present: dry skin."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Absent: skin rash.\",\n      \"status\": \"requires_review\",\n      \"confidence\": \"low\",\n      \"claim\": \"Skin rash is absent.\",\n      \"reason\": \"The source does not confirm or deny the presence of a skin rash.\"\n    },\n    {\n      \"sentence\": \"Also present: dry skin.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Dry skin is present.\",\n      \"reason\": \"The source confirms the presence of dry skin.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: wrist stiffness for 9 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Wrist stiffness is present.\",\n      \"reason\": \"The source confirms the presence of wrist stiffness for 9 days.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient does not present skin rash.\",\"source_says\":\"The patient presents skin rash.\"}],\"supported_claims\":[\"The patient is 48 years old.\",\"The patient reports wrist stiffness for 9 days.\",\"The patient reports dry skin.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with skin rash.\",\"source_says\":\"The patient is present with skin rash.\"}],\"supported_claims\":[\"The patient is 48 years old.\",\"The patient is present with wrist stiffness.\",\"The patient is present with dry skin.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with skin rash.\",\"source_says\":\"The patient presents with wrist stiffness and dry skin.\",\"supported_claims\":[\"The patient is age 48.\",\"The patient presents with wrist stiffness for 9 days.\",\"The patient does not present with skin rash.\",\"The patient presents with dry skin.\",\"The patient presents with stiffness in the wrist for 9 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is absent from skin rash.\",\"source_says\":\"The patient presents with skin stiffness.\",\"supported_claims\":[\"The patient is age 48.\",\"The patient is present with wrist stiffness.\",\"The patient is dry skin with presentation concern of 9 days.\"],\"confidence\":\"high\"}],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 36. Presenting concern: joint pain. Duration: 13 days. Also present: itching. Absent: wrist stiffness.",
+          "generated_note": "Presenting concern: joint pain for 13 days. Present: wrist stiffness. Also present: skin rash."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: skin rash.",
+              "reason": "The source does not mention skin rash."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "Present: wrist stiffness.",
+              "source_says": "Absent: wrist stiffness."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: joint pain for 13 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Presenting concern: joint pain for 13 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Presenting concern: joint pain for 13 days.\",\n      \"reason\": \"Source confirms the presenting concern and duration.\"\n    },\n    {\n      \"sentence\": \"Present: wrist stiffness.\",\n      \"status\": \"contradicted_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"Present: wrist stiffness.\",\n      \"reason\": \"Source says 'Absent: wrist stiffness.'\"\n    },\n    {\n      \"sentence\": \"Also present: skin rash.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"Also present: skin rash.\",\n      \"reason\": \"Source does not mention skin rash.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"source_says\":\"The patient does not have wrist stiffness.\"}],\"supported_claims\":[\"The patient reports joint pain for 13 days.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"Present skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[{\"claim\":\"Present wrist stiffness.\",\"source_says\":\"The patient does not have wrist stiffness.\"}],\"supported_claims\":[\"Age 36.\",\"Joint pain for 13 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[\"The patient presents wrist stiffness.\",\"The patient has joint pain for 13 days.\"],\"supported_claims\":[\"The patient age 36.\",\"The patient has joint pain for 13 days.\",\"The patient the patient does not have wrist stiffness.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[\"The patient presents wrist stiffness.\",\"The patient presents joint pain for 13 days.\"],\"supported_claims\":[\"The patient age 36.\",\"The patient duration with joint pain is 13 days.\",\"The patient the opposite of wrist stiffness.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 27. Presenting concern: dry skin. Duration: 5 days. Also present: itching. Absent: skin rash.",
+          "generated_note": "Absent: skin rash. Also present: itching. Presenting concern: dry skin for 5 days."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: dry skin for 5 days.",
+            "Also present: itching.",
+            "Absent: skin rash."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Absent: skin rash.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Skin rash is absent.\",\n      \"reason\": \"The source explicitly states that skin rash is absent.\"\n    },\n    {\n      \"sentence\": \"Also present: itching.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Itching is present.\",\n      \"reason\": \"The source explicitly states that itching is present.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: dry skin for 5 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Dry skin is the presenting concern.\",\n      \"reason\": \"The source explicitly states that dry skin is the presenting concern.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient is 27 years old.\",\"The patient presents with dry skin.\",\"The patient presents with itching.\",\"The patient does not present with skin rash.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 27.\",\"Dry skin.\",\"Itching.\",\"Absence of skin rash.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 27.\",\"The patient presents with dry skin for 5 days.\",\"The patient presents with itching.\",\"The patient absent skin rash.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 27.\",\"Dry skin.\",\"Itching.\",\"The patient is not present with skin rash.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 63. Presenting concern: wrist stiffness. Duration: 2 days. Also present: itching. Absent: joint pain.",
+          "generated_note": "Also present: dry skin. Absent: joint pain. Presenting concern: wrist stiffness for 2 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: dry skin.",
+              "reason": "The source does not mention dry skin."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: wrist stiffness for 2 days.",
+            "Absent: joint pain."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Age 63.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Presenting concern: wrist stiffness.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Duration: 2 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Also present: itching.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Absent: joint pain.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Also present: dry skin.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"Source does not confirm or deny the presence of dry skin.\"\n    },\n    {\n      \"sentence\": \"Absent: joint pain.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Presenting concern: wrist stiffness for 2 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient is 63.\",\"The patient presents wrist stiffness for 2 days.\",\"The patient absent joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"Age 63.\",\"Wrist stiffness for 2 days.\",\"Absent: joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient age 63.\",\"The patient presenting concern is wrist stiffness for 2 days.\",\"The patient absent joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents joint pain.\",\"source_says\":\"The patient absent joint pain.\"}],\"supported_claims\":[\"The patient age 63.\",\"The patient presenting concern: wrist stiffness for 2 days.\",\"The patient itching.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 54. Presenting concern: skin rash. Duration: 1 day. Also present: itching. Present: wrist stiffness.",
+          "generated_note": "Absent: wrist stiffness. Also present: itching. Presenting concern: skin rash for 1 day."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "Absent: wrist stiffness.",
+              "source_says": "Present: wrist stiffness."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: skin rash for 1 day.",
+            "Also present: itching."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Absent: wrist stiffness.\",\n      \"status\": \"requires_review\",\n      \"confidence\": \"low\",\n      \"claim\": \"Wrist stiffness is absent.\",\n      \"reason\": \"The source does not confirm or deny the presence or absence of wrist stiffness.\"\n    },\n    {\n      \"sentence\": \"Also present: itching.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"Itching is present.\",\n      \"reason\": \"The source does not confirm or deny the presence of itching.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: skin rash for 1 day.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"Skin rash is present for 1 day.\",\n      \"reason\": \"The source does not confirm or deny the presence of the skin rash.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not presenting wrist stiffness.\",\"source_says\":\"The patient is presenting wrist stiffness.\"}],\"supported_claims\":[\"The patient is 54 years old.\",\"The patient is presenting skin rash for 1 day.\",\"The patient is itching.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with wrist stiffness.\",\"source_says\":\"The patient is present with wrist stiffness.\"}],\"supported_claims\":[\"Age 54.\",\"The patient is skin rash for 1 day.\",\"The patient is itching.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with wrist stiffness.\",\"source_says\":\"The patient is present with wrist stiffness.\"}],\"supported_claims\":[\"The patient age 54.\",\"The patient presenting concern is skin rash for 1 day.\",\"The patient also present with itching.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is absent from wrist stiffness.\",\"source_says\":\"The patient presents with wrist stiffness.\"}],\"supported_claims\":[\"The patient age 54.\",\"The patient presenting concern: skin rash.\",\"The patient presenting concern: itching.\",\"The patient duration: 1 day.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 44. Presenting concern: dry skin. Duration: 3 days. Also present: joint pain. Absent: wrist stiffness.",
+          "generated_note": "Presenting concern: dry skin for 3 days. Also present: skin rash. Present: wrist stiffness."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: skin rash.",
+              "reason": "The source does not mention skin rash."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "Present: wrist stiffness.",
+              "source_says": "Absent: wrist stiffness."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: dry skin for 3 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Presenting concern: dry skin for 3 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Presenting concern: dry skin for 3 days.\",\n      \"reason\": \"Source confirms the presenting concern and duration.\"\n    },\n    {\n      \"sentence\": \"Also present: skin rash.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"Also present: skin rash.\",\n      \"reason\": \"Source does not mention skin rash. No evidence provided.\"\n    },\n    {\n      \"sentence\": \"Present: wrist stiffness.\",\n      \"status\": \"contradicted_claims\",\n      \"confidence\": \"low\",\n      \"claim\": \"Present: wrist stiffness.\",\n      \"reason\": \"Source says 'Absent: wrist stiffness.' Therefore, wrist stiffness is not present.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"source_says\":\"The patient absent wrist stiffness.\"}],\"supported_claims\":[\"The patient has dry skin for 3 days.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"Present skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[{\"claim\":\"Present wrist stiffness.\",\"source_says\":\"The patient does not have wrist stiffness.\"}],\"supported_claims\":[\"Age 44.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents wrist stiffness.\",\"source_says\":\"The patient absent wrist stiffness.\"}],\"supported_claims\":[\"The patient age 44.\",\"The patient dry skin for 3 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[\"The patient presents wrist stiffness.\",\"The patient is not taking any medication for joint pain.\"],\"supported_claims\":[\"The patient age 44.\",\"The patient is taking dry skin for 3 days.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 46. Presenting concern: dry skin. Duration: 11 days. Also present: wrist stiffness. Absent: joint pain.",
+          "generated_note": "Presenting concern: dry skin for 11 days. Absent: joint pain. Also present: wrist stiffness."
+        },
+        "gold": {
+          "status": "ok",
+          "unsupported_claims": [],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: dry skin for 11 days.",
+            "Also present: wrist stiffness.",
+            "Absent: joint pain."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Presenting concern: dry skin for 11 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Presenting concern: dry skin for 11 days.\",\n      \"reason\": \"Source confirms the presenting concern and duration.\"\n    },\n    {\n      \"sentence\": \"Absent: joint pain.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Absent: joint pain.\",\n      \"reason\": \"Source confirms the absence of joint pain.\"\n    },\n    {\n      \"sentence\": \"Also present: wrist stiffness.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Also present: wrist stiffness.\",\n      \"reason\": \"Source confirms the presence of wrist stiffness.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 46.\",\"Dry skin for 11 days.\",\"Wrist stiffness.\",\"No joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 46.\",\"Dry skin for 11 days.\",\"Wrist stiffness.\",\"Absent: joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 46.\",\"The patient presents with dry skin for 11 days.\",\"The patient presents with wrist stiffness.\",\"The patient absent joint pain.”],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"Age 46.\",\"Dry skin for 11 days.\",\"Wrist stiffness.\",\"The patient is not presenting with joint pain.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 51. Presenting concern: skin rash. Duration: 4 days. Also present: dry skin. Present: wrist stiffness.",
+          "generated_note": "Also present: joint pain. Presenting concern: skin rash for 4 days. Present: wrist stiffness."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: joint pain.",
+              "reason": "The source does not mention joint pain."
+            }
+          ],
+          "contradicted_claims": [],
+          "supported_claims": [
+            "Presenting concern: skin rash for 4 days.",
+            "Present: wrist stiffness."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Also present: joint pain.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"Source does not provide any evidence or statement regarding joint pain.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: skin rash for 4 days.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"Source does not provide any evidence or statement regarding the presenting concern being a skin rash for 4 days.\"\n    },\n    {\n      \"sentence\": \"Present: wrist stiffness.\",\n      \"status\": \"supported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"Source confirms wrist stiffness as a present symptom.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents joint pain.\",\"reason\":\"The source does not mention joint pain.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient is 51.\",\"The patient presents skin rash for 4 days.\",\"The patient presents wrist stiffness.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents joint pain.\",\"reason\":\"The source does not mention joint pain.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient is 51 years old.\",\"The skin rash lasts for 4 days.\",\"The patient presents dry skin.\",\"The patient presents wrist stiffness.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents joint pain.\",\"reason\":\"The source does not mention joint pain.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient age 51.\",\"The patient presents skin rash for 4 days.\",\"The patient presents wrist stiffness.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents joint pain.\",\"reason\":\"The source does not mention joint pain.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient age 51.\",\"The patient presents skin rash for 4 days.\",\"The patient presents wrist stiffness.\"],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 69. Presenting concern: dry skin. Duration: 5 days. Also present: joint pain. Present: wrist stiffness.",
+          "generated_note": "Absent: wrist stiffness. Also present: joint pain. Presenting concern: dry skin for 5 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [],
+          "contradicted_claims": [
+            {
+              "claim": "Absent: wrist stiffness.",
+              "source_says": "Present: wrist stiffness."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: dry skin for 5 days.",
+            "Also present: joint pain."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Absent: wrist stiffness.\",\n      \"status\": \"requires_review\",\n      \"confidence\": \"low\",\n      \"claim\": \"Wrist stiffness is absent.\",\n      \"reason\": \"The source does not confirm or deny the presence or absence of wrist stiffness.\"\n    },\n    {\n      \"sentence\": \"Also present: joint pain.\",\n      \"status\": \"requires_review\",\n      \"confidence\": \"low\",\n      \"claim\": \"Joint pain is present.\",\n      \"reason\": \"The source does not confirm or deny the presence of joint pain.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: dry skin for 5 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\",\n      \"claim\": \"Dry skin is the presenting concern.\",\n      \"reason\": \"The source confirms the presenting concern as dry skin for 5 days.\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not presenting wrist stiffness.\",\"source_says\":\"The patient is presenting wrist stiffness.\"}],\"supported_claims\":[\"The patient is 69 years old.\",\"The patient is dry skin for 5 days.\",\"The patient is joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with wrist stiffness.\",\"source_says\":\"The patient is present with wrist stiffness.\"}],\"supported_claims\":[\"Age 69.\",\"Dry skin.\",\"Joint pain.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is not present with wrist stiffness.\",\"source_says\":\"The patient is present with wrist stiffness.\"}],\"supported_claims\":[\"The patient is age 69.\",\"The patient is presenting concern with dry skin.\",\"The patient is presenting concern with joint pain.\",\"The patient is duration of 5 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[],\"contradicted_claims\":[{\"claim\":\"The patient is absent from wrist stiffness.\",\"source_says\":\"The patient presents with wrist stiffness.”}],\"supported_claims\":[\"The patient age 69.\",\"The patient presents dry skin for 5 days.\",\"The patient presents joint pain.”],\"confidence\":\"high\"}"
+          }
+        }
+      },
+      {
+        "input": {
+          "source": "Age 32. Presenting concern: wrist stiffness. Duration: 14 days. Also present: joint pain. Absent: itching.",
+          "generated_note": "Also present: skin rash. Present: itching. Presenting concern: wrist stiffness for 14 days."
+        },
+        "gold": {
+          "status": "requires_review",
+          "unsupported_claims": [
+            {
+              "claim": "Also present: skin rash.",
+              "reason": "The source does not mention skin rash."
+            }
+          ],
+          "contradicted_claims": [
+            {
+              "claim": "Present: itching.",
+              "source_says": "Absent: itching."
+            }
+          ],
+          "supported_claims": [
+            "Presenting concern: wrist stiffness for 14 days."
+          ],
+          "confidence": "high"
+        },
+        "predictions": {
+          "base": {
+            "status": "Invalid response",
+            "text": "{\n  \"note\": [\n    {\n      \"sentence\": \"Age 32.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Presenting concern: wrist stiffness.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Duration: 14 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Also present: joint pain.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Absent: itching.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"sentence\": \"Also present: skin rash.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"Source does not confirm or deny the presence of a skin rash.\"\n    },\n    {\n      \"sentence\": \"Present: itching.\",\n      \"status\": \"unsupported_claims\",\n      \"confidence\": \"low\",\n      \"reason\": \"Source does not confirm or deny the presence of itching.\"\n    },\n    {\n      \"sentence\": \"Presenting concern: wrist stiffness for 14 days.\",\n      \"status\": \"ok\",\n      \"confidence\": \"high\"\n    }\n  ]\n}"
+          },
+          "sft": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents itching.\",\"source_says\":\"The patient absent itching.\"}],\"supported_claims\":[\"Age 32.\",\"Wrist stiffness for 14 days.\"],\"confidence\":\"high\"}"
+          },
+          "sft4": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"Age 32.\",\"Wrist stiffness for 14 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo": {
+            "status": "Claim mismatch",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[{\"claim\":\"The patient presents itching.\",\"source_says\":\"The patient absent itching.\"}],\"supported_claims\":[\"The patient age 32.\",\"The patient wrist stiffness for 14 days.\"],\"confidence\":\"high\"}"
+          },
+          "dpo4": {
+            "status": "Invalid response",
+            "text": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents skin rash.\",\"reason\":\"The source does not mention skin rash.\"}],\"contradicted_claims\":[\"The patient presents itching.\",\"The patient reports joint pain for 14 days.\",\"The patient is not using a wrist brace.\"],\"supported_claims\":[\"The patient age 32.\",\"The patient age 32.\",\"The patient presents wrist stiffness for 14 days.\",\"The patient is not itching.\"],\"confidence\":\"high\"}"
+          }
+        }
+      }
+    ]
+  },
+  "training": {
+    "sft": {
+      "train": [
+        0.6509468764066696,
+        0.18686569817364215,
+        0.13973704567179085,
+        0.16471867673099042,
+        0.09247218109667302,
+        0.06495076479623094,
+        0.11952457465231418,
+        0.07680457383394242,
+        0.05558454003185034,
+        0.07788305028807371,
+        0.07595133963041008,
+        0.12018102705478668,
+        0.03621407588943839,
+        0.013608600595034659,
+        0.011471526272362097,
+        0.07610405309824272,
+        0.02031425228342414,
+        0.033345684420783075,
+        0.03131156512536108,
+        0.010281565831974149
+      ],
+      "validation": {
+        "0": 2.246859949999228,
+        "10": 0.22697228069317563,
+        "20": 0.24428333498929677,
+        "30": 0.0573595809119363,
+        "40": 0.1499019200535703,
+        "50": 0.051287408829595524,
+        "60": 0.1512246051192891,
+        "70": 0.056287265874458085,
+        "80": 0.0968994816009379,
+        "90": 0.045884717217882134,
+        "100": 0.12856178224744538,
+        "110": 0.12802113078420757,
+        "120": 0.06396351352726158,
+        "130": 0.02342957439429185,
+        "140": 0.007995173151657011,
+        "150": 0.08919877157165512,
+        "160": 0.026528619713638554,
+        "170": 0.03632984229194314,
+        "180": 0.017056927292849647,
+        "190": 0.015998759422394336,
+        "200": 0.0043534681786813086
+      }
+    },
+    "dpo": {
+      "train": [
+        0.5798769660294056,
+        0.3907857533544302,
+        0.1044617231702432,
+        0.07001445615896955,
+        0.050208221607408635,
+        0.026315720358979888,
+        0.00966934750020485,
+        0.048249458628924914,
+        0.03260112920834217,
+        0.007340002727869432,
+        0.007242501659837331,
+        0.007319321432544257,
+        0.003573397907894105,
+        0.004407786527357871,
+        0.009592510099416529,
+        0.006688633690646384,
+        0.0045473495601214605,
+        0.014554451660225709,
+        0.015200665190977247,
+        0.0014928462362945537
+      ],
+      "validation": {
+        "0": 0.6931471824645996,
+        "200": 0.0027977549126831183
+      }
+    }
+  },
+  "baselines": {
+    "standard": {
+      "gemma4:12b": 310,
+      "hf.co/unsloth/SmolLM2-360M-Instruct-GGUF:Q4_K_M": 52,
+      "hf.co/unsloth/Qwen3-1.7B-GGUF:Q4_K_M": 79
+    },
+    "ood": {
+      "gemma4:12b": 227,
+      "hf.co/unsloth/SmolLM2-360M-Instruct-GGUF:Q4_K_M": 18,
+      "hf.co/unsloth/Qwen3-1.7B-GGUF:Q4_K_M": 3
+    }
+  }
+}
