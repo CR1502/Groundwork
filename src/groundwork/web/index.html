@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Note checker · Groundwork</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="app.js?v=3"></script>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true">
+      <defs><linearGradient id="blue" x2=".75" y2="1"><stop stop-color="#ff6584"/><stop offset="1" stop-color="#f21650"/></linearGradient></defs>
+      <rect width="36" height="36" rx="10" fill="url(#blue)"/>
+      <path d="M6 19h6l4-10 5 18 4-12 2 4h3" stroke="white" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>Groundwork</div>
+    <div class="tools">
+      <button id="about" aria-label="About this preview" title="About this preview"><i data-icon="info"></i><span>Example mode</span></button>
+      <button id="theme" aria-label="Switch appearance"></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro line">
+    <div>
+      <h1>Note summary</h1>
+      <p id="caseTitle"></p>
+      <noscript>Enable JavaScript to see the sample cases.</noscript>
+    </div>
+    <label class="picker">
+      <i data-icon="book"></i>Sample cases<i data-icon="down"></i>
+      <select id="example" aria-label="Load a synthetic example"></select>
+    </label>
+    <div class="tools actions">
+      <button id="clear">Clear</button>
+      <button id="review" class="primary"><i data-icon="scan"></i><span>Review flags</span></button>
+    </div>
+  </div>
+  <div class="workspace">
+    <section class="paper overview" aria-labelledby="breakdown">
+      <div class="line"><h2 id="breakdown">Claim breakdown</h2><i data-icon="pulse"></i></div>
+      <div id="summary" aria-live="polite">
+        <div class="chart">
+          <svg viewBox="0 0 120 120" id="ring" aria-hidden="true"></svg>
+          <div><strong id="total"></strong><small id="unit"></small></div>
+        </div>
+        <div id="legend"></div>
+      </div>
+      <button id="jump"><span id="summaryText"></span><i data-icon="down"></i></button>
+      <p id="empty" hidden>Choose a sample case to see its hand-labeled claims. Live checking is unavailable in this preview.</p>
+    </section>
+    <section class="documents" aria-label="Compare notes">
+      <div class="paper">
+        <div class="line"><label for="source"><i data-icon="file"></i>Source document</label><small id="sourceCount"></small><button data-copy="source" aria-label="Copy source document" title="Copy source"><i data-icon="copy"></i></button></div>
+        <textarea id="source" rows="2" spellcheck="false" placeholder="Enter a synthetic source document…" aria-describedby="notice"></textarea>
+      </div>
+      <div class="paper">
+        <div class="line"><label for="note"><i data-icon="spark"></i>Generated note</label><small id="noteCount"></small><button data-copy="note" aria-label="Copy generated note" title="Copy note"><i data-icon="copy"></i></button></div>
+        <textarea id="note" rows="3" spellcheck="false" placeholder="Enter a synthetic generated note…" aria-describedby="notice"></textarea>
+      </div>
+    </section>
+    <aside>
+      <h2>Sample cases</h2>
+      <nav id="cases" class="paper" aria-label="Synthetic cases"></nav>
+    </aside>
+    <section id="results" aria-labelledby="heading">
+      <div class="line resultsHead">
+        <h2 id="heading" tabindex="-1">Claim details</h2>
+        <div id="filter" role="group" aria-label="Filter claims">
+          <button id="all" aria-pressed="true">All claims</button>
+          <button id="flags" aria-pressed="false">Flagged</button>
+        </div>
+      </div>
+      <div id="claims" class="paper" aria-live="polite"></div>
+    </section>
+  </div>
+  <p id="notice"><i data-icon="lock"></i>Synthetic examples only. Text stays on this device.</p>
+  <div role="status" id="status"></div>
+</main>
+<dialog aria-labelledby="dialogTitle">
+  <h2 id="dialogTitle">Example mode</h2>
+  <p>Explore five synthetic examples with hand-labeled answers. Editing either document hides the labels. No model runs in this preview.</p>
+  <p><b>Supported</b> means the source confirms a claim. <b>Unsupported</b> means evidence is missing. <b>Contradicted</b> means the source says the opposite.</p>
+  <p>Use synthetic text only. Groundwork cannot verify medical facts or guide care.</p>
+  <form method="dialog"><button class="primary">Done</button></form>
+</dialog>
+</body>
+</html>
