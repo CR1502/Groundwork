@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Note checker · Groundwork</title>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="app.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="app.js?v=4"></script>
 </head>
-<body>
+<body data-mode="examples">
 <header>
   <div class="wrap nav">
     <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true">
@@ -25,7 +25,7 @@
   <div class="intro line">
     <div>
       <h1>Note summary</h1>
-      <p id="caseTitle"></p>
+      <p id="caseTitle" aria-live="polite"></p>
       <noscript>Enable JavaScript to see the sample cases.</noscript>
     </div>
     <label class="picker">
@@ -48,9 +48,13 @@
         <div id="legend"></div>
       </div>
       <button id="jump"><span id="summaryText"></span><i data-icon="down"></i></button>
-      <p id="empty" hidden>Choose a sample case to see its hand-labeled claims. Live checking is unavailable in this preview.</p>
+      <p role="status" id="empty" hidden>Choose a sample case to see its hand-labeled claims. Live checking is unavailable in this preview.</p>
     </section>
     <section class="documents" aria-label="Compare notes">
+      <div id="runBar" hidden>
+        <span>Qwen3 1.7B · Supervised LoRA<br><small>Synthetic text only. Verify every result.</small></span>
+        <button id="check" class="primary"><i data-icon="scan"></i><span>Check note</span></button>
+      </div>
       <div class="paper">
         <div class="line"><label for="source"><i data-icon="file"></i>Source document</label><small id="sourceCount"></small><button data-copy="source" aria-label="Copy source document" title="Copy source"><i data-icon="copy"></i></button></div>
         <textarea id="source" rows="2" spellcheck="false" placeholder="Enter a synthetic source document…" aria-describedby="notice"></textarea>
@@ -80,7 +84,7 @@
 </main>
 <dialog aria-labelledby="dialogTitle">
   <h2 id="dialogTitle">Example mode</h2>
-  <p>Explore five synthetic examples with hand-labeled answers. Editing either document hides the labels. No model runs in this preview.</p>
+  <p id="instructions">Explore five synthetic examples with hand-labeled answers. Editing either document hides the labels. No model runs in this preview.</p>
   <p><b>Supported</b> means the source confirms a claim. <b>Unsupported</b> means evidence is missing. <b>Contradicted</b> means the source says the opposite.</p>
   <p>Use synthetic text only. Groundwork cannot verify medical facts or guide care.</p>
   <form method="dialog"><button class="primary">Done</button></form>

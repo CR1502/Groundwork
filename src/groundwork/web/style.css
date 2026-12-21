@@ -146,3 +146,8 @@ dialog button { width:100% }
 @media(max-width:370px) { .chart { width:36% } .chart strong { font-size:1.4rem } }
 @media(prefers-reduced-motion:reduce) { button,.picker,button:active,.picker:active { transition:none; transform:none } }
 @media(prefers-contrast:more) { :root { --sub:var(--ink); --rule:var(--ink) } }
+
+#runBar:not([hidden]) { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:0 4px; font-weight:600; font-size:.93rem }
+#runBar small { font-weight:400 }
+#claims { overflow-wrap:anywhere }
+#check:disabled { cursor:default }

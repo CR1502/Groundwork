@@ -63,8 +63,12 @@ function notify(message) {
 }
 
 const fields = [$("source"), $("note")];
-const noteText = claims => claims.map(item => item[1]).join("\n");
+const noteText = claims => claims.map(item => item[1]).join(live ? " " : "\n");
+const live = document.body.dataset.mode === "local" &&
+  ["127.0.0.1", "localhost"].includes(location.hostname);
 let current;
+let revision = 0;
+let busy = false;
 function showClaims(flagged) {
   $("all").setAttribute("aria-pressed", !flagged);
   $("flags").setAttribute("aria-pressed", flagged);
@@ -118,6 +122,7 @@ function drawBreakdown(claims) {
 }
 
 function update() {
+  revision++;
   for (const field of fields) {
     const count = field.value.trim().match(/\S+/g)?.length || 0;
     $(field.id + "Count").textContent = count + (count === 1 ? " word" : " words");
@@ -125,21 +130,29 @@ function update() {
   }
   current = examples.find(([, source, claims]) =>
     source === $("source").value && noteText(claims) === $("note").value);
+  $("check").disabled = busy || fields.some(field => !field.value.trim());
+  $("review").hidden = live;
   $("results").hidden = !current;
   [...$("cases").children].forEach((button, i) => {
     button.setAttribute("aria-pressed", examples[i] === current);
   });
   $("empty").hidden = !!current;
   $("example").value = current ? String(examples.indexOf(current)) : "";
-  $("caseTitle").textContent = current ? current[0] + " · Hand-labeled example" : "Custom text · Preview only";
+  $("caseTitle").textContent = current ? current[0] + " · Hand-labeled example" : (live ? "Custom text · Ready for a local check" : "Custom text · Preview only");
   $("summary").hidden = $("jump").hidden = !current;
   $("clear").disabled = fields.every(field => !field.value);
   if (!current) {
     $("claims").replaceChildren();
-    $("empty").textContent = "Live checking is unavailable in this preview. Load an example to see its hand-labeled claims.";
+    $("empty").textContent = live ? "Use short sentences ending in periods. Select Check note to run Qwen3 on this Mac." : "Live checking is unavailable in this preview. Load an example to see its hand-labeled claims.";
     $("review").querySelector("span").textContent = "Load example";
     return;
   }
+  renderClaims();
+}
+
+function renderClaims() {
+  $("results").hidden = $("summary").hidden = $("jump").hidden = false;
+  $("empty").hidden = true;
   const claims = current[2];
   const count = claims.filter(item => item[0] !== "Supported").length;
   $("flags").disabled = !count;
@@ -157,6 +170,14 @@ function load(index) {
 $("example").add(new Option("Load example", ""));
 $("example").options[0].disabled = true;
 const symbols = ["temperature", "pulse", "throat", "dose", "lungs"];
+if (live) {
+  examples.unshift(["Cough & nausea", "The 62-year-old reports cough for 10 days. They also report headache. They deny nausea.", [
+    ["Contradicted", "The patient reports nausea.", "The source says the patient denies nausea."],
+    ["Supported", "The patient reports cough for 10 days.", "The source confirms the cough and duration."],
+    ["Unsupported", "The patient reports sore throat.", "The source does not mention sore throat."]
+  ]]);
+  symbols.unshift("lungs");
+}
 examples.forEach(([name, , claims], i) => {
   $("example").add(new Option(name, i));
   const button = document.createElement("button");
@@ -204,3 +225,58 @@ document.querySelectorAll("[data-copy]").forEach(button => {
   };
 });
 load(0);
+
+function modelClaims(output) {
+  const items = [
+    ...output.supported_claims.map(text => ["Supported", text, "The model marked this claim as supported."]),
+    ...output.unsupported_claims.map(item => ["Unsupported", item.claim, item.reason]),
+    ...output.contradicted_claims.map(item => ["Contradicted", item.claim, "According to the model, the source says “" + item.source_says + "”"])
+  ];
+  return items.sort((a, b) => $("note").value.indexOf(a[1]) - $("note").value.indexOf(b[1]));
+}
+
+async function runCheck() {
+  if (!live || busy) return;
+  busy = true;
+  const request = ++revision;
+  $("check").disabled = true;
+  $("check").querySelector("span").textContent = "Checking…";
+  $("results").hidden = $("summary").hidden = $("jump").hidden = true;
+  $("empty").hidden = false;
+  $("empty").textContent = "Checking on your Mac. The first run loads the model.";
+  $("caseTitle").textContent = "Local check in progress";
+  try {
+    const response = await fetch("./api/check", {
+      method:"POST", mode:"same-origin", redirect:"error",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({source:$("source").value, generated_note:$("note").value})
+    });
+    const result = await response.json();
+    if (revision !== request) return;
+    if (!response.ok) {
+      $("caseTitle").textContent = "Check incomplete";
+      $("empty").textContent = result.error || "No verdict available.";
+      return;
+    }
+    current = ["Local prediction", $("source").value, modelClaims(result.output)];
+    $("caseTitle").textContent = "Qwen3 prediction · " + result.seconds.toFixed(2) + " s generation";
+    renderClaims();
+  } catch {
+    if (revision !== request) return;
+    $("caseTitle").textContent = "Check incomplete";
+    $("empty").textContent = "Could not read the local response. Check that the server is running.";
+  } finally {
+    busy = false;
+    $("check").disabled = fields.some(field => !field.value.trim());
+    $("check").querySelector("span").textContent = "Check note";
+  }
+}
+
+if (live) {
+  $("runBar").hidden = false;
+  $("check").onclick = runCheck;
+  $("about").querySelector("span").textContent = "Local mode";
+  $("about").title = $("dialogTitle").textContent = "Local mode";
+  $("about").setAttribute("aria-label", "About local mode");
+  $("instructions").textContent = "Samples start with hand-labeled answers. Check note replaces them with a local prediction. The model often rewrites unfamiliar wording and may miss errors.";
+}
