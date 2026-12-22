@@ -1,6 +1,6 @@
 # Groundwork
 
-**[Try the demo](https://cr1502.github.io/Groundwork/#checker)** · [Explore benchmarks](https://cr1502.github.io/Groundwork/#benchmarks) · [Download the adapter](https://huggingface.co/CR1502/Groundwork-Qwen3-1.7B-MLX-LoRA)
+**[Try the demo](#try-the-demo)** · [Explore benchmarks](results/phase6.md) · [Download the adapter](https://huggingface.co/CR1502/Groundwork-Qwen3-1.7B-MLX-LoRA)
 
 **Can a small language model catch errors in a clinical note?** Groundwork lets you generate a draft from a synthetic history, check each sentence against the source, and inspect where the verifier itself fails.
 
@@ -18,16 +18,12 @@ Suppose the source says *“They deny nausea.”* A draft that says *“The pati
 
 | I want to… | What I need | Where to start |
 |---|---|---|
-| Explore saved examples and benchmarks | Web browser | [Open the public demo](https://cr1502.github.io/Groundwork/) |
+| Explore saved examples and benchmarks | Python 3 | [Local preview](#try-the-demo) |
 | Check a draft I wrote | Local Qwen3 and the supervised adapter | [Live app on port 8765](#run-the-live-checker) |
 | Upload a source and generate a checked draft | Live checker plus Gemma 4 in Ollama | [Generate & verify](#generate-a-note-from-a-source) |
 | Train the verifier or repeat the experiments | Apple Silicon, Python 3.12, uv and local model files | [Reproduction guide](docs/reproduce.md) |
 
 ## Try the demo
-
-Open the [public demo](https://cr1502.github.io/Groundwork/) in a browser. Choose a synthetic example to review the labels, or open **Benchmarks** to compare saved model responses. The public preview runs without a sign-in, installation or live inference.
-
-### Run the same preview locally
 
 From a fresh clone, run the preview with Python 3. It uses only the files in the web directory.
 
