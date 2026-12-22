@@ -21,7 +21,7 @@ If there are no clinical facts, return an empty sentences array."""
 
 def ollama(path, payload=None):
     # Explicit loopback connection, with no proxy or redirects.
-    connection = HTTPConnection("127.0.0.1", 11434, timeout=3 if path == "/api/ps" else 180)
+    connection = HTTPConnection("127.0.0.1", 11434, timeout=3 if path == "/api/ps" else 245)
     try:
         connection.request("POST" if payload else "GET", path,
                            body=json.dumps(payload) if payload else None,
@@ -56,7 +56,7 @@ def wait_for_release():
     raise CheckError("Gemma is still loaded. Wait for memory to free up before retrying.", 503)
 
 
-def generate(payload):
+def generate(payload, *, expected_digest=MODEL_DIGEST, keep_alive=0):
     try:
         source = json.loads(payload)["source"].strip()
     except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
@@ -68,7 +68,7 @@ def generate(payload):
     models = ollama("/api/tags").get("models")
     if not isinstance(models, list) or [
         item.get("digest") for item in models if isinstance(item, dict) and item.get("name") == MODEL
-    ] != [MODEL_DIGEST]:
+    ] != [expected_digest]:
         raise CheckError("Expected Gemma 4 12B release c7597fc90b86. Check ollama list.", 503)
 
     # The server serializes all inference. Release MLX before loading Gemma.
@@ -80,15 +80,17 @@ def generate(payload):
 
     start = perf_counter()
     response = ollama("/api/chat", {
-        "model": MODEL, "stream": False, "think": False, "keep_alive": 0,
+        "model": MODEL, "stream": False, "think": False, "keep_alive": keep_alive,
         "messages": [{"role": "system", "content": INSTRUCTIONS},
                      {"role": "user", "content": source}],
         "format": {"type": "object", "properties": {
             "sentences": {"type": "array", "items": {"type": "string"}}},
             "required": ["sentences"], "additionalProperties": False},
-        "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 512},
+        "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 512,
+                    **({"use_mmap": False} if keep_alive else {})},
     })
-    wait_for_release()
+    if not keep_alive:
+        wait_for_release()
     if response.get("done_reason") == "length":
         raise CheckError("The draft was cut off. Try a shorter source.")
     try:

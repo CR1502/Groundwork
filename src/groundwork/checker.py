@@ -96,12 +96,12 @@ def infer(note):
     return reply, perf_counter() - start
 
 
-def check(payload):
+def check(payload, *, predictor=None):
     try:
         note = NoteInput.model_validate_json(payload)
     except ValidationError:
         raise CheckError("Enter both a synthetic source and a generated note.") from None
-    reply, seconds = infer(note)
+    reply, seconds = (predictor or infer)(note)
     try:
         output = check_reply(note, reply)
     except (json.JSONDecodeError, ValidationError):

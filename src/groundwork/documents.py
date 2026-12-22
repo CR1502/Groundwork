@@ -50,14 +50,14 @@ def pdf_text(data):
     return result.stdout.decode()
 
 
-def extract(kind, data):
+def extract(kind, data, *, pdf_reader=None):
     try:
         if kind == "txt":
             text = data.decode("utf-8-sig")
         elif kind == "docx":
             text = word_text(data)
         elif kind == "pdf" and data.startswith(b"%PDF-"):
-            text = pdf_text(data)
+            text = (pdf_reader or pdf_text)(data)
         else:
             raise CheckError("Select a valid PDF, DOCX or UTF-8 TXT file.")
     except (BadZipFile, KeyError, ValueError, ElementTree.ParseError, RuntimeError, OSError, zlib.error):

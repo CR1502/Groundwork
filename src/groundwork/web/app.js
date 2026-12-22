@@ -64,7 +64,8 @@ function notify(message) {
 
 const fields = [$("source"), $("note")];
 const noteText = claims => claims.map(item => item[1]).join(live ? " " : "\n");
-const live = document.body.dataset.mode === "local" &&
+const hosted = document.body.dataset.mode === "hosted";
+const live = hosted || document.body.dataset.mode === "local" &&
   ["127.0.0.1", "localhost"].includes(location.hostname);
 let current;
 let busy = false;
@@ -164,7 +165,7 @@ function update() {
   $("empty").hidden = !!current;
   $("example").value = String(examples.indexOf(live ? selected : current));
   if (live) {
-    $("caseTitle").textContent = selected ? selected[0] + " · Synthetic example" : "Local mode · Synthetic text only";
+    $("caseTitle").textContent = selected ? selected[0] + " · Synthetic example" : (hosted ? "Cloud demo" : "Local mode") + " · Synthetic text only";
   } else {
     $("caseTitle").textContent = current ? current[0] + " · Hand-labeled example" : "Custom text · Preview only";
   }
@@ -323,13 +324,14 @@ function stage(title, message) {
 
 async function post(path, payload) {
   const file = payload instanceof File;
+  // Modal may redirect long requests to a result on the same origin.
   const response = await fetch("./api/" + path, {
-    method:"POST", mode:"same-origin", redirect:"error",
+    method:"POST", mode:"same-origin", redirect:hosted ? "follow" : "error",
     headers:{"Content-Type":file ? "application/octet-stream" : "application/json"},
     body:file ? payload : JSON.stringify(payload)
   });
   const result = await response.json().catch(() => { throw new Error("The server returned an unreadable response. Try again."); });
-  if (!response.ok) throw new Error(result.error || "The local request failed.");
+  if (!response.ok) throw new Error(result.error || "The request failed.");
   return result;
 }
 
@@ -338,12 +340,19 @@ async function runCheck() {
   lockControls(true);
   const source = $("source").value;
   let timing = "";
+  const started = Date.now();
+  let timer;
   try {
     if (automatic) {
       $("note").value = generated = "";
       updateCounts();
-      stage("Generating…", "Step 1 of 2 · Gemma 4 is writing a draft on your Mac.");
+      stage("Generating…", hosted ? "Step 1 of 2 · Gemma 4 is drafting. First use can take a few minutes while the GPU starts." : "Step 1 of 2 · Gemma 4 is writing a draft on your Mac.");
+      if (hosted) timer = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - started) / 1000);
+        $("guidance").textContent = "Waiting for Gemma 4 · " + elapsed + " s · First use can take a few minutes.";
+      }, 5000);
       const draft = await post("generate", {source});
+      clearInterval(timer);
       $("note").value = generated = draft.generated_note;
       timing = "Gemma 4 · " + draft.seconds.toFixed(2) + " s  /  ";
       if (!manualEdited) manualDraft = generated;
@@ -351,16 +360,17 @@ async function runCheck() {
     }
     stage("Verifying…", (automatic ? "Step 2 of 2 · " : "") + "Qwen3 is comparing each claim with the source.");
     const result = await post("check", {source, generated_note:$("note").value});
-    current = ["Local prediction", source, modelClaims(result.output)];
+    current = [hosted ? "Cloud prediction" : "Local prediction", source, modelClaims(result.output)];
     $("caseTitle").textContent = timing + "Qwen3 prediction · " + result.seconds.toFixed(2) + " s";
     $("guidance").textContent = "Check complete. Review the draft and source for omissions and errors.";
     renderClaims();
   } catch (error) {
-    const message = error instanceof TypeError ? "Check that the local server is running." : error.message;
+    const message = error instanceof TypeError ? (hosted ? "Connection interrupted. Please retry." : "Check that the local server is running.") : error.message;
     const recovery = manualEdited ? " Copy this draft before switching modes. Your edited note is preserved." :
       " Switch to Verify existing note to edit the unverified draft.";
     stage("Check incomplete", message + (automatic && generated ? recovery : ""));
   } finally {
+    clearInterval(timer);
     lockControls(false);
   }
 }
@@ -368,7 +378,7 @@ async function runCheck() {
 async function importSource(file) {
   if (!live || busy || !file) return;
   lockControls(true);
-  stage("Reading…", "Extracting document text locally.");
+  stage("Reading…", hosted ? "Extracting document text on Modal." : "Extracting document text locally.");
   try {
     const kind = file.name.split(".").pop().toLowerCase();
     if (!["pdf","docx","txt"].includes(kind)) throw new Error("Select a PDF, DOCX or TXT document.");
@@ -378,7 +388,7 @@ async function importSource(file) {
     $("source").oninput();
     $("caseTitle").textContent = "Document imported · Review the extracted text before continuing";
   } catch (error) {
-    const reason = error instanceof TypeError ? "Check that the local server is running." : error.message;
+    const reason = error instanceof TypeError ? (hosted ? "Connection interrupted. Please retry." : "Check that the local server is running.") : error.message;
     stage("Import failed", reason + " Previous text was kept.");
   } finally {
     $("file").value = "";
@@ -395,9 +405,11 @@ if (live) {
   $("upload").onclick = () => $("file").click();
   $("file").onchange = () => importSource($("file").files[0]);
   $("check").onclick = runCheck;
-  $("about").querySelector("span").textContent = "Local mode";
-  $("about").title = $("dialogTitle").textContent = "Local mode";
-  $("about").setAttribute("aria-label", "About local mode");
+  const modeName = hosted ? "Cloud demo" : "Local mode";
+  $("about").querySelector("span").textContent = modeName;
+  $("about").title = $("dialogTitle").textContent = modeName;
+  $("about").setAttribute("aria-label", "About " + modeName.toLowerCase());
   $("instructions").textContent = "Gemma 4 drafts a note from your synthetic source. Qwen3 checks the draft or a note you supply. Read the extracted text first. Both models can miss errors and omit details.";
+  if (hosted) $("instructions").textContent += " Text and uploads are sent to Modal. Use synthetic examples only. The GPU sleeps between visits.";
   setMode(true);
 }

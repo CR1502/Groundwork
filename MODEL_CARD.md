@@ -65,4 +65,6 @@ F1 covers scorable replies only. Each split has 100 patients with four related n
 
 ## Availability
 
+[Try the hosted verifier](https://cr1502--groundwork.us-east.modal.run/) with synthetic text. The [Modal deployment](docs/modal.md) uses PyTorch with the published adapter on an NVIDIA GPU. The reported evaluation figures apply to the MLX implementation on Apple Silicon.
+
 Git includes code, aggregate results and selected synthetic predictions. Download the [supervised MLX adapter](https://huggingface.co/CR1502/Groundwork-Qwen3-1.7B-MLX-LoRA) and the separate [Qwen3 checkpoint](https://huggingface.co/Qwen/Qwen3-1.7B) using the [setup commands](README.md#first-time-setup). See [reproduction instructions](docs/reproduce.md) for the expected files. Groundwork’s original code and documentation use the [MIT License](LICENSE). Check the applicable upstream model terms separately before redistribution.

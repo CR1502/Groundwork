@@ -26,7 +26,6 @@ header { background:color-mix(in srgb,var(--paper) 90%,transparent); border-bott
 .line,.nav,#summary { justify-content:space-between }
 .nav { min-height:68px }
 .brand { font-size:1.23rem; letter-spacing:-.035em; font-weight:680; gap:10px }
-.brand svg { width:34px }
 i { flex:none }
 button,select,textarea { font:inherit; color:inherit }
 button,.picker { cursor:pointer; background:none; color:var(--blue); font-size:.94rem; font-weight:550; border:0; border-radius:24px; min-width:44px; min-height:44px; padding:0 15px; justify-content:center; transition:transform .2s }
@@ -161,11 +160,11 @@ dialog button { width:100% }
 #upload { font-size:.88rem; background:var(--bg); padding-inline:14px }
 #upload:hover { background:var(--hover) }
 #guidance { flex:1 1 215px; font-size:.9rem; color:var(--sub); font-weight:450 }
-body[data-mode=local] #source { min-height:5.1em }
+body:is([data-mode=local],[data-mode=hosted]) #source { min-height:5.1em }
 #note:read-only { resize:vertical }
 textarea:disabled { opacity:1 }
 #empty { line-height:1.6 }
-body[data-mode=local] .overview { align-self:start }
+body:is([data-mode=local],[data-mode=hosted]) .overview { align-self:start }
 @media(max-width:540px) {
   #pipeline .switch { width:100% }
   #pipeline .switch button { flex:1; padding:4px 6px; font-size:.88rem }
@@ -175,13 +174,13 @@ body[data-mode=local] .overview { align-self:start }
 
 .caseColumn,.noteColumn { display:contents }
 @media(min-width:861px) {
-  body[data-mode=local] .caseColumn,body[data-mode=local] .noteColumn { display:grid; gap:22px }
-  body[data-mode=local] #summary { min-height:192px }
+  body:is([data-mode=local],[data-mode=hosted]) .caseColumn,body:is([data-mode=local],[data-mode=hosted]) .noteColumn { display:grid; gap:22px }
+  body:is([data-mode=local],[data-mode=hosted]) #summary { min-height:192px }
   body[data-mode=examples] .documents { grid-column:2; grid-row:1 }
   body[data-mode=examples] aside { grid-column:1; grid-row:2 }
 }
 @media(max-width:860px) {
-  body[data-mode=local] .documents { grid-row:1 }
+  body:is([data-mode=local],[data-mode=hosted]) .documents { grid-row:1 }
   #importBar:not([hidden]) { justify-content:flex-start; gap:6px 12px }
 }
 

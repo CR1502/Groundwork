@@ -1,6 +1,6 @@
 # Groundwork
 
-**[Try the demo](#try-the-demo)** · [Explore benchmarks](results/phase6.md) · [Download the adapter](https://huggingface.co/CR1502/Groundwork-Qwen3-1.7B-MLX-LoRA)
+**[Try Groundwork live](https://cr1502--groundwork.us-east.modal.run/)** · [Explore benchmarks](results/phase6.md) · [Download the adapter](https://huggingface.co/CR1502/Groundwork-Qwen3-1.7B-MLX-LoRA)
 
 **Can a small language model catch errors in a clinical note?** Groundwork lets you generate a draft from a synthetic history, check each sentence against the source, and inspect where the verifier itself fails.
 
@@ -14,16 +14,27 @@ Suppose the source says *“They deny nausea.”* A draft that says *“The pati
 
 ## Do I need to install models?
 
-**No models are needed to explore the demo.** For live checks on your own synthetic text, download Qwen3 and the trained adapter once. Add Gemma only if you want automatic drafting. Neither workflow requires a paid API key.
+**The [hosted app](https://cr1502--groundwork.us-east.modal.run/) runs both models on Modal.** Visitors need only a browser. Text and files submitted there go to Modal. Use synthetic examples only.
+
+For live checks on your own Mac, download Qwen3 and the trained adapter once. Add Gemma only if you want automatic drafting. Neither workflow requires a paid API key.
 
 | I want to… | What I need | Where to start |
 |---|---|---|
+| Generate and verify synthetic notes online | Browser | [Cloud demo](https://cr1502--groundwork.us-east.modal.run/) |
 | Explore saved examples and benchmarks | Python 3 | [Local preview](#try-the-demo) |
 | Check a draft I wrote | Local Qwen3 and the supervised adapter | [Live app on port 8765](#run-the-live-checker) |
 | Upload a source and generate a checked draft | Live checker plus Gemma 4 in Ollama | [Generate & verify](#generate-a-note-from-a-source) |
 | Train the verifier or repeat the experiments | Apple Silicon, Python 3.12, uv and local model files | [Reproduction guide](docs/reproduce.md) |
 
 ## Try the demo
+
+1. Open [Groundwork](https://cr1502--groundwork.us-east.modal.run/). Leave the synthetic example in place and select **Generate & verify**.
+2. Allow a few minutes for the GPU to start after inactivity. The app will show the draft, then check each sentence. The shared demo handles one operation at a time.
+3. Select **Verify existing note** to try a draft you wrote. The [example with deliberate errors](#check-a-draft-you-wrote) includes an answer key.
+
+The [benchmarks](https://cr1502--groundwork.us-east.modal.run/#benchmarks) are recorded MLX runs on Apple Silicon. The cloud demo runs on NVIDIA GPUs and can produce different results. See the [deployment guide](docs/modal.md) for architecture, limits and setup.
+
+### Run a model-free preview on your computer
 
 From a fresh clone, run the preview with Python 3. It uses only the files in the web directory.
 
@@ -160,6 +171,8 @@ These numbers evaluate the verifier on controlled synthetic notes. They do not m
 For training details and earlier baselines, read the [research report](results/report.md). The [evaluation tables](results/phase6.md) cover speed, memory and calibration. The [model card](MODEL_CARD.md) describes intended use and limitations.
 
 ## Architecture
+
+The diagram shows local inference. The [Modal version](docs/modal.md) runs a separate web service and an on-demand GPU worker.
 
 ```mermaid
 flowchart TD
