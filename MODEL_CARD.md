@@ -19,7 +19,7 @@ The app selects the supervised adapter because it had the strongest matched whol
 
 ## Inputs and outputs
 
-Supply two nonempty strings, `source` and `generated_note`. Keep one finding per sentence. Below is an example from a local verification check.
+For manual verification, supply two nonempty strings, `source` and `generated_note`. Keep one finding per sentence. The first block is the request body. The second shows the `output` field of a successful local response. The API also returns `seconds` for inference time.
 
 ```json
 {
@@ -67,4 +67,4 @@ F1 covers scorable replies only. Each split has 100 patients with four related n
 
 [Try the hosted verifier](https://cr1502--groundwork.us-east.modal.run/) with synthetic text. The [Modal deployment](docs/modal.md) uses PyTorch with the published adapter on an NVIDIA GPU. The reported evaluation figures apply to the MLX implementation on Apple Silicon.
 
-Git includes code, aggregate results and selected synthetic predictions. Download the [supervised MLX adapter](https://huggingface.co/CR1502/Groundwork-Qwen3-1.7B-MLX-LoRA) and the separate [Qwen3 checkpoint](https://huggingface.co/Qwen/Qwen3-1.7B) using the [setup commands](README.md#first-time-setup). See [reproduction instructions](docs/reproduce.md) for the expected files. Groundwork’s original code and documentation use the [MIT License](LICENSE). Check the applicable upstream model terms separately before redistribution.
+The repository includes code, aggregate results and selected synthetic predictions. Download the [supervised MLX adapter](https://huggingface.co/CR1502/Groundwork-Qwen3-1.7B-MLX-LoRA) and the separate [Qwen3 checkpoint](https://huggingface.co/Qwen/Qwen3-1.7B) using the [setup commands](README.md#first-time-setup). See [reproduction instructions](docs/reproduce.md) for the expected files. Groundwork’s original code and documentation use the [MIT License](LICENSE). Check the applicable upstream model terms separately before redistribution.

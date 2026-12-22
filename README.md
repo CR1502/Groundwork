@@ -2,41 +2,38 @@
 
 **[Try Groundwork live](https://cr1502--groundwork.us-east.modal.run/)** · [Explore benchmarks](results/phase6.md) · [Download the adapter](https://huggingface.co/CR1502/Groundwork-Qwen3-1.7B-MLX-LoRA)
 
-**Can a small language model catch errors in a clinical note?** Groundwork lets you generate a draft from a synthetic history, check each sentence against the source, and inspect where the verifier itself fails.
+Groundwork checks whether a draft clinical note agrees with a synthetic source. Paste a history, upload a document, or bring your own draft. Gemma 4 can write the note. A fine-tuned Qwen3 model checks each sentence.
 
-Suppose the source says *“They deny nausea.”* A draft that says *“The patient reports nausea”* reverses the meaning. A draft that adds *“The patient reports sore throat”* introduces a finding the source never mentions. Groundwork distinguishes these two errors.
+If the source says *“They deny nausea,”* a draft that says *“The patient reports nausea”* contradicts it. If the draft adds a sore throat the source never mentions, that claim is unsupported.
 
-> **Synthetic data only.** Never enter real patient information. Groundwork checks agreement with the supplied text. It cannot establish medical truth, catch every omission, or guide care.
-
-[Quick start](#try-the-demo) · [Live app](#run-the-live-checker) · [Results](#what-the-experiment-found) · [Architecture](#architecture) · [Local API](#local-api) · [Troubleshooting](#troubleshooting)
-
-![Live Groundwork showing Gemma's synthetic cough example and three claims marked supported by Qwen3.](docs/images/local-check.png)
-
-## Do I need to install models?
-
-**The [hosted app](https://cr1502--groundwork.us-east.modal.run/) runs both models on Modal.** Visitors need only a browser. Text and files submitted there go to Modal. Use synthetic examples only.
-
-For live checks on your own Mac, download Qwen3 and the trained adapter once. Add Gemma only if you want automatic drafting. Neither workflow requires a paid API key.
-
-| I want to… | What I need | Where to start |
-|---|---|---|
-| Generate and verify synthetic notes online | Browser | [Cloud demo](https://cr1502--groundwork.us-east.modal.run/) |
-| Explore saved examples and benchmarks | Python 3 | [Local preview](#try-the-demo) |
-| Check a draft I wrote | Local Qwen3 and the supervised adapter | [Live app on port 8765](#run-the-live-checker) |
-| Upload a source and generate a checked draft | Live checker plus Gemma 4 in Ollama | [Generate & verify](#generate-a-note-from-a-source) |
-| Train the verifier or repeat the experiments | Apple Silicon, Python 3.12, uv and local model files | [Reproduction guide](docs/reproduce.md) |
+> **Use synthetic data only.** The online demo sends text and files to Modal. Never enter real patient information. Groundwork cannot establish medical truth, guarantee completeness or guide care.
 
 ## Try the demo
 
-1. Open [Groundwork](https://cr1502--groundwork.us-east.modal.run/). Leave the synthetic example in place and select **Generate & verify**.
-2. Allow a few minutes for the GPU to start after inactivity. The app will show the draft, then check each sentence. The shared demo handles one operation at a time.
-3. Select **Verify existing note** to try a draft you wrote. The [example with deliberate errors](#check-a-draft-you-wrote) includes an answer key.
+1. Open [Groundwork in your browser](https://cr1502--groundwork.us-east.modal.run/). No installation or API key is required.
+2. Leave the prefilled source in place. Click **Generate & verify** once. The first draft after inactivity can take a few minutes while the GPU starts.
+3. Review the draft and its claim labels. Try the [deliberately flawed draft](#check-a-draft-you-wrote) to see how the checker handles different errors.
 
-The [benchmarks](https://cr1502--groundwork.us-east.modal.run/#benchmarks) are recorded MLX runs on Apple Silicon. The cloud demo runs on NVIDIA GPUs and can produce different results. See the [deployment guide](docs/modal.md) for architecture, limits and setup.
+The [benchmarks](https://cr1502--groundwork.us-east.modal.run/#benchmarks) show saved experiments on Apple Silicon. The online demo runs on NVIDIA GPUs. Predictions and timings can differ.
+
+## Choose a setup
+
+| Goal | Requirements | Instructions |
+|---|---|---|
+| Use both models online | Browser | [Live demo](#try-the-demo) |
+| Explore saved examples offline | Git and Python 3 | [Local preview on port 8000](#run-a-model-free-preview-on-your-computer) |
+| Check your own synthetic draft locally | Apple Silicon Mac, uv, Qwen3 and adapter | [Mac setup on port 8765](#first-time-setup) |
+| Generate a draft locally | Mac setup plus Ollama and Gemma 4 | [Automatic drafting](#generate-a-note-from-a-source) |
+| Repeat the research | Apple Silicon Mac and Python 3.12 | [Reproduction guide](docs/reproduce.md) |
+| Host your own instance | Modal account and uv | [Deployment guide](docs/modal.md) |
+
+[Results](#what-the-experiment-found) · [Architecture](#architecture) · [Local API](#local-api) · [Troubleshooting](#troubleshooting) · [Tests](#run-the-tests)
+
+![Local checker showing three supported claims in a synthetic cough example.](docs/images/local-check.png)
 
 ### Run a model-free preview on your computer
 
-From a fresh clone, run the preview with Python 3. It uses only the files in the web directory.
+This optional preview serves saved examples only. If you already cloned Groundwork, run the last line from the project root.
 
 ```sh
 git clone https://github.com/CR1502/Groundwork.git
@@ -48,15 +45,15 @@ Open the [note checker](http://127.0.0.1:8000/#checker) to explore five hand-lab
 
 ![The dashboard compares whole-note accuracy across five Qwen3 configurations and shows the source beside the generated note.](docs/images/benchmarks.png)
 
-The preview serves saved examples only. To work with your own synthetic text, start the live app below. The two servers can run independently.
+Press **Control+C** in that terminal to stop the preview. You can skip this server entirely when using the online demo or the local checker.
 
 ## Run the live checker
 
-The live app uses Apple Silicon and MLX. The recorded run used an M3 Pro with 18 GB unified memory. On other platforms, start with the [model-free preview](#try-the-demo).
+These steps run inference on your own Apple Silicon Mac using MLX. We tested an M3 Pro with 18 GB unified memory. On other platforms, use the [online demo](#try-the-demo).
 
 ### First-time setup
 
-**1. Prepare the project.** Install [uv](https://docs.astral.sh/uv/getting-started/installation/). If you already cloned Groundwork, open a terminal in that folder and run only the last line.
+**1. Prepare the project.** You need Git and a terminal. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). If you already cloned Groundwork, open a terminal in that folder and run only the last line.
 
 ```sh
 git clone https://github.com/CR1502/Groundwork.git
@@ -64,7 +61,7 @@ cd Groundwork
 uv sync --locked --python 3.12
 ```
 
-**2. Get the verifier.** Skip this download if you already have the matching [Qwen3-1.7B files](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e) in `models/Qwen3-1.7B/`. Allow about 4.1 GB for the model. An Ollama or GGUF copy cannot be used for this training step.
+**2. Get the verifier.** Skip this download if you already have the matching [Qwen3-1.7B files](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e) in `models/Qwen3-1.7B/`. Allow about 4.1 GB for the model. The local checker expects the BF16 Safetensors checkpoint and tokenizer. An Ollama or GGUF copy uses a different format.
 
 ```sh
 .venv/bin/hf download Qwen/Qwen3-1.7B \
@@ -113,7 +110,15 @@ Open [the live checker](http://127.0.0.1:8765/#checker). Keep the terminal open 
 
 ### Check a draft you wrote
 
-Select **Verify existing note**. Use the same source above and paste this deliberately flawed draft into **Generated note**.
+Select **Verify existing note** in the online demo or local checker. Fill in both fields.
+
+**Source document**
+
+```text
+The 62-year-old reports cough for 10 days. They also report headache. They deny nausea.
+```
+
+**Existing note**
 
 ```text
 The patient reports nausea. The patient reports cough for 10 days. The patient reports sore throat.
@@ -130,6 +135,8 @@ Click **Check note**. Here is the answer key for manual comparison. The model ca
 The draft omits the headache. The checker evaluates claims that appear in the draft, so it does not flag this omission.
 
 ### Read the verdict
+
+The interface shows each sentence and the number of flagged claims. The [local API](#local-api) also returns a status code in the JSON result.
 
 - **`ok`** means the verifier labeled every draft sentence as supported. Compare the source separately for omissions.
 - **`requires_review`** means the verifier flagged at least one unsupported or contradicted sentence.
@@ -191,13 +198,13 @@ flowchart TD
 
 The [FastAPI server](src/groundwork/server.py) binds to loopback. It reads uploads in memory, serializes model requests and disables access logs. The [generator](src/groundwork/generator.py) releases cached Qwen3 weights before loading Gemma and checks that Gemma unloads before the [verifier](src/groundwork/checker.py) runs. The static preview never calls the model API.
 
-The app accepts UTF-8 TXT, DOCX body text and unlocked, selectable-text PDFs up to 20 pages. The upload limit is 5 MiB. Generation accepts 1,200 source characters. The verifier limits its **entire prompt** to 512 tokens, so even a source that fits generation can require shortening.
+The checker accepts UTF-8 TXT, DOCX body text and unlocked, selectable-text PDFs up to 20 pages. The upload limit is 5 MiB and the extracted text limit is 100,000 characters. For generation, select an excerpt of up to 1,200 characters. The hosted checker also limits the combined source and draft to 3,000 characters. The verifier limits its **entire prompt** to 512 tokens, so even a source that fits generation can require shortening.
 
 ## Security boundaries
 
-- The public adapter is a download. The live app runs on your Mac. Keep ports 8765 and 11434 on loopback and avoid tunnels, reverse proxies and port forwarding. Local programs can still call these services.
+- In local mode the models run on your Mac. Keep ports 8765 and 11434 on loopback and avoid tunnels, reverse proxies and port forwarding. Local programs can still call these services.
 - Before loading Qwen3, the checker verifies SHA-256 hashes for the weights, adapter, configuration and tokenizer. It rejects unexpected files and disables remote model code. Use a trusted copy of Groundwork and the pinned downloads above. Keep research adapters separate.
-- Before drafting, Groundwork checks the release digest reported by local Ollama. The expected `gemma4:12b` ID begins with `c7597fc90b86`. If the tag changes, automatic drafting stops. You can still verify an existing draft.
+- Before drafting on a Mac, Groundwork checks the release digest reported by Ollama. The expected `gemma4:12b` ID begins with `c7597fc90b86`. If the tag changes, automatic drafting stops. You can still verify an existing draft.
 - Treat documents and predictions as untrusted text. Instructions in a document can affect model responses. Groundwork gives the models no tools to run commands. Review the output manually and use only synthetic data.
 
 ## Local API
@@ -210,7 +217,7 @@ The web interface makes separate requests for import, generation and verificatio
 | `/api/generate` | JSON with `source` | `generated_note`, `seconds` |
 | `/api/check` | JSON with `source` and `generated_note` | `output`, `seconds` |
 
-With the live server running, try the same example from a second terminal.
+With the Mac server running, try the same example from a second terminal.
 
 ```sh
 curl -sS http://127.0.0.1:8765/api/check \
@@ -227,6 +234,7 @@ Look for `output.status` and the three claim lists defined in the [response sche
 
 | Symptom | What to do |
 |---|---|
+| Cloud demo is busy or unavailable | Wait for the current request to finish and retry once. If the GPU is unavailable, the benchmark dashboard still works. |
 | I can only browse examples | Open the [live app](http://127.0.0.1:8765/#checker) after starting the Python server. Port 8000 serves the preview. |
 | The action button is disabled | Wait for any active request to finish. In automatic mode, enter 1–1,200 source characters. In manual mode, fill in both fields. |
 | Address already in use | Try opening the existing local URL. On macOS, run `lsof -nP -iTCP:8765 -sTCP:LISTEN` to identify the listener. Use `8000` for the preview. |
@@ -238,13 +246,13 @@ Look for `output.status` and the three claim lists defined in the [response sche
 
 ## Run the tests
 
-After environment setup, run the Python suite from the repository root.
+On an Apple Silicon Mac, complete [setup step 1](#first-time-setup) and run the suite from the repository root. Model downloads are optional. One tokenizer test skips if Qwen3 is absent.
 
 ```sh
 PYTHONPATH=src .venv/bin/python -m pytest -q
 ```
 
-The API tests use stand-ins for the models. To exercise real inference, try the live workflow above. To repeat the research runs without overwriting published results, use the [reproduction guide](docs/reproduce.md).
+The API tests use stand-ins for the models. The optional [browser checks](docs/reproduce.md#browser-checks) cover both local servers. To exercise real inference, try the live workflow above. To repeat the research runs without overwriting published results, use the [reproduction guide](docs/reproduce.md).
 
 ## Project map
 

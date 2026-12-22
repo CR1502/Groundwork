@@ -2,17 +2,15 @@
 
 **Just want to use the app?** Follow the [one-time setup](../README.md#first-time-setup) to download the [trained adapter](https://huggingface.co/CR1502/Groundwork-Qwen3-1.7B-MLX-LoRA) and launch the server without training. This guide is for people who want to rerun the experiments.
 
-The [preview](../README.md#try-the-demo) needs only Python 3. Live inference and training were tested on macOS with an M3 Pro, 18 GB unified memory and Python 3.12. Commands below assume a shell in the repository root. Keep the same terminal open through the training steps.
+The [static preview](../README.md#run-a-model-free-preview-on-your-computer) needs only Git and Python 3. The experiments below were tested on an M3 Pro with 18 GB unified memory and Python 3.12. Keep one terminal open throughout.
 
 ## Environment and model files
 
-1. Install uv and run the environment setup below. The first sync may fetch Python and locked dependencies.
-2. Follow [steps 1 and 2](../README.md#first-time-setup) to place the trainable BF16 Qwen3-1.7B checkpoint and tokenizer in `models/Qwen3-1.7B/`. The original layout has two safetensors shards, their index, config and tokenizer files. Compare local hashes with the model entries in [reference_full.json](../results/reference_full.json). The recorded hashes identify the files used here. The quick start pins an upstream revision for repeatable downloads. The original run recorded file hashes rather than a revision ID. A GGUF file cannot substitute for these MLX training inputs.
-3. To generate drafts, start the local Ollama service and confirm `ollama list` includes `gemma4:12b`. Verification alone needs no Gemma model. The two earlier GGUF baselines are optional.
-4. For PDF import, check `swift --version` on macOS. A document with scans or blank pages may fail extraction. Paste synthetic text instead.
+1. Complete [step 1 of the Mac setup](../README.md#first-time-setup) to clone the repository and install the locked dependencies with uv. Start in the repository root.
+2. For training and evaluation, complete step 2 to download the BF16 Qwen3-1.7B checkpoint and tokenizer **before** enabling offline mode below. You can skip the download to just prepare the data. These experiments train their own adapter and need neither Ollama nor Gemma.
+3. For a full replay, compare files in `models/Qwen3-1.7B/` with the hashes in [reference_full.json](../results/reference_full.json). MLX needs the original Safetensors shards, index, config and tokenizer files. A GGUF file will not work.
 
 ```sh
-uv sync --locked --python 3.12
 export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
 export PYTHONPATH="$PWD/src"
 .venv/bin/python -m pytest -q
@@ -31,6 +29,7 @@ mkdir -p outputs
 run=$(mktemp -d "$repo/outputs/replay.XXXXXX")
 mkdir "$run/results"
 ln -s "$repo/models" "$run/models"
+printf "Replay folder: %s\n" "$run"
 cd "$run"
 "$py" -m groundwork.data.split
 "$py" -m groundwork.training.prepare
@@ -39,7 +38,7 @@ cd "$run"
 wc -l data/splits/train.jsonl data/splits/validation.jsonl data/splits/test.jsonl data/ood/test.jsonl
 ```
 
-Expect 3,200, 400, 400 and 400 lines. The generator splits patients before making variants. Training data includes 3,200 preference pairs, one per note. The overlap threshold should be 0.65. Save the value of `$run` if you plan to resume later.
+Expect 3,200, 400, 400 and 400 lines. The generator splits patients before making variants. Training data includes 3,200 preference pairs, one per note. The overlap threshold should be 0.65. If you only wanted to rebuild the data, stop here and run `cd "$repo"`. To resume later, restore the environment exports from the repository root, set `repo="$PWD"`, `py="$repo/.venv/bin/python"` and `run` to the saved absolute replay path, then run `cd "$run"`.
 
 ## Train the application adapter
 
@@ -68,21 +67,28 @@ Both experiments start from the supervised adapter. The 200 updates use 200 samp
 This is a long local inference run. Each variant processes 400 standard, 400 unfamiliar, 100 validation and 100 rephrased notes plus a separate timing probe. Use a fresh process per variant. If interrupted, rerun the same variant to continue from saved batches.
 
 ```sh
-for variant in base sft sft4 dpo dpo4
-do
-    "$py" -m groundwork.evaluation.phase6_generate "$variant" || break
-done
-"$py" -m groundwork.evaluation.phase6
+(
+    set -e
+    for variant in base sft sft4 dpo dpo4
+    do
+        "$py" -m groundwork.evaluation.phase6_generate "$variant"
+    done
+    "$py" -m groundwork.evaluation.phase6
+)
 ```
 
-Compare `$run/results/phase6.json` with [the recorded report](../results/phase6.json). Hardware, runtime and batch shape can affect exact predictions. The earlier Ollama results are a separate experiment. To rebuild the dashboard with those historical baselines and your new MLX results, the following optional commands **replace the tracked web data**. The exporter writes beside its source code.
+Compare `$run/results/phase6.json` with [the recorded report](../results/phase6.json). Hardware, runtime and batch shape can affect exact predictions. The earlier Ollama results are a separate experiment. The optional preview below combines those historical baselines with your new results in a separate copy of the website. The repository dashboard stays unchanged.
 
 ```sh
-cp "$repo/results/benchmark.json" results/benchmark.json
-"$py" -m groundwork.evaluation.export_dashboard
-cd "$repo"
-git diff --stat -- src/groundwork/web/research.json
+cp "$repo/results/benchmark.json" "$run/results/benchmark.json"
+mkdir -p "$run/web"
+cp -R "$repo/src/groundwork/web/." "$run/web/"
+"$py" -m groundwork.evaluation.export_dashboard --output "$run/web/research.json" &&
+    "$py" -m http.server 8001 --bind 127.0.0.1 --directory "$run/web"
 ```
+
+Open [your replay dashboard](http://127.0.0.1:8001/#benchmarks). Press Ctrl+C to stop the preview and run `cd "$repo"` to return to the repository.
+
 
 ## Browser checks
 

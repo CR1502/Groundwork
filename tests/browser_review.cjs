@@ -56,6 +56,25 @@ async function testLayout(page, base) {
   }
 }
 
+async function testNewExperiment(page) {
+  await page.route("**/research.json*", async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    Object.assign(data.models.dpo.standard, {accuracy:0.85, correct:340, invalid_json:7});
+    Object.assign(data.models.sft, {original:11, rephrased:52});
+    data.models.sft.standard.high_confidence = 320;
+    data.models.sft4.weights = data.models.sft.weights / 2;
+    await route.fulfill({json:data});
+  });
+  await page.goto("http://127.0.0.1:8000/index.html#benchmarks");
+  await page.waitForSelector("#bars button");
+  assert.equal(await page.innerText("#dpoChange"), "+7.5 points");
+  assert.match(await page.innerText("#dpoSummary"), /85%.*7 of 400/);
+  assert.match(await page.innerText("#wordingSummary"), /11 notes.*52/);
+  assert.match(await page.innerText("#confidenceSummary"), /320 of 400/);
+  assert.match(await page.innerText("#quantizationSummary"), /50%/);
+}
+
 async function run() {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
@@ -71,6 +90,7 @@ async function run() {
     });
     await testDraft(page);
     for (const origin of origins) await testLayout(page, origin);
+    await testNewExperiment(page);
     assert.deepEqual(issues, []);
     console.log("Draft recovery, keyboard navigation, responsive layouts and request checks passed.");
   } finally {

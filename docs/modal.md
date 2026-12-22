@@ -13,22 +13,32 @@ The [public demo](https://cr1502--groundwork.us-east.modal.run/) processes synth
 
 The public app has no login. Browser origin checks reduce cross-site requests. They cannot authenticate a caller. One web container accepts up to 12 API requests per rolling minute and processes one operation at a time. The counter resets when the container restarts. A full draft and check uses two requests.
 
-The deployment requests one L4 with A10G and L40S as alternatives, scales down after idle time, and mounts no persistent volumes. The first request after inactivity can take longer while Modal allocates hardware and loads weights. If the demo is busy or an allocation times out, wait and retry. The app does not write a history of submitted notes. Modal handles network traffic, execution and platform logs.
+The deployment requests one L4 with A10G and L40S as alternatives, requests GPU shutdown after 40 seconds of inactivity, and mounts no persistent volumes. The first request after inactivity can take longer while Modal allocates hardware and loads weights. If the demo is busy or an allocation times out, wait and retry. The app does not write a history of submitted notes. Modal handles network traffic, execution and platform logs.
 
 ## Redeploy
 
 Review the workspace [billing limits](https://modal.com/settings/usage) before deploying. GPU time and image builds can consume credits. A public endpoint can exhaust a workspace's available credits. The deployment does not configure billing.
 
-Run from the repository root with Python 3.12 and uv. Skip token creation if already connected.
+Run from the repository root with Python 3.12 and uv. Skip this first block if the project already has a working Modal CLI at `outputs/modal-cli/bin/modal`.
 
 ```sh
+mkdir -p outputs
 uv venv --python 3.12 outputs/modal-cli
 uv pip install --python outputs/modal-cli/bin/python modal==1.7.1
-outputs/modal-cli/bin/modal token new --expires-in 7d
+```
+
+If you have not signed in, run `outputs/modal-cli/bin/modal token new --expires-in 7d` and complete browser sign-in. Check that the active profile belongs to the intended workspace before deploying.
+
+```sh
 outputs/modal-cli/bin/modal profile current
+```
+
+The following command publishes a public endpoint.
+
+```sh
 PYTHONPATH=src outputs/modal-cli/bin/modal deploy modal_app.py
 ```
 
-The expected origin is fixed in `src/groundwork/cloud_web.py`. For another workspace or region, change it to the exact HTTPS origin printed by Modal and redeploy. Keep the origin check enabled. The build downloads the models into the remote image. It does not require the Mac's model directories or a Hugging Face write token.
+The expected origin is fixed as `ORIGIN` in `src/groundwork/cloud_web.py`. For another workspace or region, change it to the exact HTTPS origin printed by Modal (without a trailing slash) and rerun the deploy command. Until the origin matches, the page may load while API requests fail. Keep the origin check enabled. The build downloads the models into the remote image. It does not require the Mac's model directories or a Hugging Face write token.
 
 Check the sample source in both modes and verify the benchmark tab. To see usage, run `outputs/modal-cli/bin/modal billing summary`. To take down the app, run `outputs/modal-cli/bin/modal app stop groundwork` in the owning workspace.

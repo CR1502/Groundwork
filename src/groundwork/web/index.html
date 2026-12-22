@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="style.css?v=9">
   <script defer src="app.js?v=8"></script>
   <link rel="stylesheet" href="research.css">
-  <script defer src="research.js"></script>
+  <script defer src="research.js?v=2"></script>
 </head>
 <body data-mode="examples">
 <header>
@@ -132,6 +132,7 @@
       </section>
       <section class="paper" aria-live="polite">
         <h2 id="selected"></h2>
+        <small>Whole-note accuracy</small>
         <div class="big" id="score"></div>
         <p id="coverage"></p>
         <div id="metrics"></div>
@@ -172,10 +173,10 @@
       </section>
       <section class="paper">
         <h2>What changed after DPO?</h2>
-        <p class="big">−53.75 points</p>
-        <p>Standard accuracy fell from 77.5% to 23.75%. The model learned to rank supplied answers, yet 198 of 400 generated replies were invalid JSON.</p>
+        <p class="big" id="dpoChange"></p>
+        <p id="dpoSummary"></p>
         <h3>Unfamiliar language</h3>
-        <p>All five configurations failed exact claim coverage on every OOD test note. Rewriting only the note in familiar language raised supervised accuracy from 0 to 46 of 100 matched cases.</p>
+        <p id="wordingSummary"></p>
       </section>
     </div>
     <section class="paper">
@@ -186,14 +187,14 @@
           <tbody id="resources"></tbody>
         </table>
       </div>
-      <p>Mean of 12 single-note runs after warmup. Peak allocation excludes loading and conversion. Using 4-bit base weights cut supervised parameter memory by 71% and cost 14.25 points of accuracy.</p>
+      <p>Mean of 12 single-note runs after warmup. Peak allocation excludes loading and conversion. <span id="quantizationSummary"></span></p>
     </section>
     <div class="board">
       <section class="paper">
         <h2>Can confidence predict mistakes?</h2>
-        <p>Every schema-valid test response reported high confidence. A single label cannot distinguish reliable cases from failures.</p>
+        <p id="confidenceSummary"></p>
         <h3 id="calibrationModel"></h3><p id="calibration"></p>
-        <p>We mapped each label to its validation accuracy. Smaller Brier scores and calibration gaps are better. Invalid replies are excluded.</p>
+        <p>We mapped each label to its validation accuracy. Smaller Brier scores and calibration gaps are better. Only schema-valid replies with a label seen in validation are included.</p>
       </section>
       <section class="paper">
         <h2>Earlier Ollama benchmarks</h2>

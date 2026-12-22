@@ -2,7 +2,7 @@
 
 Can a locally fine-tuned 1.7B model check synthetic notes as reliably as a larger prompted judge?
 
-**On familiar templates, the supervised model came close. On unfamiliar wording, it failed the output contract on every note.** The most useful number was the count of fully correct notes across all attempts. It exposed failures that disappeared from precision and recall.
+**On familiar templates, supervised Qwen3 got 304 of 400 notes fully right in the earlier comparison, six fewer than Gemma 4. On unfamiliar wording, none of its replies preserved every claim as required.** The most useful number was the count of fully correct notes across all attempts. It exposed failures that disappeared from precision and recall.
 
 ## How the data was made
 
@@ -23,7 +23,7 @@ The generator supplies the gold labels. This makes exact scoring possible but li
 
 **Supervised LoRA.** Freeze the base model and learn a low-rank update to selected weights. Only assistant tokens contribute to the loss, so the model learns to predict the answer given the source and note. The [supervised run](qwen3_prototype_200.json) used 200 single-example updates from the training pool.
 
-**Direct preference optimization.** For each training prompt, the [pair builder](../src/groundwork/training/preferences.py) changes one claim by rewriting, removing or misclassifying it. Each reply still passes schema validation. The frozen adapter already ranked the chosen answer higher in 3,188 of 3,200 pairs. We [cached its scores](reference_full.json) and sampled 200 pairs for the [DPO run](qwen3_dpo_200.json). With β = 0.1, the loss rewards a larger chosen-versus-rejected log-probability gap relative to the frozen adapter. It starts at ln(2) when the models agree.
+**Direct preference optimization.** For each training prompt, the [pair builder](../src/groundwork/training/preferences.py) changes one claim by rewriting, removing or misclassifying it. Both candidate replies have a valid structure. Only the chosen reply is guaranteed to preserve every claim and category. The frozen adapter already ranked the chosen answer higher in 3,188 of 3,200 pairs. We [cached its scores](reference_full.json) and sampled 200 pairs for the [DPO run](qwen3_dpo_200.json). With β = 0.1, the loss rewards a larger chosen-versus-rejected log-probability gap relative to the frozen adapter. It starts at ln(2) when the models agree.
 
 **Scoring.** A reply must pass the schema and copy each claim exactly once. For these scorable replies, unsupported and contradicted both count as positive in binary error detection. Precision is TP / (TP + FP), recall is TP / (TP + FN), and F1 is 2TP / (2TP + FP + FN). Three-way accuracy also checks which kind of error was predicted. Whole-note accuracy counts a success only if every category and the status agree with the labels. Its denominator includes invalid replies. Explanations are ungraded.
 
@@ -45,7 +45,7 @@ Each column counts notes out of 400. The [earlier comparison](benchmark.json) us
 All five Qwen3 configurations used the same prompts, greedy decoding and batches of eight. The same held-out sets were evaluated again. The [full tables](phase6.md) include timing, memory, precision, recall and confidence. The [machine-readable report](phase6.json) includes paired outcomes.
 
 1. **Exact coverage drove the result.** The supervised model returned 400 schema-valid standard replies. Of those, 324 preserved every claim. Fourteen then failed classification, leaving 310 fully correct.
-2. **Ranking improved while generation deteriorated.** DPO validation loss fell from 0.693 to 0.0028 on 12 pairs. During free generation, 198 standard replies were invalid JSON, another 75 failed the schema and 32 failed claim coverage. All 95 remaining replies were fully correct. Conditional F1 reached 100%, while whole-note accuracy fell to 23.75%. This single run cannot isolate the cause.
+2. **Preference loss fell while generation deteriorated.** DPO validation loss fell from 0.693 to 0.0028 on 12 pairs. During free generation, 198 standard replies were invalid JSON, another 75 failed the schema and 32 failed claim coverage. All 95 remaining replies were fully correct. Conditional F1 reached 100%, while whole-note accuracy fell to 23.75%. This single run cannot isolate the cause.
 3. **Wording affected performance.** On 100 unfamiliar cases, we changed only the note phrasing and the corresponding gold text. The supervised verifier recovered 46 fully correct notes from zero. The remaining failures warrant separate tests of unfamiliar symptoms and source styles.
 4. **Speed came at an accuracy cost.** Four-bit supervised inference averaged 0.86 seconds versus 2.02 seconds over 12 single-note prompts after warmup. Parameter storage fell from 3.46 to 0.99 GB. Standard accuracy fell 14.25 percentage points.
 5. **Confidence did not discriminate.** Every schema-valid test reply reported high confidence. For supervised Qwen3, the validation-based estimate for this label was 73.74%. Actual whole-note accuracy was 77.5% on standard and 0% on unfamiliar notes.

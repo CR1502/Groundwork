@@ -4,8 +4,12 @@
       "seconds": 4.375337777901829,
       "gb": 3.765357548,
       "weights": 3.441149952,
+      "original": 0,
       "rephrased": 0,
       "standard": {
+        "invalid_json": 0,
+        "high_confidence": 0,
+        "valid": 0,
         "accuracy": 0.0,
         "correct": 0,
         "schema": 0.0,
@@ -18,6 +22,9 @@
         }
       },
       "ood": {
+        "invalid_json": 0,
+        "high_confidence": 0,
+        "valid": 0,
         "accuracy": 0.0,
         "correct": 0,
         "schema": 0.0,
@@ -34,8 +41,12 @@
       "seconds": 2.023185989673948,
       "gb": 3.9687323,
       "weights": 3.461072896,
+      "original": 0,
       "rephrased": 46,
       "standard": {
+        "invalid_json": 0,
+        "high_confidence": 400,
+        "valid": 400,
         "accuracy": 0.775,
         "correct": 310,
         "schema": 1.0,
@@ -55,6 +66,9 @@
         "f1": 0.9769736842105263
       },
       "ood": {
+        "invalid_json": 0,
+        "high_confidence": 400,
+        "valid": 400,
         "accuracy": 0.0,
         "correct": 0,
         "schema": 1.0,
@@ -71,8 +85,12 @@
       "seconds": 0.8635854549938813,
       "gb": 1.493339508,
       "weights": 0.98792448,
+      "original": 0,
       "rephrased": 28,
       "standard": {
+        "invalid_json": 1,
+        "high_confidence": 392,
+        "valid": 392,
         "accuracy": 0.6325,
         "correct": 253,
         "schema": 0.98,
@@ -92,6 +110,9 @@
         "f1": 0.9333333333333333
       },
       "ood": {
+        "invalid_json": 0,
+        "high_confidence": 400,
+        "valid": 400,
         "accuracy": 0.0,
         "correct": 0,
         "schema": 1.0,
@@ -108,8 +129,12 @@
       "seconds": 2.986917670001276,
       "gb": 3.9687323,
       "weights": 3.461072896,
+      "original": 0,
       "rephrased": 15,
       "standard": {
+        "invalid_json": 198,
+        "high_confidence": 127,
+        "valid": 127,
         "accuracy": 0.2375,
         "correct": 95,
         "schema": 0.3175,
@@ -129,6 +154,9 @@
         "f1": 1.0
       },
       "ood": {
+        "invalid_json": 162,
+        "high_confidence": 206,
+        "valid": 206,
         "accuracy": 0.0,
         "correct": 0,
         "schema": 0.515,
@@ -145,8 +173,12 @@
       "seconds": 2.837192493102824,
       "gb": 1.493339508,
       "weights": 0.98792448,
+      "original": 0,
       "rephrased": 2,
       "standard": {
+        "invalid_json": 192,
+        "high_confidence": 108,
+        "valid": 108,
         "accuracy": 0.145,
         "correct": 58,
         "schema": 0.27,
@@ -166,6 +198,9 @@
         "f1": 1.0
       },
       "ood": {
+        "invalid_json": 171,
+        "high_confidence": 169,
+        "valid": 169,
         "accuracy": 0.0,
         "correct": 0,
         "schema": 0.4225,

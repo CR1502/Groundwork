@@ -1,5 +1,6 @@
 """Bundle aggregate metrics and 50 synthetic comparisons for the static demo."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -42,10 +43,14 @@ def build():
             summary = data["models"].setdefault(name, {
                 "seconds": timing["mean_seconds"], "gb": timing["serial_peak_bytes"] / 1e9,
                 "weights": timing["parameter_bytes"] / 1e9,
+                "original": model["original_ood_subset"]["fully_correct_notes"],
                 "rephrased": model["rephrased"]["fully_correct_notes"],
             })
             scores = model[split]
             summary[split] = {
+                "invalid_json": scores["notes"] - scores["valid_json"],
+                "high_confidence": scores["confidence"]["high"]["notes"],
+                "valid": scores["valid_schema"],
                 "accuracy": scores["end_to_end_accuracy"], "correct": scores["fully_correct_notes"],
                 "schema": scores["valid_schema"] / scores["notes"], "scorable": scores["scorable"],
                 "coverage": scores["reliability"], "calibration": scores["calibration"],
@@ -71,4 +76,6 @@ def build():
 
 
 if __name__ == "__main__":
-    DESTINATION.write_text(json.dumps(build(), ensure_ascii=False, allow_nan=False, indent=2) + "\n")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=DESTINATION, help="Path for the exported JSON")
+    parser.parse_args().output.write_text(json.dumps(build(), ensure_ascii=False, allow_nan=False, indent=2) + "\n")

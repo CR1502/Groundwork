@@ -1,6 +1,6 @@
-# Phase 6 evaluation
+# Evaluating five Qwen3 configurations
 
-**Keep the supervised BF16 adapter as the research baseline.** It got 310 of 400 standard notes fully correct. None of the five Qwen3 configurations could preserve every claim on any of the 400 out-of-distribution (OOD) notes. These are synthetic experiments. They provide no evidence of readiness for clinical use.
+**Keep the supervised BF16 adapter as the research baseline.** It got 310 of 400 standard notes fully correct. On the 400 out-of-distribution (OOD) notes, no configuration produced a reply that passed both the schema and exact-claim checks. These are synthetic experiments. They provide no evidence of readiness for clinical use.
 
 ## Matched Qwen3-1.7B comparison
 
@@ -46,17 +46,10 @@ Timing used the same 12 single validation prompts after one warmup, excluding mo
 
 ## Earlier comparisons and reproducibility
 
-The [Phase 4 report](benchmark.json) includes the overlap rule and cached Ollama baselines. Gemma 4 12B got 310/400 standard and 227/400 OOD notes fully right under a different prompt, constrained decoding and runtime. Earlier single-note supervised Qwen3 scored 304/400 standard compared with 310/400 in this batched run. Keep those protocols separate.
+The [earlier comparison](benchmark.json) includes the overlap rule and cached Ollama baselines. Gemma 4 12B got 310/400 standard and 227/400 OOD notes fully right under a different prompt, constrained decoding and runtime. Earlier single-note supervised Qwen3 scored 304/400 standard compared with 310/400 in this batched run. Keep those protocols separate.
 
-With the local weights, splits and adapters available, run each variant in a separate process, then rescore the saved files.
+### Reproduce the comparison
 
-```sh
-export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 PYTHONPATH=src
-for variant in base sft sft4 dpo dpo4
-do
-    .venv/bin/python -m groundwork.evaluation.phase6_generate "$variant"
-done
-.venv/bin/python -m groundwork.evaluation.phase6
-```
+Follow the [reproduction guide](../docs/reproduce.md) from the beginning. It creates a separate run directory, trains both adapters and generates the five sets of replies. If that directory is already prepared, resume at [matched evaluation](../docs/reproduce.md#reproduce-the-matched-evaluation).
 
-Raw replies stay in the ignored outputs directory. The aggregate report includes batched throughput, memory, serial timings and validation counts.
+Run the scoring command inside the replay directory. It writes `results/phase6.json` relative to the current directory, so running it from the repository root can replace the published report. Raw replies stay in the ignored `outputs/` directory.

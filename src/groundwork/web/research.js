@@ -45,6 +45,9 @@ function details() {
   $("explain").textContent = s.scorable ? "Claim metrics cover only the scorable replies." :
     "No replies met all requirements. Claim metrics are undefined.";
   const c = s.calibration;
+  $("confidenceSummary").textContent = s.valid
+    ? `The model reported high confidence on ${s.high_confidence} of ${s.valid} schema-valid replies.`
+    : "No replies passed the schema check, so confidence could not be evaluated.";
   $("calibrationModel").textContent = names[model] + " · " + $(split).textContent;
   $("calibration").textContent = c.mapped_notes
     ? `${c.mapped_notes} mapped notes · Brier ${c.brier.toFixed(3)} · Calibration gap ${(c.expected_calibration_error*100).toFixed(2)} points`
@@ -127,7 +130,19 @@ function curve() {
     : "DPO loss measures preference ranking. Validation was measured only before and after training.");
 }
 
+function summarizeExperiment() {
+  const {sft, sft4, dpo} = data.models;
+  const before = sft.standard.accuracy;
+  const change = value => Number(((value - before) * 100).toFixed(2));
+  const difference = change(dpo.standard.accuracy);
+  $("dpoChange").textContent = (difference > 0 ? "+" : "") + difference + " points";
+  $("dpoSummary").textContent = `Standard accuracy was ${percent(before)} before DPO and ${percent(dpo.standard.accuracy)} after it. DPO returned invalid JSON for ${dpo.standard.invalid_json} of 400 notes.`;
+  $("wordingSummary").textContent = `On 100 matched unfamiliar cases, the supervised model got ${sft.original} notes fully correct with the original wording and ${sft.rephrased} with familiar wording.`;
+  $("quantizationSummary").textContent = `The 4-bit supervised model used ${percent(sft4.weights / sft.weights)} of the original parameter memory. Accuracy changed by ${change(sft4.standard.accuracy)} percentage points.`;
+}
+
 function initialize() {
+  summarizeExperiment();
   for (const [id,title] of Object.entries(names)) {
     $("prediction").add(new Option(title,id));
     const m = data.models[id];
@@ -166,7 +181,7 @@ async function navigate(event) {
   if (!research || data || loading) return;
   loading = true;
   try {
-    const response = await fetch("./research.json");
+    const response = await fetch("./research.json?v=2");
     if (!response.ok) throw new Error();
     data = await response.json();
     initialize();
