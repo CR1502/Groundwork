@@ -21,16 +21,22 @@ inference = Lock()
 
 @app.middleware("http")
 async def local_only(request: Request, call_next):
+    if not request.client or request.client.host not in ("127.0.0.1", "::1"):
+        return JSONResponse({"error": "Local requests only."}, status_code=403)
     host = request.headers.get("host")
     if host not in (f"localhost:{PORT}", f"127.0.0.1:{PORT}") or request.headers.get(
         "origin"
     ) not in (None, f"http://{host}"):
         return JSONResponse({"error": "Local requests only."}, status_code=403)
+    if request.method == "POST" and request.headers.get("sec-fetch-site") not in (None, "same-origin"):
+        return JSONResponse({"error": "Same-origin requests only."}, status_code=403)
     response = await call_next(request)
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'"
     )
     return response
 
@@ -48,8 +54,9 @@ def index():
 async def process(request: Request):
     kind = request.path_params.get("kind")
     operation = generate if request.url.path == "/api/generate" else check
-    if not kind and request.headers.get("content-type", "").split(";")[0] != "application/json":
-        return JSONResponse({"error": "Expected JSON."}, status_code=415)
+    expected = "application/octet-stream" if kind else "application/json"
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != expected:
+        return JSONResponse({"error": f"Expected {expected}."}, status_code=415)
     payload = bytearray()
     limit = MAX_FILE if kind else 16384
     async for chunk in request.stream():

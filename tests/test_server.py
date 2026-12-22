@@ -9,10 +9,11 @@ from groundwork import checker, server
 
 @pytest.fixture
 def request_local():
-    with TestClient(server.app, base_url=f"http://127.0.0.1:{server.PORT}") as client:
+    with TestClient(server.app, client=("127.0.0.1", 50000), base_url=f"http://127.0.0.1:{server.PORT}") as client:
         def call(path="/api/check", data=None, **headers):
+            media = "application/octet-stream" if path.startswith("/api/import/") else "application/json"
             response = client.request("GET" if data is None else "POST", path, content=data,
-                                      headers={"Content-Type": "application/json", **headers})
+                                      headers={"Content-Type": media, **headers})
             return response.status_code, response.content
         yield call
 
@@ -67,6 +68,8 @@ def test_draft_passes_to_verifier_unchanged(request_local, monkeypatch):
     from groundwork import generator
 
     def local(path, payload=None):
+        if path == "/api/tags":
+            return {"models": [{"name": generator.MODEL, "digest": generator.MODEL_DIGEST}]}
         if path == "/api/ps":
             return {"models": []}
         assert path == "/api/chat"
@@ -97,12 +100,22 @@ def test_invalid_source_never_loads_model(request_local, monkeypatch, bad):
     assert request_local("/api/generate", json.dumps({"source": bad}))[0] == 422
 
 
+def mock_draft(monkeypatch, response):
+    from groundwork import generator
+
+    def local(path, payload=None):
+        if path == "/api/tags":
+            return {"models": [{"name": generator.MODEL, "digest": generator.MODEL_DIGEST}]}
+        if path == "/api/ps":
+            return {"models": []}
+        return response
+
+    monkeypatch.setattr(generator, "ollama", local)
+
+
 @pytest.mark.parametrize("reply", ["{}", "{", '{"sentences":[]}', '{"sentences":[42]}'])
 def test_invalid_draft(request_local, monkeypatch, reply):
-    from groundwork import generator
-    monkeypatch.setattr(generator, "ollama", lambda *args: {
-        "message": {"content": reply}, "models": []
-    })
+    mock_draft(monkeypatch, {"message": {"content": reply}})
     code, data = request_local("/api/generate", '{"source":"Cough."}')
     assert code == 422 and "generated_note" not in json.loads(data)
 
@@ -115,7 +128,7 @@ def test_busy_server_recovers_without_running_second_model(request_local):
 
 
 def test_private_headers_and_error_redaction(request_local, monkeypatch):
-    with TestClient(server.app, base_url=f"http://localhost:{server.PORT}") as client:
+    with TestClient(server.app, client=("127.0.0.1", 50000), base_url=f"http://localhost:{server.PORT}") as client:
         assert client.get("/").headers["cache-control"] == "no-store"
         assert client.get("/docs").status_code == 404
         assert client.get("/openapi.json").status_code == 404
@@ -174,9 +187,64 @@ def test_invalid_or_busy_memory_status_blocks_handoff(status, monkeypatch):
 
 
 def test_truncated_generation_is_not_verified(request_local, monkeypatch):
-    from groundwork import generator
-    monkeypatch.setattr(generator, "ollama", lambda *args: {
-        "models": [], "done_reason": "length", "message": {"content": '{"sentences":["Partial."]}'}
-    })
+    mock_draft(monkeypatch, {"done_reason": "length", "message": {"content": '{"sentences":["Partial."]}'}})
     code, result = request_local("/api/generate", '{"source":"Cough."}')
     assert code == 422 and "generated_note" not in json.loads(result)
+
+
+def test_remote_peer_cannot_use_local_host_header():
+    with TestClient(server.app, client=("192.0.2.1", 50000),
+                    base_url=f"http://127.0.0.1:{server.PORT}") as client:
+        assert client.get("/").status_code == 403
+        assert client.post("/api/check", json={}).status_code == 403
+
+
+def test_browser_request_boundary(request_local):
+    for site in ("same-site", "cross-site", "none"):
+        assert request_local(data="{}", **{"Sec-Fetch-Site": site})[0] == 403
+    assert request_local("/api/import/txt", b"ok", **{"Content-Type": "text/plain"})[0] == 415
+    assert request_local("/api/import/txt", b"ok", **{"Sec-Fetch-Site": "same-origin"})[0] == 200
+
+
+def test_release_integrity(tmp_path):
+    import hashlib
+    file = tmp_path / "adapters.safetensors"
+    expected = {file.name: hashlib.sha256(b"original").hexdigest()}
+    file.write_bytes(b"original")
+    (tmp_path / ".cache").mkdir()
+    checker.verify_files(tmp_path, expected)
+    file.write_bytes(b"tampered")
+    with pytest.raises(checker.CheckError):
+        checker.verify_files(tmp_path, expected)
+    file.write_bytes(b"original")
+    (tmp_path / "model-extra.safetensors").write_bytes(b"extra")
+    with pytest.raises(checker.CheckError):
+        checker.verify_files(tmp_path, expected)
+
+
+def test_modified_adapter_stops_before_loading(tmp_path, monkeypatch):
+    import hashlib
+    base = tmp_path / "base"
+    base.mkdir()
+    monkeypatch.setattr(checker, "MODEL", base)
+    adapter = tmp_path / "adapter"
+    adapter.mkdir()
+    monkeypatch.setattr(checker, "ADAPTER", adapter)
+    (base / "config.json").write_text("{}")
+    (adapter / "adapters.safetensors").write_bytes(b"altered")
+    monkeypatch.setattr(checker, "MODEL_FILES", {"config.json": hashlib.sha256(b"{}").hexdigest()})
+    checker.load_local.cache_clear()
+    with pytest.raises(checker.CheckError, match="integrity"):
+        checker.load_local()
+
+
+@pytest.mark.parametrize("models", [None, [], [{"name": "gemma4:12b", "digest": "other"}]])
+def test_untrusted_gemma_never_receives_source(request_local, monkeypatch, models):
+    from groundwork import generator
+
+    def local(path, payload=None):
+        assert path == "/api/tags" and payload is None
+        return {"models": models}
+
+    monkeypatch.setattr(generator, "ollama", local)
+    assert request_local("/api/generate", '{"source":"Cough."}')[0] == 503
