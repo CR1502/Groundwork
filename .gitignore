@@ -5,9 +5,15 @@ __pycache__/
 .DS_Store
 .env
 .env.*
-data/splits/*
-data/ood/*
-!data/*/.gitkeep
+data/splits/
+data/ood/
+
+# Local pilot runs and early training comparisons
+results/*_pilot.json
+results/qwen3_dpo_10.json
+results/smollm2_comparison*.json
+results/smollm2_prototype*.json
+
 outputs/
 checkpoints/
 models/
