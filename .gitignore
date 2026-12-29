@@ -20,3 +20,7 @@ models/
 *.gguf
 *.safetensors
 *.pt
+
+# Generated v2 data. The manifest is committed; rebuild with python -m groundwork.data.build_v2
+data/v2/*.jsonl
+data/v2/sealed/
