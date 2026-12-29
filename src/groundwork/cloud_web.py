@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from groundwork.checker import CheckError
+from groundwork.checker import CheckError, error_body, selected, validate
 from groundwork.documents import MAX_FILE, extract
 from groundwork.schemas import NoteInput
 
@@ -62,7 +62,7 @@ def create_app(invoke, web=Path("/site")):
 
     @app.exception_handler(CheckError)
     async def error(request, exc):
-        return JSONResponse({"error": str(exc)}, status_code=exc.code)
+        return JSONResponse(error_body(exc), status_code=exc.code)
 
     @app.post("/api/generate")
     @app.post("/api/check")
@@ -106,6 +106,9 @@ def create_app(invoke, web=Path("/site")):
                         raise ValueError
             except (TypeError, ValueError, KeyError, RecursionError):
                 raise CheckError("Use a short synthetic source and the required fields.") from None
+            if operation == "check":
+                # Fail closed and reject unsplittable drafts before a GPU starts. The worker repeats both.
+                validate(bytes(payload), selected())
             try:
                 code, result = await asyncio.wait_for(invoke(operation, bytes(payload)), timeout=285)
             except Exception:

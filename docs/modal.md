@@ -6,7 +6,7 @@ The [public demo](https://cr1502--groundwork.us-east.modal.run/) processes synth
 
 - The [web service](../src/groundwork/cloud_web.py) serves the interface and benchmarks on CPU. TXT and DOCX use the same readers as the Mac app. Linux uses Poppler for selectable PDF text. Review extracted text before generating a draft.
 - The [worker](../modal_app.py) starts on demand for generation or verification. Ollama uses the Linux GGUF release of Gemma 4 12B. The Mac uses a different build. The website sends source text and drafts to the worker. It does not forward documents to an external language model API.
-- The [verifier](../src/groundwork/cloud_model.py) checks the published file hashes, loads BF16 Qwen3 and applies all 112 LoRA updates in PyTorch. Each update computes `20 × (x @ A) @ B` in float32 before adding it to the projected output. The original MLX files stay unchanged.
+- The [verifier](../src/groundwork/cloud_model.py) checks the published file hashes, loads BF16 Qwen3 and applies all 112 LoRA updates in PyTorch. It uses the same prompt builder as the Mac app. The released copy-v1 verifier is the default. `GROUNDWORK_VERIFIER` can select another contract only after its adapter, file hashes and LoRA count are pinned in [checker.py](../src/groundwork/checker.py). Until then the worker and the website refuse to check notes. Set the variable on both images. Each update computes `20 × (x @ A) @ B` in float32 before adding it to the projected output. The original MLX files stay unchanged.
 - The dashboard shows the original Mac experiments. Hardware, quantization and decoding differences can change individual results. The web app withholds verdicts when the output schema or sentence coverage fails.
 
 ## Operating limits

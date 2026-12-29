@@ -68,3 +68,25 @@ def test_hosted_limits_and_import(demo):
         assert client.post("/api/generate", json=result.json()).status_code == 200
     assert client.post("/api/generate", json=result.json()).status_code == 429
     assert calls == ["generate"] * 11
+
+
+def test_hosted_check_follows_the_verifier_contract(demo, monkeypatch):
+    from groundwork import checker
+    from groundwork.contract import IDS_V2
+
+    client, calls = demo
+    note = {"source": "Cough.", "generated_note": "Seen by Dr. Smith today. Cough."}
+    assert client.post("/api/check", json=note).status_code == 200  # copy-v1 never splits
+    assert calls == ["check"]
+    monkeypatch.setenv("GROUNDWORK_VERIFIER", IDS_V2)
+    result = client.post("/api/check", json=note)  # No pinned ids-v2 adapter: fail closed.
+    assert result.status_code == 503 and "not available" in result.json()["error"]
+    pinned = {**checker.verifiers(), IDS_V2: checker.Release(Path("/x"), Path("/y"), dict.fromkeys(
+        ["adapters.safetensors", "adapter_config.json"], "0" * 64), 112)}
+    monkeypatch.setattr(checker, "verifiers", lambda: pinned)
+    result = client.post("/api/check", json=note)
+    assert result.status_code == 422 and result.json()["stage"] == "split"
+    assert result.json()["error"].startswith("Groundwork could not split this draft")
+    assert client.post("/api/check", json={**note, "generated_note": "Cough. Fever."}).status_code == 200
+    assert calls == ["check", "check"]
+    assert client.post("/api/check", json={"source": "a" * 2990, "generated_note": "a b c d e f g h i j k."}).status_code == 422

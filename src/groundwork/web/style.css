@@ -89,6 +89,7 @@ textarea:focus-visible { outline:none }
 .claim + .claim,#cases button + button { border-top:1px solid var(--rule) }
 .claim strong { font-weight:590; letter-spacing:-.012em; font-size:1.03rem }
 .claim p { margin-top:4px; font-size:.93rem }
+.claim p.quiet { font-style:italic }
 .tag { min-width:144px; font-weight:600; font-size:.89rem; color:var(--text); gap:8px }
 .tag svg { width:22px; height:22px; stroke-width:2.1 }
 #cases button { border-radius:0; padding:12px 0; width:100%; justify-content:flex-start; text-align:left; color:var(--ink); line-height:1.33; gap:13px; font-size:.95rem; letter-spacing:-.015em }

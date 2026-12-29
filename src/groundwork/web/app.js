@@ -74,6 +74,7 @@ let manualDraft = "";
 let manualEdited = false;
 let generated = "";
 let selected = null;
+const noReason = "The model gives no explanation.";
 function showClaims(flagged) {
   $("all").setAttribute("aria-pressed", !flagged);
   $("flags").setAttribute("aria-pressed", flagged);
@@ -90,6 +91,7 @@ function showClaims(flagged) {
     claim.textContent = text;
     const detail = document.createElement("p");
     detail.textContent = evidence;
+    if (evidence === noReason) detail.className = "quiet";
     const copy = document.createElement("div");
     copy.append(claim, detail);
     row.append(tag, copy);
@@ -286,6 +288,22 @@ function modelClaims(output) {
   return items.sort((a, b) => $("note").value.indexOf(a[1]) - $("note").value.indexOf(b[1]));
 }
 
+// ids-v2 returns one label per numbered sentence. The text comes from the server's split.
+const labelNames = {supported:"Supported", unsupported:"Unsupported", contradicted:"Contradicted"};
+function idClaims(output) {
+  const valid = Array.isArray(output.claims) && output.claims.every(item => item && typeof item === "object");
+  const claims = valid ? [...output.claims].sort((a, b) => a.id - b.id) : [];
+  const rows = claims.map((item, i) => {
+    if (item.id !== i + 1 || typeof item.text !== "string" || !Object.hasOwn(labelNames, item.label)) return null;
+    return [labelNames[item.label], item.text, noReason];
+  });
+  const flagged = rows.some(row => row && row[0] !== "Supported");
+  if (!rows.length || rows.includes(null) || output.status !== (flagged ? "requires_review" : "ok")) {
+    throw new Error("The server returned an unreadable verdict. No verdict is available.");
+  }
+  return rows;
+}
+
 function setMode(auto) {
   if (auto === automatic && $("note").readOnly === auto) return;
   automatic = auto;
@@ -360,7 +378,8 @@ async function runCheck() {
     }
     stage("Verifying…", (automatic ? "Step 2 of 2 · " : "") + "Qwen3 is comparing each claim with the source.");
     const result = await post("check", {source, generated_note:$("note").value});
-    current = [hosted ? "Cloud prediction" : "Local prediction", source, modelClaims(result.output)];
+    const claims = result.output.contract === "ids-v2" ? idClaims(result.output) : modelClaims(result.output);
+    current = [hosted ? "Cloud prediction" : "Local prediction", source, claims];
     $("caseTitle").textContent = timing + "Qwen3 prediction · " + result.seconds.toFixed(2) + " s";
     $("guidance").textContent = "Check complete. Review the draft and source for omissions and errors.";
     renderClaims();

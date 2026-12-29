@@ -35,6 +35,61 @@ async function testDraft(page) {
   assert(await page.locator("#about").evaluate(el => el === document.activeElement));
 }
 
+async function verify(page, response) {
+  await page.unroute("**/api/check");
+  await page.route("**/api/check", route => route.fulfill(response));
+  await page.click("#check");
+  await page.waitForFunction(() => !document.querySelector("#check").disabled);
+}
+
+async function testIdContract(page) {
+  await page.goto("http://127.0.0.1:8765/");
+  await page.click("#manual");
+  await page.fill("#source", "The patient reports cough. No fever.");
+  await page.fill("#note", "Cough. Cough.\nFever.");
+  const claims = [
+    {id:3, text:"Fever.", label:"contradicted", start:14, end:20},
+    {id:1, text:"Cough.", label:"supported", start:0, end:6},
+    {id:2, text:"Cough.", label:"unsupported", start:7, end:13}
+  ];
+  await verify(page, {json:{output:{contract:"ids-v2", status:"requires_review", claims}, seconds:1}});
+  assert(await page.isVisible("#results"));
+  const rows = page.locator("#claims .claim");
+  assert.equal(await rows.count(), 3);
+  assert.deepEqual(await page.locator("#claims .claim strong").allInnerTexts(), ["Cough.", "Cough.", "Fever."]);
+  assert.deepEqual(await page.locator("#claims .tag").allInnerTexts(), ["Supported", "Unsupported", "Contradicted"]);
+  assert.deepEqual(await page.locator("#claims .claim p").allInnerTexts(), Array(3).fill("The model gives no explanation."));
+  assert.equal(await page.innerText("#summaryText"), "2 claims need review");
+  for (const area of ["#summary", "#results"]) {
+    assert.doesNotMatch(await page.innerText(area), /confidence|\b(high|medium|low)\b/i);
+  }
+
+  // Any malformed or failed verdict shows no labels.
+  const bad = [
+    {json:{output:{contract:"ids-v2", status:"ok", claims}, seconds:1}},
+    {json:{output:{contract:"ids-v2", status:"requires_review", claims:[{...claims[0], label:"maybe"}]}, seconds:1}},
+    {json:{output:{contract:"ids-v2", status:"ok", claims:[]}, seconds:1}},
+    {json:{output:{contract:"ids-v2", status:"ok", claims:[null]}, seconds:1}},
+    {status:422, json:{error:"Groundwork could not split this draft into sentences: example.", stage:"split"}},
+    {status:422, json:{error:"The model returned an invalid response. No verdict is available."}}
+  ];
+  for (const response of bad) {
+    await verify(page, response);
+    assert.equal(await page.innerText("#caseTitle"), "Check incomplete");
+    assert(await page.isHidden("#results"));
+    assert.equal(await page.locator("#claims .claim").count(), 0);
+  }
+  assert.match(await page.innerText("#empty"), /No verdict is available/);
+
+  // The released copy-v1 response still renders as before.
+  await verify(page, {json:{output:{status:"requires_review", supported_claims:["Cough.", "Cough."],
+    unsupported_claims:[], contradicted_claims:[{claim:"Fever.", source_says:"No fever."}], confidence:"high"}, seconds:1}});
+  assert.equal(await rows.count(), 3);
+  assert.match(await page.innerText("#claims"), /the source says “No fever\.”/);
+  await page.unroute("**/api/check");
+  await page.click("#clear");
+}
+
 async function testLayout(page, base) {
   await page.goto(base);
   assert.equal(await page.isVisible("#check"), base.endsWith(":8765"));
@@ -89,10 +144,11 @@ async function run() {
       }
     });
     await testDraft(page);
+    await testIdContract(page);
     for (const origin of origins) await testLayout(page, origin);
     await testNewExperiment(page);
     assert.deepEqual(issues, []);
-    console.log("Draft recovery, keyboard navigation, responsive layouts and request checks passed.");
+    console.log("Draft recovery, ids-v2 rendering, incomplete checks, keyboard navigation, responsive layouts and request checks passed.");
   } finally {
     await browser.close();
   }

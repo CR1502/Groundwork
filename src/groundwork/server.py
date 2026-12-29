@@ -9,7 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from groundwork.checker import CheckError, check
+from groundwork.checker import CheckError, check, error_body
 from groundwork.documents import MAX_FILE, extract
 from groundwork.generator import generate
 
@@ -71,7 +71,7 @@ async def process(request: Request):
             return await run_in_threadpool(extract, kind, bytes(payload))
         return await run_in_threadpool(operation, bytes(payload))
     except CheckError as error:
-        return JSONResponse({"error": str(error)}, status_code=error.code)
+        return JSONResponse(error_body(error), status_code=error.code)
     except Exception:
         return JSONResponse({"error": "Local inference failed. Check the weights and available memory."},
                             status_code=503)

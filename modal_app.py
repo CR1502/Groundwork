@@ -36,10 +36,12 @@ class Models:
 
         self.ollama = subprocess.Popen(["ollama", "serve"], stdout=subprocess.DEVNULL,
                                        stderr=subprocess.DEVNULL)
+        # GROUNDWORK_VERIFIER picks a pinned release. Unpinned choices fail before loading.
+        self.contract = checker.selected()
         # Hydrate large image files sequentially before Ollama reads scattered tensors.
         with ThreadPoolExecutor(max_workers=1) as pool:
             weights = pool.submit(cloud_model.prepare_gemma)
-            self.predict = cloud_model.load()
+            self.predict = cloud_model.load(self.contract)
             weights.result()
         print("Verified both model releases", flush=True)
         for _ in range(40):
@@ -60,10 +62,10 @@ class Models:
                 print("Draft complete", flush=True)
                 return 200, draft
             if operation == "check":
-                return 200, checker.check(payload, predictor=self.predict)
+                return 200, checker.check(payload, predictor=self.predict, contract=self.contract)
             return 404, {"error": "Unknown operation."}
         except checker.CheckError as exc:
-            return exc.code, {"error": str(exc) if exc.code == 422 else "Model unavailable. Try again later."}
+            return exc.code, checker.error_body(exc) if exc.code == 422 else {"error": "Model unavailable. Try again later."}
 
 
 web_image = (

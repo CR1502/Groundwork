@@ -3,32 +3,21 @@
 import json
 from pathlib import Path
 
+from groundwork.contract import COPY_INSTRUCTIONS as INSTRUCTIONS
+from groundwork.contract import COPY_V1, IDS_V2, build_messages, ids_answer, labels_from_copy_output
 from groundwork.schemas import NoteInput, NoteOutput
 
-INSTRUCTIONS = """Check each sentence of the generated note against the source only.
-Copy each note sentence exactly once, including punctuation, into one category.
-Use supported_claims for sentences the source confirms.
-Use unsupported_claims for sentences the source neither confirms nor contradicts.
-Include the claim and a reason explaining what evidence is missing.
-Use contradicted_claims when the source says the opposite.
-Include the claim and state the conflicting fact in source_says.
-Pay attention to negation. Do not flag omissions or add claims from the source.
-Set status to requires_review if any claim is unsupported or contradicted, otherwise ok.
-Set confidence to low, medium or high. Return only JSON, with empty lists for unused categories."""
 
-
-def make_conversation(row: dict) -> dict:
+def make_conversation(row: dict, contract: str = COPY_V1) -> dict:
+    """Build one training conversation. The prompt comes from the shared contract module."""
     note = NoteInput.model_validate(row["input"])
-    answer = NoteOutput.model_validate(row["output"])
-    user_text = f"Source: {note.source}\nGenerated note: {note.generated_note}"
-
-    return {
-        "messages": [
-            {"role": "system", "content": INSTRUCTIONS},
-            {"role": "user", "content": user_text},
-            {"role": "assistant", "content": answer.model_dump_json()},
-        ]
-    }
+    messages = build_messages(contract, note.source, note.generated_note)
+    if contract == IDS_V2:
+        labels = row.get("labels") or labels_from_copy_output(note.generated_note, row["output"])
+        answer = ids_answer(labels)
+    else:
+        answer = NoteOutput.model_validate(row["output"]).model_dump_json()
+    return {"messages": [*messages, {"role": "assistant", "content": answer}]}
 
 
 def convert_split(source: Path, destination: Path) -> None:
