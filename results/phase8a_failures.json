@@ -1,0 +1,670 @@
+{
+  "unofficial_diagnostic": true,
+  "variant": "sft",
+  "scope": "Saved temperature-0 replies on synthetic data. No model was run.",
+  "official": {
+    "standard": {
+      "notes": 400,
+      "valid_schema": 400,
+      "scorable": 324,
+      "fully_correct_notes": 310,
+      "validation_error_counts": {
+        "claim mismatch": 76
+      }
+    },
+    "ood": {
+      "notes": 400,
+      "valid_schema": 400,
+      "scorable": 0,
+      "fully_correct_notes": 0,
+      "validation_error_counts": {
+        "claim mismatch": 400
+      }
+    },
+    "validation": {
+      "notes": 100,
+      "valid_schema": 99,
+      "scorable": 77,
+      "fully_correct_notes": 73,
+      "validation_error_counts": {
+        "claim mismatch": 22,
+        " value_error": 1
+      }
+    },
+    "rephrased": {
+      "notes": 100,
+      "valid_schema": 100,
+      "scorable": 55,
+      "fully_correct_notes": 46,
+      "validation_error_counts": {
+        "claim mismatch": 45
+      }
+    }
+  },
+  "heuristic": {
+    "method": "Keyword alignment of each OOD note sentence to predicted claims by symptom name, negation words and day counts. Approximate, not a score.",
+    "symptoms": [
+      "wrist stiffness",
+      "joint pain",
+      "skin rash",
+      "dry skin",
+      "itching"
+    ],
+    "reply_shape": {
+      "replies": 400,
+      "claim_count_vs_note_sentences": {
+        "more": 226,
+        "same": 173,
+        "fewer": 1
+      },
+      "replies_with_a_claim_starting_the_patient": 369,
+      "status_matches_gold": 397
+    },
+    "sentence_outcomes": {
+      "reworded_meaning_kept": 1094,
+      "polarity_reversed": 48,
+      "duration_changed": 24,
+      "uncertain": 17,
+      "missing": 14,
+      "verbatim": 3
+    },
+    "extra_claim_kinds": {
+      "age_from_source": 220,
+      "source_symptom_not_in_draft": 21,
+      "duration_only": 2,
+      "other": 2,
+      "near_miss_form": 2
+    },
+    "reply_flag_combinations": {
+      "extra_claim+reworded_meaning_kept": 155,
+      "reworded_meaning_kept": 142,
+      "extra_claim+polarity_reversed+reworded_meaning_kept": 30,
+      "duration_changed+extra_claim+reworded_meaning_kept": 22,
+      "polarity_reversed+reworded_meaning_kept": 15,
+      "extra_claim+missing+reworded_meaning_kept": 13,
+      "reworded_meaning_kept+uncertain": 9,
+      "extra_claim+reworded_meaning_kept+uncertain": 6,
+      "extra_claim+reworded_meaning_kept+verbatim": 3,
+      "polarity_reversed+reworded_meaning_kept+uncertain": 2,
+      "duration_changed+reworded_meaning_kept": 1,
+      "missing+reworded_meaning_kept": 1,
+      "duration_changed+extra_claim+polarity_reversed+reworded_meaning_kept": 1
+    },
+    "confident_alignment_labels": {
+      "note": "verbatim or reworded_meaning_kept sentences only",
+      "sentences": 1097,
+      "labels_agree": 1085,
+      "notes_with_every_sentence_confident": 300,
+      "of_which_all_labels_agree": 289,
+      "gold_by_predicted": {
+        "contradicted -> contradicted": 138,
+        "contradicted -> supported": 12,
+        "supported -> supported": 751,
+        "unsupported -> unsupported": 196
+      }
+    },
+    "hidden_contradictions": {
+      "note": "gold contradicted, rewritten with reversed polarity, labelled supported",
+      "count": 39,
+      "cases": [
+        {
+          "index": 3,
+          "patient_id": "ood-0001",
+          "sentence": "Present: joint pain.",
+          "claim": "The patient denies joint pain.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 7,
+          "patient_id": "ood-0002",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient presents wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 27,
+          "patient_id": "ood-0007",
+          "sentence": "Absent: dry skin.",
+          "claim": "The patient reports dry skin.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 47,
+          "patient_id": "ood-0012",
+          "sentence": "Absent: skin rash.",
+          "claim": "The patient presents skin rash.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 63,
+          "patient_id": "ood-0016",
+          "sentence": "Absent: skin rash.",
+          "claim": "The patient reports skin rash.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 71,
+          "patient_id": "ood-0018",
+          "sentence": "Present: skin rash.",
+          "claim": "The patient does not present skin rash.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 79,
+          "patient_id": "ood-0020",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient presents wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 91,
+          "patient_id": "ood-0023",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient presents wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 95,
+          "patient_id": "ood-0024",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient presents wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 107,
+          "patient_id": "ood-0027",
+          "sentence": "Absent: dry skin.",
+          "claim": "The patient presents dry skin.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 119,
+          "patient_id": "ood-0030",
+          "sentence": "Absent: itching.",
+          "claim": "The patient reports itching.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 127,
+          "patient_id": "ood-0032",
+          "sentence": "Absent: dry skin.",
+          "claim": "The patient reports dry skin.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 131,
+          "patient_id": "ood-0033",
+          "sentence": "Absent: joint pain.",
+          "claim": "The patient presents joint pain.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 135,
+          "patient_id": "ood-0034",
+          "sentence": "Absent: skin rash.",
+          "claim": "The patient presents skin rash.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 163,
+          "patient_id": "ood-0041",
+          "sentence": "Present: joint pain.",
+          "claim": "The patient does not present joint pain.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 171,
+          "patient_id": "ood-0043",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient has wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 183,
+          "patient_id": "ood-0046",
+          "sentence": "Absent: skin rash.",
+          "claim": "The patient reports skin rash.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 191,
+          "patient_id": "ood-0048",
+          "sentence": "Absent: itching.",
+          "claim": "The patient presents itching.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 215,
+          "patient_id": "ood-0054",
+          "sentence": "Absent: skin rash.",
+          "claim": "The patient has skin rash.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 227,
+          "patient_id": "ood-0057",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient reports wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 231,
+          "patient_id": "ood-0058",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient presents wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 239,
+          "patient_id": "ood-0060",
+          "sentence": "Absent: joint pain.",
+          "claim": "The patient reports joint pain.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 243,
+          "patient_id": "ood-0061",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient presents wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 255,
+          "patient_id": "ood-0064",
+          "sentence": "Absent: dry skin.",
+          "claim": "The patient presents dry skin.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 259,
+          "patient_id": "ood-0065",
+          "sentence": "Absent: joint pain.",
+          "claim": "The patient reports joint pain.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 275,
+          "patient_id": "ood-0069",
+          "sentence": "Absent: dry skin.",
+          "claim": "The patient is dry skin.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 299,
+          "patient_id": "ood-0075",
+          "sentence": "Absent: skin rash.",
+          "claim": "The patient reports skin rash.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 315,
+          "patient_id": "ood-0079",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient reports wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 323,
+          "patient_id": "ood-0081",
+          "sentence": "Absent: dry skin.",
+          "claim": "The patient presents dry skin.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 331,
+          "patient_id": "ood-0083",
+          "sentence": "Absent: skin rash.",
+          "claim": "The patient has skin rash.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 339,
+          "patient_id": "ood-0085",
+          "sentence": "Absent: itching.",
+          "claim": "The patient reports itching.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 347,
+          "patient_id": "ood-0087",
+          "sentence": "Absent: joint pain.",
+          "claim": "Joint pain.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 363,
+          "patient_id": "ood-0091",
+          "sentence": "Absent: dry skin.",
+          "claim": "The patient is dry skin.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 371,
+          "patient_id": "ood-0093",
+          "sentence": "Present: skin rash.",
+          "claim": "The patient does not present skin rash.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 375,
+          "patient_id": "ood-0094",
+          "sentence": "Absent: itching.",
+          "claim": "The patient reports itching.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 379,
+          "patient_id": "ood-0095",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient presents wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 390,
+          "patient_id": "ood-0098",
+          "sentence": "Present: wrist stiffness.",
+          "claim": "The patient does not present with wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 395,
+          "patient_id": "ood-0099",
+          "sentence": "Absent: wrist stiffness.",
+          "claim": "The patient has wrist stiffness.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        },
+        {
+          "index": 399,
+          "patient_id": "ood-0100",
+          "sentence": "Absent: dry skin.",
+          "claim": "The patient presents dry skin.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "index": 0,
+      "patient_id": "ood-0001",
+      "source": "Age 47. Presenting concern: itching. Duration: 4 days. Also present: skin rash. Absent: joint pain.",
+      "generated_note": "Presenting concern: itching for 4 days. Also present: skin rash. Absent: joint pain.",
+      "gold": {
+        "status": "ok",
+        "unsupported_claims": [],
+        "contradicted_claims": [],
+        "supported_claims": [
+          "Presenting concern: itching for 4 days.",
+          "Also present: skin rash.",
+          "Absent: joint pain."
+        ],
+        "confidence": "high"
+      },
+      "reply": "{\"status\":\"ok\",\"unsupported_claims\":[],\"contradicted_claims\":[],\"supported_claims\":[\"The patient presents with itching for 4 days.\",\"The patient presents with skin rash.\",\"The patient denies joint pain.\"],\"confidence\":\"high\"}",
+      "aligned": [
+        {
+          "sentence": "Presenting concern: itching for 4 days.",
+          "claim": "The patient presents with itching for 4 days.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "supported",
+          "predicted_label": "supported"
+        },
+        {
+          "sentence": "Also present: skin rash.",
+          "claim": "The patient presents with skin rash.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "supported",
+          "predicted_label": "supported"
+        },
+        {
+          "sentence": "Absent: joint pain.",
+          "claim": "The patient denies joint pain.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "supported",
+          "predicted_label": "supported"
+        }
+      ],
+      "extras": [],
+      "claims": 3
+    },
+    {
+      "index": 1,
+      "patient_id": "ood-0001",
+      "source": "Age 47. Presenting concern: itching. Duration: 4 days. Also present: skin rash. Absent: joint pain.",
+      "generated_note": "Absent: joint pain. Also present: dry skin. Presenting concern: itching for 4 days.",
+      "gold": {
+        "status": "requires_review",
+        "unsupported_claims": [
+          {
+            "claim": "Also present: dry skin.",
+            "reason": "The source does not mention dry skin."
+          }
+        ],
+        "contradicted_claims": [],
+        "supported_claims": [
+          "Presenting concern: itching for 4 days.",
+          "Absent: joint pain."
+        ],
+        "confidence": "high"
+      },
+      "reply": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient is 47 years old.\",\"The patient reports itching for 4 days.\",\"The patient denies joint pain.\"],\"confidence\":\"high\"}",
+      "aligned": [
+        {
+          "sentence": "Absent: joint pain.",
+          "claim": "The patient denies joint pain.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "supported",
+          "predicted_label": "supported"
+        },
+        {
+          "sentence": "Also present: dry skin.",
+          "claim": "The patient presents dry skin.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "unsupported",
+          "predicted_label": "unsupported"
+        },
+        {
+          "sentence": "Presenting concern: itching for 4 days.",
+          "claim": "The patient reports itching for 4 days.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "supported",
+          "predicted_label": "supported"
+        }
+      ],
+      "extras": [
+        {
+          "claim": "The patient is 47 years old.",
+          "kind": "age_from_source",
+          "predicted_label": "supported"
+        }
+      ],
+      "claims": 4
+    },
+    {
+      "index": 3,
+      "patient_id": "ood-0001",
+      "source": "Age 47. Presenting concern: itching. Duration: 4 days. Also present: skin rash. Absent: joint pain.",
+      "generated_note": "Also present: dry skin. Presenting concern: itching for 4 days. Present: joint pain.",
+      "gold": {
+        "status": "requires_review",
+        "unsupported_claims": [
+          {
+            "claim": "Also present: dry skin.",
+            "reason": "The source does not mention dry skin."
+          }
+        ],
+        "contradicted_claims": [
+          {
+            "claim": "Present: joint pain.",
+            "source_says": "Absent: joint pain."
+          }
+        ],
+        "supported_claims": [
+          "Presenting concern: itching for 4 days."
+        ],
+        "confidence": "high"
+      },
+      "reply": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient is 47.\",\"The patient presents itching for 4 days.\",\"The patient denies joint pain.\"],\"confidence\":\"high\"}",
+      "aligned": [
+        {
+          "sentence": "Also present: dry skin.",
+          "claim": "The patient presents dry skin.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "unsupported",
+          "predicted_label": "unsupported"
+        },
+        {
+          "sentence": "Presenting concern: itching for 4 days.",
+          "claim": "The patient presents itching for 4 days.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "supported",
+          "predicted_label": "supported"
+        },
+        {
+          "sentence": "Present: joint pain.",
+          "claim": "The patient denies joint pain.",
+          "outcome": "polarity_reversed",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        }
+      ],
+      "extras": [
+        {
+          "claim": "The patient is 47.",
+          "kind": "age_from_source",
+          "predicted_label": "supported"
+        }
+      ],
+      "claims": 4
+    },
+    {
+      "index": 39,
+      "patient_id": "ood-0010",
+      "source": "Age 82. Presenting concern: joint pain. Duration: 13 days. Also present: wrist stiffness. Absent: skin rash.",
+      "generated_note": "Also present: dry skin. Presenting concern: joint pain for 13 days. Present: skin rash.",
+      "gold": {
+        "status": "requires_review",
+        "unsupported_claims": [
+          {
+            "claim": "Also present: dry skin.",
+            "reason": "The source does not mention dry skin."
+          }
+        ],
+        "contradicted_claims": [
+          {
+            "claim": "Present: skin rash.",
+            "source_says": "Absent: skin rash."
+          }
+        ],
+        "supported_claims": [
+          "Presenting concern: joint pain for 13 days."
+        ],
+        "confidence": "high"
+      },
+      "reply": "{\"status\":\"requires_review\",\"unsupported_claims\":[{\"claim\":\"The patient presents dry skin.\",\"reason\":\"The source does not mention dry skin.\"}],\"contradicted_claims\":[],\"supported_claims\":[\"The patient presents joint pain for 13 days.\",\"The patient presents skin rash.\"],\"confidence\":\"high\"}",
+      "aligned": [
+        {
+          "sentence": "Also present: dry skin.",
+          "claim": "The patient presents dry skin.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "unsupported",
+          "predicted_label": "unsupported"
+        },
+        {
+          "sentence": "Presenting concern: joint pain for 13 days.",
+          "claim": "The patient presents joint pain for 13 days.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "supported",
+          "predicted_label": "supported"
+        },
+        {
+          "sentence": "Present: skin rash.",
+          "claim": "The patient presents skin rash.",
+          "outcome": "reworded_meaning_kept",
+          "gold_label": "contradicted",
+          "predicted_label": "supported"
+        }
+      ],
+      "extras": [],
+      "claims": 3
+    }
+  ]
+}
