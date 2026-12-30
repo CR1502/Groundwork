@@ -14,7 +14,8 @@ import json
 import subprocess
 from pathlib import Path
 from random import Random
-from math import ceil, floor
+from fractions import Fraction
+from math import ceil, comb, floor
 
 from groundwork.evaluation import protocol, uncertainty
 from groundwork.evaluation.common_task import score_set
@@ -40,6 +41,8 @@ RESAMPLES, SEED = 10_000, 20261229
 MANIFEST = Path("data/v3/manifest.json")
 # Phase 8 replies reused as is, so the Phase 8 sealed set is not opened again. The data files
 # are the same in both phases, and phase8_generate.replies checks every batch key against them.
+V2_SEALED_SHA256 = "21ba05d8d8665bee19bcaaec71682cab7b6cd59367550c2ea90de16218df3532"
+MANIFEST_SHA256 = "fdcbb35332c49a820e68c2a473449ea82041afeaa432fa8898bba45bf5395cbd"
 PHASE8_REUSE = {("ids-v2_v2_400_s42", "v2_sealed"), ("release", "v1_test")}
 FLAGGED = uncertainty.FLAGGED
 
@@ -268,8 +271,58 @@ def criteria(scored):
 STYLES = {"table": ("table_A_WA", "table_B_WB"), "numbered": ("numbered_A_WA", "numbered_B_WB")}
 
 
+def usable_comparison(a, b, resamples=RESAMPLES, seed=SEED):
+    """Usable-reply comparison of b against a, paired by note. Differences are b minus a.
+
+    Gives counts of notes usable in both, only a, only b and neither, an exact two-sided McNemar
+    test on the discordant pairs (same formula as uncertainty.mcnemar), and a percentile
+    bootstrap of the usable-rate difference that resamples whole cases.
+    """
+    clusters, counts = {}, {"both": 0, "only_a": 0, "only_b": 0, "neither": 0}
+    for left, right in uncertainty._pair(a, b):
+        x, y = bool(left["usable"]), bool(right["usable"])
+        counts["both" if x and y else "only_a" if x else "only_b" if y else "neither"] += 1
+        entry = clusters.setdefault(left.get("case_id") or left["patient_id"], [0, 0, 0])
+        entry[0] += x
+        entry[1] += y
+        entry[2] += 1
+    n = counts["only_a"] + counts["only_b"]
+    tail = sum(Fraction(comb(n, k), 2 ** n) for k in range(min(counts["only_a"], counts["only_b"]) + 1)) if n else 1
+    total = sum(c[2] for c in clusters.values())
+    result = {"paired": counts,
+              "mcnemar": {"test": "usable vs unusable, exact two-sided", "discordant": n,
+                          "p_value": float(min(Fraction(1), 2 * tail))},
+              "a_rate": None, "b_rate": None, "difference": None, "interval": None,
+              "clusters": len(clusters), "resamples": resamples, "seed": seed}
+    if not total:
+        return result
+    columns = list(clusters.values())
+    ua, ub = sum(c[0] for c in columns), sum(c[1] for c in columns)
+    result.update(a_rate=ua / total, b_rate=ub / total, difference=(ub - ua) / total)
+    rng, everything, values = Random(seed), range(len(columns)), []
+    for _ in range(resamples):
+        picked = [columns[i] for i in rng.choices(everything, k=len(columns))]
+        m = sum(c[2] for c in picked)
+        if m:
+            values.append((sum(c[1] for c in picked) - sum(c[0] for c in picked)) / m)
+    if values:
+        values.sort()
+        last = len(values) - 1
+        result["interval"] = [values[floor(0.025 * last)], values[ceil(0.975 * last)]]
+    return result
+
+
+def seed_range(by_seed):
+    values = [v for v in by_seed.values() if v is not None]
+    return {"min": min(values), "max": max(values)} if values else {"min": None, "max": None}
+
+
 def style_effect(scored):
-    """Matched Phase 8 model against the mixed-style model, same seed, on the v3 sets."""
+    """Matched Phase 8 model against the mixed-style model, same seed, on the v3 sets.
+
+    Both measures (fully correct notes and usable replies) get, for seed 42, a bootstrap
+    interval and a McNemar test, and for every seed the difference with the range across seeds.
+    """
     groups = {"v3_sealed": {"all_cells": V3_CELLS, "table": STYLES["table"],
                             "numbered": STYLES["numbered"], "pool_A": FAMILIAR, "pool_B": UNFAMILIAR},
               "v3_dev_style": {"all_cells": None}}
@@ -288,9 +341,16 @@ def style_effect(scored):
                     per_seed[key][seed] = None if x is None or y is None else y - x
                 if seed == 42:
                     seed_42 = compare(left, right)
+                    seed_42_usable = usable_comparison(left, right)
             result[set_name][label] = {
                 "fully_correct_difference_by_seed": per_seed["fully_correct"],
-                "usable_difference_by_seed": per_seed["usable"], "seed_42": seed_42}
+                "fully_correct_range_across_seeds": seed_range(per_seed["fully_correct"]),
+                "usable_difference_by_seed": per_seed["usable"],
+                "usable_range_across_seeds": seed_range(per_seed["usable"]),
+                # Bootstrap and McNemar here are on full correctness of notes, not usable replies.
+                "seed_42_fully_correct": seed_42,
+                # Bootstrap and McNemar here are on usable replies.
+                "seed_42_usable": seed_42_usable}
     return result
 
 
@@ -304,11 +364,33 @@ def preregistration_commit():
     return log.stdout.strip() or None
 
 
+def check_data(result):
+    """Compare data and manifest hashes with the manifest's file table and the pre-registered values."""
+    mismatches = {}
+    if not MANIFEST.is_file():
+        return {"matches": False, "mismatches": {str(MANIFEST): {"expected": MANIFEST_SHA256,
+                                                                  "actual": None}}}
+    manifest = json.loads(MANIFEST.read_text())
+    for name, expected in manifest["files"].items():
+        path = MANIFEST.parent / name
+        actual = sha256(path) if path.is_file() else None
+        if actual != expected:
+            mismatches[str(path)] = {"expected": expected, "actual": actual}
+    v2 = SETS["v2_sealed"]
+    actual = sha256(v2) if v2.is_file() else None
+    if actual != V2_SEALED_SHA256:
+        mismatches[str(v2)] = {"expected": V2_SEALED_SHA256, "actual": actual}
+    if result["manifest_sha256"] != MANIFEST_SHA256:
+        mismatches[str(MANIFEST)] = {"expected": MANIFEST_SHA256, "actual": result["manifest_sha256"]}
+    return {"matches": not mismatches, "mismatches": mismatches}
+
+
 def main(output=Path("results/phase9.json")):
     scored, sets, reused = score_all()
     result = {
         "preregistration": {"file": str(PREREGISTRATION), "commit": preregistration_commit(),
                             "sha256": sha256(PREREGISTRATION) if PREREGISTRATION.is_file() else None},
+        "manifest_sha256": sha256(MANIFEST) if MANIFEST.is_file() else None,
         "data_files": {name: sha256(path) for name, path in SETS.items() if path.exists()},
         "settings": {"steps": 400, "seeds": SEEDS, "candidate": CANDIDATE,
                      "phase8_candidate": PHASE8_CANDIDATE,
@@ -321,7 +403,7 @@ def main(output=Path("results/phase9.json")):
         "phase8_replies_reused": reused,
         "sets": sets,
     }
-    needed = ([(m, "v3_sealed") for m in MODELS]
+    needed = ([(m, "v3_sealed") for m in ("release", FALSE_ALARM_COMPARATOR, *NEW)]
               + [(CANDIDATE, "v2_sealed"), (PHASE8_CANDIDATE, "v2_sealed")])
     missing = [key for key in needed if key not in scored]
     if not missing:
@@ -330,8 +412,15 @@ def main(output=Path("results/phase9.json")):
     style_missing = [key for key in style_needed if key not in scored]
     if not style_missing:
         result["style_effect"] = style_effect(scored)
+    result["data_matches_preregistration"] = check_data(result)
+    if not result["data_matches_preregistration"]["matches"]:
+        message = "do not promote: the data does not match the pre-registration"
+        if "criteria" in result:
+            result["criteria"]["verdict_from_rules"] = result["criteria"]["verdict"]
+            result["criteria"]["verdict"] = message
+        result["verdict"] = message
     output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
-    print("Saved", output, "verdict:", result.get("criteria", {}).get("verdict"))
+    print("Saved", output, "verdict:", result.get("verdict") or result.get("criteria", {}).get("verdict"))
     if missing:
         print("criteria not computed; missing (model, set):", missing)
     if style_missing:
