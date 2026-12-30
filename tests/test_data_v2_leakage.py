@@ -9,7 +9,7 @@ import pytest
 
 from groundwork.contract import split_copy_v1
 from groundwork.data import labels as checker
-from groundwork.data.build_v2 import FILES, GENERATOR_FILES, build
+from groundwork.data.build_v2 import FILES, build
 from groundwork.data.vocab import POOLS, SHARED_TOKENS, pool_tokens, tokens
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,12 +79,9 @@ def test_pools_and_wording_per_cell(built):
 
 
 @pytest.mark.skipif(not (DATA / "manifest.json").exists(), reason="No v2 manifest.")
-def test_manifest_matches_generator_sources():
+def test_v2_rebuild_reproduces_manifest_files(tmp_path):
     manifest = json.loads((DATA / "manifest.json").read_text())
-    source = ROOT / "src/groundwork/data"
-    for name in GENERATOR_FILES:
-        digest = hashlib.sha256((source / name).read_bytes()).hexdigest()
-        assert manifest["generator_sources"][name] == digest, f"{name} changed: rebuild v2"
+    assert build(tmp_path)["files"] == manifest["files"]
 
 
 @pytest.mark.skipif(not (DATA / "train.jsonl").exists(), reason="v2 data is not generated.")

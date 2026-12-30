@@ -117,7 +117,11 @@ TRENDS = {
 TREND_SHORT = {"improving": "better", "worsening": "worse"}
 UNITS = {"day": ("day", "days", "d"), "week": ("week", "weeks", "wk")}
 
-SOURCE_STYLES = {"train": ("narrative", "fields"), "unseen": ("qa",)}
+SOURCE_STYLES = {
+    "train": ("narrative", "fields"), "unseen": ("qa",),
+    "v3_train": ("narrative", "fields", "qa", "bullets"), "v3_dev": ("sections",),
+    "v3_sealed": ("table", "numbered"),
+}
 
 
 def tokens(text: str) -> set[str]:

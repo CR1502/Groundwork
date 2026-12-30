@@ -142,9 +142,125 @@ def _qa(source, facts):
             raise CheckError(f"Unreadable source line: {line}")
 
 
+_PAREN = re.compile(
+    rf"(?:(?P<side>left|right) )?(?P<form>.+?)(?: \((?:(?P<count>\d+) (?P<unit>days?|weeks?)"
+    rf"(?:, (?P<t1>{_TREND_WORDS}))?|(?P<t2>{_TREND_WORDS}))\))?")
+_DASH = re.compile(rf"(?P<form>.+?)(?: - (?P<side>left|right) side)?"
+                   rf"(?: - (?P<count>\d+) (?P<unit>days?|weeks?))?(?: - (?P<trend>{_TREND_WORDS}))?")
+_DETAIL = re.compile(rf"present(?:; (?P<primary>primary))?(?:; (?P<side>left|right))?"
+                     rf"(?:; (?P<count>\d+) (?P<unit>days?|weeks?))?(?:; (?P<trend>{_TREND_WORDS}))?")
+
+
+def _item_groups(match):
+    """(side, form, count, unit, trend) from a named-group item match."""
+    groups = match.groupdict()
+    trend = groups.get("trend") or groups.get("t1") or groups.get("t2")
+    return groups["side"], groups["form"], groups["count"], groups["unit"], trend
+
+
+def _bullets(source, facts):
+    for line in source.split("\n"):
+        text = line[2:]
+        if match := re.fullmatch(r"Age (\d+)", text):
+            facts["age"] = {"value": int(match[1]), "segment": line}
+        elif match := re.fullmatch(r"(?:Main problem|Also): (.+)", text):
+            _present(facts, line, *_item_groups(_PAREN.fullmatch(match[1])))
+        elif match := re.fullmatch(r"Negative: (.+)", text):
+            for form in match[1].split(", "):
+                _denied(facts, line, form)
+        elif match := re.fullmatch(r"Vitals: (.+)", text):
+            for part in match[1].split(", "):
+                _vital(facts, line, part)
+        else:
+            raise CheckError(f"Unreadable source line: {line}")
+
+
+def _numbered(source, facts):
+    for number, line in enumerate(source.split("\n"), 1):
+        match = re.fullmatch(r"(\d+)\. (.+)", line)
+        if not match or int(match[1]) != number:
+            raise CheckError(f"Unreadable source line: {line}")
+        text = match[2]
+        if found := re.fullmatch(r"Patient aged (\d+)", text):
+            facts["age"] = {"value": int(found[1]), "segment": line}
+        elif found := re.fullmatch(r"(?:Seen for|Additionally) (.+)", text):
+            _present(facts, line, *_item_groups(_DASH.fullmatch(found[1])))
+        elif found := re.fullmatch(r"No sign of (.+)", text):
+            _denied(facts, line, found[1])
+        elif found := re.fullmatch(r"(.+) measured at (.+)", text):
+            _vital(facts, line, f"{found[1]} {found[2]}")
+        else:
+            raise CheckError(f"Unreadable source line: {line}")
+
+
+def _table(source, facts):
+    lines = source.split("\n")
+    if lines[0] != "| Item | Detail |":
+        raise CheckError("Unreadable table header.")
+    primary = 0
+    for line in lines[1:]:
+        match = re.fullmatch(r"\| (.+?) \| (.+) \|", line)
+        if not match:
+            raise CheckError(f"Unreadable source line: {line}")
+        name, value = match.groups()
+        if name == "Age in years":
+            facts["age"] = {"value": int(value), "segment": line}
+        elif value == "absent":
+            _denied(facts, line, name)
+        elif value.startswith("present"):
+            found = _DETAIL.fullmatch(value)
+            if not found:
+                raise CheckError(f"Unreadable source line: {line}")
+            primary += bool(found["primary"])
+            _present(facts, line, found["side"], name, found["count"], found["unit"],
+                     found["trend"])
+        elif value.startswith("reading "):
+            _vital(facts, line, f"{name} {value[8:]}")
+        else:
+            raise CheckError(f"Unreadable source line: {line}")
+    if primary != 1:
+        raise CheckError("A table needs exactly one primary row.")
+
+
+def _sections(source, facts):
+    lines = source.split("\n")
+    if len(lines) != 4 or lines[0] != "SUBJECTIVE:" or lines[2] != "OBJECTIVE:":
+        raise CheckError("Unreadable sections.")
+    item = re.compile(rf"(?:(left|right) )?(.+?)(?: lasting (\d+) (days?|weeks?))?(?: and ({_TREND_WORDS}))?")
+    for segment in re.split(r"(?<=\.) ", lines[1]):
+        if match := re.fullmatch(r"(?:(\d+) y/o seen|Seen) for (.+)\.", segment):
+            if match[1]:
+                facts["age"] = {"value": int(match[1]), "segment": segment}
+            _present(facts, segment, *item.fullmatch(match[2]).groups())
+        elif match := re.fullmatch(r"Complains of (.+)\.", segment):
+            _present(facts, segment, *item.fullmatch(match[1]).groups())
+        elif match := re.fullmatch(r"ROS negative for (.+)\.", segment):
+            for form in match[1].split(", "):
+                _denied(facts, segment, form)
+        else:
+            raise CheckError(f"Unreadable source sentence: {segment}")
+    for segment in re.split(r"(?<=\.) ", lines[3]):
+        if segment == "No vitals recorded.":
+            continue
+        match = re.fullmatch(r"(.+) was (.+)\.", segment)
+        if not match:
+            raise CheckError(f"Unreadable source sentence: {segment}")
+        _vital(facts, segment, f"{match[1]} {match[2]}")
+
+
 def source_style(source: str) -> str:
+    lines = source.split("\n")
     if source.startswith("Q: "):
         return "qa"
+    if lines[0] == "| Item | Detail |" and all(
+            line.startswith("| ") and line.endswith(" |") for line in lines):
+        return "table"
+    if lines[0] == "SUBJECTIVE:" and "OBJECTIVE:" in lines[1:]:
+        return "sections"
+    if all(line.startswith("- ") for line in lines):
+        return "bullets"
+    if all(re.match(r"\d+\. ", line) for line in lines):
+        return "numbered"
     if re.search(r"^Chief complaint: ", source, re.MULTILINE):
         return "fields"
     return "narrative"
@@ -153,8 +269,10 @@ def source_style(source: str) -> str:
 def parse_source(source: str) -> dict:
     """Return {"age", "findings": {concept: {...}}, "vitals": {vital: {...}}} with segments."""
     facts = {"age": None, "findings": {}, "vitals": {}}
+    parsers = {"qa": _qa, "fields": _fields, "narrative": _narrative, "bullets": _bullets,
+               "numbered": _numbered, "table": _table, "sections": _sections}
     try:
-        {"qa": _qa, "fields": _fields, "narrative": _narrative}[source_style(source)](source, facts)
+        parsers[source_style(source)](source, facts)
     except AttributeError:  # an item pattern did not match
         raise CheckError("Unreadable source item.") from None
     return facts

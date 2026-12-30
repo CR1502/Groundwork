@@ -91,11 +91,18 @@ def render_source(rng: Random, case: dict, style: str) -> tuple[str, dict]:
     units = {vital: rng.randrange(len(VITALS[vital].units)) for vital, _ in vitals}
     trend_words = {f["concept"]: rng.choice(TRENDS[f["trend"]]) for f in case["findings"]
                    if f["trend"]}
-    render = {"narrative": _narrative, "fields": _fields, "qa": _qa}[style]
+    if style == "sections":
+        return _sections(rng, case, chief, others, denied, vitals, forms, units, trend_words)
+    render = {"narrative": _narrative, "fields": _fields, "qa": _qa, "bullets": _bullets,
+              "table": _table, "numbered": _numbered}[style]
     head, rest, joiner = render(rng, case, chief, others, denied, vitals, forms, units,
                                 trend_words)
     rng.shuffle(rest)
     segments = head + rest
+    if style == "numbered":
+        segments = [(f"{number}. {text}", keys) for number, (text, keys) in enumerate(segments, 1)]
+    elif style == "table":
+        segments = [("| Item | Detail |", [])] + segments
     evidence = {key: text for text, keys in segments for key in keys}
     return joiner.join(text for text, _ in segments), evidence
 
@@ -175,6 +182,125 @@ def _qa(rng, case, chief, others, denied, vitals, forms, units, trend_words):
         rest.append((f"Q: {capital(VITALS[vital].name)}? A: {vital_text(vital, value, units[vital])}.",
                      [f"vital:{vital}"]))
     return head, rest, "\n"
+
+
+def _paren_item(finding, forms, trend_words):
+    """Side first, then the form, then (duration, trend) in parentheses."""
+    text = forms[finding["concept"]]
+    if finding["side"]:
+        text = f"{finding['side']} {text}"
+    extras = []
+    if finding["duration"]:
+        extras.append(duration_text(finding["duration"]))
+    if finding["trend"]:
+        extras.append(trend_words[finding["concept"]])
+    return f"{text} ({', '.join(extras)})" if extras else text
+
+
+def _vital_parts(rng, vitals, units):
+    """(name or abbreviation, value text, vital id) for each vital, one style per source."""
+    abbreviate = rng.random() < 0.5
+    return [(VITALS[v].abbreviation if abbreviate else VITALS[v].name,
+             vital_text(v, value, units[v]), v) for v, value in vitals]
+
+
+def _vital_items(rng, vitals, units):
+    return [(f"{name} {value}", v) for name, value, v in _vital_parts(rng, vitals, units)]
+
+
+def _dash_item(finding, forms, trend_words):
+    """Form, then ' - left side', ' - 3 days' and ' - worsening' for what the finding has."""
+    parts = [forms[finding["concept"]]]
+    if finding["side"]:
+        parts.append(f"{finding['side']} side")
+    if finding["duration"]:
+        parts.append(duration_text(finding["duration"]))
+    if finding["trend"]:
+        parts.append(trend_words[finding["concept"]])
+    return " - ".join(parts)
+
+
+def _bullets(rng, case, chief, others, denied, vitals, forms, units, trend_words):
+    head = []
+    if case["age"] is not None:
+        head.append((f"- Age {case['age']}", ["age"]))
+    head.append((f"- Main problem: {_paren_item(chief, forms, trend_words)}",
+                 [f"finding:{chief['concept']}"]))
+    rest = [(f"- Also: {_paren_item(f, forms, trend_words)}", [f"finding:{f['concept']}"])
+            for f in others]
+    if denied:
+        rest.append((f"- Negative: {', '.join(forms[f['concept']] for f in denied)}",
+                     [f"finding:{f['concept']}" for f in denied]))
+    if vitals:
+        items = _vital_items(rng, vitals, units)
+        rest.append((f"- Vitals: {', '.join(text for text, _ in items)}",
+                     [f"vital:{v}" for _, v in items]))
+    return head, rest, "\n"
+
+
+def _numbered(rng, case, chief, others, denied, vitals, forms, units, trend_words):
+    """One fact per line. The renderer adds the line numbers."""
+    head = []
+    if case["age"] is not None:
+        head.append((f"Patient aged {case['age']}", ["age"]))
+    head.append((f"Seen for {_dash_item(chief, forms, trend_words)}",
+                 [f"finding:{chief['concept']}"]))
+    rest = [(f"Additionally {_dash_item(f, forms, trend_words)}", [f"finding:{f['concept']}"])
+            for f in others]
+    rest += [(f"No sign of {forms[f['concept']]}", [f"finding:{f['concept']}"]) for f in denied]
+    rest += [(f"{capital(name)} measured at {value}", [f"vital:{v}"])
+             for name, value, v in _vital_parts(rng, vitals, units)]
+    return head, rest, "\n"
+
+
+def _table(rng, case, chief, others, denied, vitals, forms, units, trend_words):
+    """Item is a concept form or vital name. Side, duration and trend go in Detail."""
+    head = []
+    if case["age"] is not None:
+        head.append((f"| Age in years | {case['age']} |", ["age"]))
+
+    def row(finding, main=False):
+        parts = ["present"] + (["primary"] if main else [])
+        if finding["side"]:
+            parts.append(finding["side"])
+        if finding["duration"]:
+            parts.append(duration_text(finding["duration"]))
+        if finding["trend"]:
+            parts.append(trend_words[finding["concept"]])
+        return (f"| {capital(forms[finding['concept']])} | {'; '.join(parts)} |",
+                [f"finding:{finding['concept']}"])
+
+    head.append(row(chief, True))
+    rest = [row(f) for f in others]
+    rest += [(f"| {capital(forms[f['concept']])} | absent |", [f"finding:{f['concept']}"])
+             for f in denied]
+    for name, value, v in _vital_parts(rng, vitals, units):
+        rest.append((f"| {capital(name)} | reading {value} |",
+                     [f"vital:{v}"]))
+    return head, rest, "\n"
+
+
+def _sections(rng, case, chief, others, denied, vitals, forms, units, trend_words):
+    """SUBJECTIVE and OBJECTIVE headers on their own lines, sentences after each."""
+    item = _item(chief, forms, trend_words, " lasting ", " and ")
+    opening = f"{case['age']} y/o seen for" if case["age"] is not None else "Seen for"
+    first = (f"{opening} {item}.", ["age"] * (case["age"] is not None)
+             + [f"finding:{chief['concept']}"])
+    subjective = [(f"Complains of {_item(f, forms, trend_words, ' lasting ', ' and ')}.",
+                   [f"finding:{f['concept']}"]) for f in others]
+    if denied:
+        subjective.append((f"ROS negative for {', '.join(forms[f['concept']] for f in denied)}.",
+                           [f"finding:{f['concept']}" for f in denied]))
+    rng.shuffle(subjective)
+    objective = [(f"{capital(name)} was {value}.", [f"vital:{v}"])
+                 for name, value, v in _vital_parts(rng, vitals, units)]
+    if not objective:
+        objective = [("No vitals recorded.", [])]
+    subjective = [first] + subjective
+    evidence = {key: text for text, keys in subjective + objective for key in keys}
+    text = ("SUBJECTIVE:\n" + " ".join(t for t, _ in subjective) + "\nOBJECTIVE:\n"
+            + " ".join(t for t, _ in objective))
+    return text, evidence
 
 
 # ---------------------------------------------------------------- drafts
