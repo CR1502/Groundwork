@@ -128,6 +128,40 @@ done
 
 **Scoring.** Pass `--output` as shown so the published `results/phase8.json` stays unchanged. Raw replies stay in `outputs/phase8/generations/`. Rerunning a model skips finished batches, and it stops if the model files or rows changed.
 
+## Reproduce Phase 9: mixed source styles
+
+Phase 9 retrains the ids-v2 model on the same cases, drafts and labels as v2. Only the source text changes: it is rewritten in four styles (narrative, field list, question-and-answer and bullets). The models are tested on a new sealed test whose sources use two styles never seen in training, a pipe table and a numbered list. The [pre-registration](../results/phase9_preregistration.md) fixes the models, the measures and the release rules.
+
+**Before you start:**
+- Phase 9 reuses the Phase 8 adapters and two sets of saved Phase 8 replies, so run Phase 8 first.
+- If `outputs/phase9/` already holds a run, rename it first.
+
+```sh
+"$py" -m groundwork.data.build_v3              # byte-identical to data/v3/manifest.json
+shasum -a 256 data/v3/*.jsonl data/v3/sealed/test.jsonl
+for s in 42 43 44; do
+    "$py" -m groundwork.training.phase8_train --data v3 --contract ids-v2 --steps 400 --seed $s \
+        --root outputs/phase9/adapters
+done
+```
+
+Compare the hashes with the [pre-registration](../results/phase9_preregistration.md#data-fingerprints). The v3 build also rebuilds the Phase 8 sealed cells in memory and checks their hash, without writing them.
+
+Next, generate replies with one fresh process per model. Both sealed sets only run with `--sealed` when the Phase 9 pre-registration is committed and unchanged.
+
+```sh
+for s in 42 43 44; do
+    "$py" -m groundwork.evaluation.phase9_generate ids-v2_v3_400_s$s \
+        v3_sealed v2_sealed v3_dev_style v3_validation v3_dev v1_test v1_ood --sealed
+done
+for m in release ids-v2_v2_400_s42 copy-v1_v2_400_s42 ids-v2_v2_400_s43 ids-v2_v2_400_s44; do
+    "$py" -m groundwork.evaluation.phase9_generate $m v3_sealed v3_dev_style --sealed
+done
+"$py" -m groundwork.evaluation.phase9 --output outputs/phase9/phase9_replay.json
+```
+
+**Scoring.** Scoring reads the Phase 8 candidate's replies on the Phase 8 sealed test and the release's replies on `v1_test` from `outputs/phase8/generations/`, so neither set is opened again. It checks the data against the pre-registered fingerprints. Training and generation took about 1 hour 45 minutes on an M3 Pro, so keep the Mac awake, for example with `caffeinate -i -s`.
+
 ## Browser checks
 
 With the preview on port 8000 and the live app on port 8765, run `node tests/browser_review.cjs` from the repository root. The optional script needs a locally resolvable Playwright package and Chromium. Set `CHROMIUM_PATH` if using an existing browser executable. The script simulates generation and a failed check to test draft recovery, keyboard navigation, layout and network destinations. For a real inference check, use the synthetic example in the README.

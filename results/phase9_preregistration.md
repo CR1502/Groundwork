@@ -153,3 +153,12 @@ The concept-rule threshold for criterion 7 on the unfamiliar pool is 0.612. Labe
 - **What is new in `v3_sealed`.** The cases and both source styles are new. The draft sentences are not entirely new: they use the same wording families and symptom pools as the Phase 8 sealed cells, so many draft sentence strings also occur in the already-opened `v2_sealed` test. No model has trained on `v2_sealed`, so this is not leakage into training. It does mean the fresh part of this test is mainly the source side, which is what Phase 9 is about.
 - **Held-out wording.** The `table` and `numbered` styles have their own item wording, not shared with any training style. A test checks that no sealed source line, with its number or table markup removed, equals a segment or item of a training-style source for the same case.
 - **Label checker.** An independent parser in `labels.py` reads each style's grammar and re-derives every label from the rendered text. A reviewer also hand-checked 45 sentences across the four new styles, and all 45 gold labels were correct.
+
+## Amendment, 2026-12-30: scoring code completed before any sealed reply existed
+
+After this file was committed (`fa86ce3`, 13:29), a final code review found that the scoring code gave bootstrap intervals and McNemar tests only for fully correct notes. The Questions section above promises them for usable replies too. Commit `c429d6c` (13:45) fixed that and changed nothing in the rules. It added:
+- seed-42 intervals and McNemar for usable replies, with the range across seeds, for every grouping that question 1 lists;
+- a check that the data on disk matches the fingerprints above, which turns any mismatch into "do not promote";
+- a verdict that is computed whenever every input it reads exists.
+
+The release rules, thresholds, candidate, models and sets are unchanged. The first model reply on `v3_sealed` was written at 13:52, after `c429d6c`, and no reply was scored before this amendment was committed. This file was not edited while generation ran, because the generation script checks it before each run.
