@@ -105,7 +105,7 @@
 <main class="wrap research" id="benchmarks" hidden>
   <div class="intro line">
     <div><h1 tabindex="-1" id="researchTitle">Benchmarks</h1>
-      <p>Qwen3 1.7B · Five configurations · 800 synthetic test notes</p>
+      <p>Phase 6 · Qwen3 1.7B · Five configurations · 800 synthetic test notes</p>
     </div>
     <div class="switch" role="group" aria-label="Test set">
       <button id="standard" aria-pressed="true">Standard</button>
@@ -202,7 +202,22 @@
         <p>Fully correct notes out of 400 on the selected split. Different prompts, quantization and constrained decoding limit direct comparisons.</p>
       </section>
     </div>
-    <p class="method">MLX · Greedy decoding · 512 tokens · Batches of eight · 100 patients per split with four notes each. All data is synthetic. No clinical use.</p>
+    <p class="method">Phase 6 · MLX · Greedy decoding · 512 tokens · Batches of eight · 100 patients per split with four notes each. All data is synthetic. No clinical use.</p>
+    <section class="paper" id="phase8" aria-labelledby="phase8Title" hidden>
+      <div class="line"><h2 id="phase8Title">Phase 8: sentence IDs and varied data</h2></div>
+      <p id="phase8Label"></p>
+      <p>Each cell shows notes or sentences out of all attempts. Below it is the lowest and highest count across seeds 42, 43 and 44 for that configuration. A dash means the value was not measured or is undefined.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Phase 8 sealed test results">
+        <table>
+          <thead id="phase8Head"></thead>
+          <tbody id="phase8Rows"></tbody>
+        </table>
+      </div>
+      <h3>Pre-registered verdict</h3>
+      <p id="phase8Verdict"></p>
+      <ul id="phase8Criteria"></ul>
+      <p id="phase8Note"></p>
+    </section>
   </div>
 </main>
 <dialog aria-labelledby="dialogTitle">

@@ -16,7 +16,7 @@ export PYTHONPATH="$PWD/src"
 .venv/bin/python -m pytest -q
 ```
 
-The tests exercise the API with model doubles. A tokenizer check skips when the local tokenizer is absent. Running tests alone does not verify model inference.
+The tests exercise the API with model doubles. Some tests skip when the local Qwen3 tokenizer, the generated v1 or v2 datasets, the saved model replies or `results/phase8.json` are absent. Running tests alone does not verify model inference.
 
 ## Prepare a separate run
 
@@ -89,6 +89,44 @@ cp -R "$repo/src/groundwork/web/." "$run/web/"
 
 Open [your replay dashboard](http://127.0.0.1:8001/#benchmarks). Press Ctrl+C to stop the preview and run `cd "$repo"` to return to the repository.
 
+
+## Reproduce Phase 8: sentence IDs and varied data
+
+Phase 8 compares two checker formats. The released **copy-v1** model copies every draft sentence into its answer. The new **ids-v2** model sees numbered sentences and returns only an ID and a label for each. Each format is trained on the original data (v1) and on more varied synthetic data (v2), with three seeds per cell. The [pre-registration](../results/phase8_preregistration.md) fixes the models, the measures and the release rules. The results are in [phase8.md](../results/phase8.md) and [phase8.json](../results/phase8.json).
+
+Run these commands from the repository root, with the environment exports above and the BF16 base in `models/Qwen3-1.7B`.
+
+**Before you start:**
+- If `outputs/phase8/` already holds a run, rename it first. The trainer refuses to overwrite an adapter, and the generator refuses to mix model files.
+- The v1 splits must exist (see [Prepare a separate run](#prepare-a-separate-run), or run `python -m groundwork.data.split` from the root).
+
+```sh
+"$py" -m groundwork.data.build_v2              # byte-identical to data/v2/manifest.json
+shasum -a 256 data/v2/*.jsonl data/v2/sealed/test.jsonl
+for d in v1 v2; do for c in copy-v1 ids-v2; do for s in 42 43 44; do
+    "$py" -m groundwork.training.phase8_train --data $d --contract $c --steps 400 --seed $s
+done; done; done
+```
+
+Compare the hashes with the [pre-registration](../results/phase8_preregistration.md#data-fingerprints).
+
+**Training.** Each run takes about 4–6 minutes and peaks at about 4.8 GB of MLX memory. The run saves `train_report.json` beside the adapter. That report includes the loss curve, the answer tokens trained and a reload check.
+
+**Pipeline check.** To confirm your training pipeline before starting, train `--data v1 --contract copy-v1 --steps 200 --seed 42 --root outputs/phase8/pilot`. Its weights should equal the released `outputs/adapters/qwen3_200` exactly.
+
+Next, generate replies. Use one fresh process per model. The sealed test only runs with `--sealed` when the pre-registration file is committed and unchanged.
+
+```sh
+for m in release copy-v1_v1_400_s42 copy-v1_v1_400_s43 copy-v1_v1_400_s44 \
+         ids-v2_v1_400_s42 ids-v2_v1_400_s43 ids-v2_v1_400_s44 \
+         copy-v1_v2_400_s42 copy-v1_v2_400_s43 copy-v1_v2_400_s44 \
+         ids-v2_v2_400_s42 ids-v2_v2_400_s43 ids-v2_v2_400_s44; do
+    "$py" -m groundwork.evaluation.phase8_generate $m v1_test v1_ood v2_validation v2_dev v2_sealed --sealed
+done
+"$py" -m groundwork.evaluation.phase8 --output outputs/phase8/phase8_replay.json
+```
+
+**Scoring.** Pass `--output` as shown so the published `results/phase8.json` stays unchanged. Raw replies stay in `outputs/phase8/generations/`. Rerunning a model skips finished batches, and it stops if the model files or rows changed.
 
 ## Browser checks
 

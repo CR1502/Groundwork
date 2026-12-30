@@ -4,6 +4,8 @@ Can a locally fine-tuned 1.7B model check synthetic notes as reliably as a large
 
 **On familiar templates, supervised Qwen3 got 304 of 400 notes fully right in the earlier comparison, six fewer than Gemma 4. On unfamiliar wording, none of its replies preserved every claim as required.** The most useful number was the count of fully correct notes across all attempts. It exposed failures that disappeared from precision and recall.
 
+The sections up to the matched MLX study describe the released adapter and its earlier evaluations. [Phase 8](#phase-8-separating-sentence-identification-from-judgement) then asks whether the unfamiliar failures came from the answer format or from the model's judgement.
+
 ## How the data was made
 
 The [generator](../src/groundwork/data/generate.py) samples age, a symptom and duration, then adds a second finding and a positive or negative third finding. The [labeling code](../src/groundwork/data/inject_errors.py) makes four variants per history.
@@ -50,8 +52,147 @@ All five Qwen3 configurations used the same prompts, greedy decoding and batches
 4. **Speed came at an accuracy cost.** Four-bit supervised inference averaged 0.86 seconds versus 2.02 seconds over 12 single-note prompts after warmup. Parameter storage fell from 3.46 to 0.99 GB. Standard accuracy fell 14.25 percentage points.
 5. **Confidence did not discriminate.** Every schema-valid test reply reported high confidence. For supervised Qwen3, the validation-based estimate for this label was 73.74%. Actual whole-note accuracy was 77.5% on standard and 0% on unfamiliar notes.
 
+## Phase 8: separating sentence identification from judgement
+
+The copy-v1 answer asks the model to do two jobs at once. It must copy every draft sentence back exactly, and it must judge each one against the source. Phase 6 could not tell which job failed on unfamiliar notes, because a single paraphrase made the whole reply unscorable. Phase 8 separates the two jobs and tests the change on new data with rules fixed in advance.
+
+### What the audit found
+
+The [audit](phase8a_failures.json) reread the saved Phase 6 replies. No model was run. It first reproduced the official counts with the project's own scorer: 310 of 400 standard notes and 0 of 400 unfamiliar notes fully correct.
+
+It then lined up each unfamiliar draft sentence with the model's claims using keywords for the symptom, negation and duration. This alignment is approximate and is marked unofficial.
+
+- **Every reply was valid JSON with the right structure.** None kept every sentence. Only 3 of 1,200 sentences came back word for word. The model reworded 1,094 sentences without changing their meaning.
+- **Replies added claims.** 226 replies listed more claims than the draft had. Most extra claims were the patient's age, taken from the source (220 times).
+- **When the meaning survived, the labels were mostly right.** On the 1,097 sentences the alignment matched confidently, 1,085 labels agreed with the answer key. This suggests that copying, not judgement, caused most of the unfamiliar failures.
+- **Rewording hid 39 contradictions.** The draft said *“Present: joint pain.”*. The source said the pain was absent. The model rewrote the sentence as *“The patient denies joint pain.”*, which agrees with the source, and labelled it supported. A scorer that accepted paraphrases would have counted these as correct. Phase 8 therefore uses exact matching only.
+- **The old benchmark was too easy.** A simple keyword-and-polarity rule could solve the old test notes. No old note denied a finding that the source never mentions. High familiar scores could not show that the model compares facts.
+
+### Design choices
+
+**Code finds the sentences, the model judges them (ids-v2).** Copying text is something code does perfectly and the model did badly on unfamiliar wording. In [ids-v2](../src/groundwork/contract.py), the server splits the draft and numbers each sentence. The model returns only `{"claims":[{"id":1,"label":"supported"}]}`.
+
+- **Strict replies.** Every number must appear exactly once with one of three labels and no other fields. Anything else gives no verdict rather than a guess.
+- **The server owns the text and the status.** It attaches the labels to its own copy of the sentences and sets `requires_review` if any label is not supported. The model cannot change what the user reads, and the status cannot disagree with the labels.
+- **The splitter refuses instead of guessing.** A period after “Dr.”, an initial or an ellipsis may not end a sentence. A wrong split would silently put two facts under one label, so the server returns a split error instead. This error comes before the model runs and is reported separately from model failures.
+- **No explanations or confidence.** In Phase 6 every valid reply said high confidence, and explanations were ungraded text that could misquote the source. ids-v2 drops both. The interface says “The model gives no explanation.”
+- **One prompt builder.** The Mac app, the trainer and the Modal worker build prompts with the same function, so training and serving cannot drift apart.
+- **Fail closed.** copy-v1 stays the default. ids-v2 refuses every check until a reviewed adapter and its file hashes are pinned in [the registry](../src/groundwork/checker.py). Nothing has been deployed to Modal.
+
+ids-v2 answers are about 31 tokens long, against about 62 for copy-v1. Every run gets the same number of updates, so ids-v2 runs see fewer answer tokens during training. The comparison matches updates, not tokens.
+
+**Facts first, then text (data v2).** The [builder](../src/groundwork/data/build_v2.py) samples each case as structured facts: age, findings that are present or denied, durations, sides, trends and vital signs. It then plans the draft one fact per sentence and writes both texts. The labels come from the facts. An [independent parser](../src/groundwork/data/labels.py) reads the finished text and re-derives every label. It agreed on all 4,075 rows (15,880 sentences). This shows the files are internally consistent. It does not show clinical accuracy.
+
+- **Symptoms and wording vary separately.** Three symptom pools (A, B and C) share no concepts. Three wording families (W_A, W_B and W_C) do the same for phrasing. Training uses only A with W_A. The sealed test crosses familiar and unfamiliar symptoms with familiar and unfamiliar wording, so a failure can be traced to one or the other. Two extra blocks test an unseen source style and sentences that hold two differently labelled facts.
+- **Harder errors.** Drafts can invent a present or denied finding, a vital sign or an age, or change a polarity, number, side, duration or trend.
+- **No repeated sentences.** Even the familiar sealed cells use a held-out 30% of wording frames, so no sealed sentence appears in training.
+- **Shortcut baselines.** A concept rule matches synonyms and polarity but ignores numbers, sides, durations and trends. On the unfamiliar sealed cells it gets 49.6% to 64.8% of notes fully correct. A model must beat it to count as an improvement.
+
+The sets hold 3,000 training notes, 200 validation notes, 150 unfamiliar development notes and 725 sealed test notes. The master seed and file hashes are in the [manifest](../data/v2/manifest.json). A rebuild is byte-identical.
+
+**Matched training.** Every run reuses the released LoRA recipe. Only the data, the answer format, the number of updates and the seed change. A pilot rerun of the release settings reproduced the released adapter exactly. The main grid has 12 runs: two formats, two training sets and three seeds, each with 400 updates. The released adapter used 200 updates, so it serves as the reference rather than one of the matched cells.
+
+### What was pre-registered
+
+The [pre-registration](phase8_preregistration.md) was committed before any model saw the v2 data. The generation script refuses to open the sealed test unless that file is committed and unchanged. It fixes:
+
+- three questions: the effect of the format, the effect of the data, and whether to replace the release;
+- the single release candidate, ids-v2 trained on v2 data for 400 updates with seed 42;
+- the scoring: every system is scored on the same sentence labels, with exact matching only and no credit for paraphrases;
+- nine release criteria, including a gain of at least 10 points on unfamiliar notes with a confidence interval above zero, no meaningful loss on familiar notes or contradiction recall, few new false alarms, at least 98% valid replies, beating the concept rule and agreement across seeds;
+- what happens if a result is unclear: the verdict is inconclusive and the release stays as it is.
+
+Matching labels from the Modal PyTorch path are also required before any public release. That needs a deployment, so the best outcome Phase 8 could reach was “promote locally, release pending.” It did not reach it.
+
+### Results
+
+**Verdict: do not promote. The released copy-v1 adapter stays live.** The candidate fully checked 249 of 375 unfamiliar sealed notes, and the release checked none. The candidate still failed two release rules, one on false alarms and one on valid output in an unseen source style. It also lost 11.75 points on the old familiar test. Everything here is a synthetic experiment run with MLX on a Mac. None of it measures the hosted demo or clinical use. The [full results](phase8.md) and [numbers](phase8.json) give every count.
+
+A pilot rerun of the release settings reproduced the published adapter with a maximum weight difference of 0.0. The release's Phase 8 replies on the v1 test matched its Phase 6 replies on 400 of 400 notes. Every system was scored on the same per-sentence answer key with no paraphrase matching. A reply that fails its format check gets “missing” for every sentence.
+
+**Sealed test, fully correct notes over all attempts.** Seed 42 comes first, then the range across seeds 42–44.
+
+| Measure | Release | copy-v1 / v1 | ids-v2 / v1 | copy-v1 / v2 | **ids-v2 / v2** |
+|---|---:|---:|---:|---:|---:|
+| Familiar symptoms and wording, of 125 | 0 | 0 [0–0] | 22 [12–22] | 38 [38–43] | **81** [79–101] |
+| Pooled unfamiliar, of 375 | 0 | 0 [0–3] | 37 [37–72] | 113 [113–130] | **249** [249–281] |
+| Unseen question-and-answer source style, of 125 | 0 | 0 [0–1] | 9 [9–19] | 41 [41–44] | **66** [66–74] |
+| Usable replies, of 725 | 1 | 0 [0–10] | 244 [244–522] | 609 [512–617] | **703** [695–725] |
+| Mixed-fact sentences flagged, of 144 | 0 | 0 [0–0] | 35 [0–35] | 49 [0–67] | **92** [80–94] |
+
+On the pooled unfamiliar cells the concept rule got 216 of 375 (57.6%) and the keyword-and-polarity rule 90 of 375 (24.0%). The keyword rule gets 400 of 400 on both old test sets, which is why those sets could not separate understanding from template matching.
+
+**Release rules, candidate against release.** Intervals come from a 10,000-resample bootstrap over whole cases.
+
+| Rule | Result | Evidence |
+|---|---|---|
+| 1. Unfamiliar gain | pass | 0/375 → 249/375, +66.4 points (CI 61.6–71.2), McNemar p = 2.2 × 10⁻⁷⁵ |
+| 2. Familiar holds | pass | 0/125 → 81/125, +64.8 points (CI 56.0–72.8) |
+| 3. Contradiction recall holds | pass | Unfamiliar 0/258 → 186/258; familiar 0/73 → 54/73 |
+| 4. False alarms rise by at most 2 points | **fail** | Unfamiliar 0/988 → 51/988, +5.2 points (CI 3.8–6.6) |
+| 5. At least 98% valid output in every cell | **fail** | Unseen source style 104/125 (83.2%); every other cell at least 124/125 |
+| 6. No cell worse by more than 5 points | pass | Every cell improved by 52.8 to 72.8 points |
+| 7. Above the concept rule | pass | 66.4% against 57.6% |
+| 8. Other seeds beat the release | pass | 281/375 and 256/375 |
+| 9. Hosted parity | not run | Needs an approved Modal deployment |
+| Old familiar test (discuss if the drop exceeds 5 points) | −11.75 points | v1_test 310/400 → 263/400 |
+
+**How to read rule 4.** The release returned a usable reply for 1 of 725 sealed notes. A reply that is never readable never raises a false alarm, so its zero reflects silence, not accuracy. The rule was applied as written and the verdict stands. A fairer reference would have been the matched copy-v1 / v2 model, which returned usable replies for 609 of 725 sealed notes. It raised 72 false alarms on 1,553 supported sealed sentences, and the candidate raised 78. The next pre-registration should compare false alarms against a system that actually answers.
+
+**Rule 5 and the old test.** In the unseen source style the candidate sometimes treated source lines as draft sentences. 12 replies labelled IDs that do not exist and 9 repeated IDs until the 512-token limit. The parser rejected all 21, so the app would show “Check incomplete” with no verdict. This is the intended safe behaviour, but it is a real robustness gap. On v1_test the candidate caught 74 of 200 contradictions, against 148 for the release. The other two seeds caught 114 and 200. The v2 data uses short, varied negations, and v1 drafts say “The patient denies X” in full. Matching the older style looks seed-sensitive at this budget.
+
+**Format or data.** Each effect is the change in fully correct pooled unfamiliar notes. The first figure is seed 42 with its 95% CI, then the seed 42/43/44 differences.
+
+| Change | Held fixed | Effect |
+|---|---|---|
+| copy-v1 → ids-v2 | v1 data | +9.9 points (6.9–13.1) [+9.9, +18.4, +10.7] |
+| copy-v1 → ids-v2 | v2 data | **+36.3 points** (30.7–42.1) [+36.3, +42.9, +33.6] |
+| v1 → v2 data | copy-v1 | +30.1 points (25.3–34.9) [+30.1, +31.2, +34.7] |
+| v1 → v2 data | ids-v2 | **+56.5 points** (51.2–62.1) [+56.5, +55.7, +57.6] |
+
+Both changes helped on unfamiliar inputs, and they helped most together. Neither alone explains the result.
+
+**Formatting gains or judgement gains?** A format can raise scores just by making more replies readable. To separate the two, we compared labels only on sentences where both seed-42 v2 models returned one. On the 1,182 such sentences in the pooled unfamiliar cells, ids-v2 was right on 1,074 (90.9%) and copy-v1 on 893 (75.5%). Contradictions show the gap most clearly. Across seeds, the copy-format v2 models caught 0, 55 and 96 of 461 sealed contradictions, and the ID-format v2 models caught 324, 298 and 325. The copy models mostly filed contradictions as unsupported, 188, 234 and 104 times. So on the same data the ID format also improved the labels themselves. Why is a **hypothesis, not a finding**. The ID format spends every answer token on the decision, while the copy format spends most of them copying text and, for a contradiction, writing a source quote. The ID format also trains about half as many answer tokens per update: about 16,000 against 31,000 over 400 updates on v2.
+
+**The old unfamiliar test.** Trained on v1 data, the ID-format models fully checked 390, 327 and 100 of the 400 old unfamiliar notes, where every copy-format model checked 0. This matches the audit's finding that rewording, not judgement, caused most of the Phase 6 failures. It does not carry over to new symptoms and wording on its own: on the sealed unfamiliar cells, ids-v2 / v1 managed only 37 to 72 of 375.
+
+**Stability and remaining failures.**
+
+- **One run collapsed.** Seed 44 of ids-v2 / v1 learned to call every sentence supported. Its final validation loss was 0.105, against 0.0006 and 0.0002 for the other seeds, and it scored exactly 100 of 400 on each old set, the number of all-supported notes. A single seed would have hidden this.
+- **Seeds vary widely.** ids-v2 / v2 scored 263, 314 and 376 of 400 on v1_test.
+- **Contradictions are still missed.** The candidate missed 112 of 461 sealed contradictions (24.3%) by calling them supported or returning no label, and called 25 unsupported.
+- **Mixed sentences.** The candidate flagged 92 of 144 (63.9%) and called the rest supported.
+- **Template data.** An independent parser that knows the grammar labels v2 perfectly. Beating the concept rule shows the models compare attributes, not that they read clinical text in general.
+
+ID-format replies are shorter. Serial checks took 1.31 to 1.34 seconds per note for ids-v2 / v2, against 2.66 for the release, and evaluation peaked at 3.99 GB of MLX memory for every model on an Apple M3 Pro with 18 GB.
+
+**What was learned.**
+
+1. **Asking for sentence IDs worked as a format.** Unfamiliar wording stopped making replies unusable: 703 of 725 usable replies against 1 for the release. Rewording can no longer hide a contradiction, because the app keeps the original text.
+2. **More varied data was needed as well.** The ID format alone did not generalise to new symptoms and wording.
+3. **The candidate is not ready to replace the release.** It invents IDs on an unseen source style, raises more false alarms than a model that answers almost nothing, and is weaker on the old template wording.
+4. **The rules made the decision.** A large headline gain did not override them.
+
+The scoring code was committed before any candidate reply was scored. Changes made after the pre-registration, all before candidate scoring, are listed in [phase8.md](phase8.md#changes-made-after-the-pre-registration-was-committed).
+
+### Limitations
+
+- All data is synthetic and generated from templates, even with more variety. Real notes have longer sentences, abbreviations and several findings per sentence.
+- The same author wrote the generator and the independent label checker. Their agreement shows consistency, not correctness against a clinician's reading.
+- The format change also changes answer length and training tokens. A difference between formats cannot be traced to one cause.
+- One base model, one LoRA recipe, one update budget and three seeds were tested.
+- The v1 test sets were inspected many times in earlier phases. Only the sealed v2 test is fresh.
+- The ids-v2 splitter only handles simple prose. It refuses some valid drafts rather than guess.
+
 ## What to test next
 
-Use a new patient-held-out set that varies phrasing and symptoms independently. Compare copying full sentences with returning stable claim identifiers. Evaluate harder preference pairs across several seeds, measuring generated-note quality alongside preference loss. Separately label a sample of Gemma drafts for omissions, unsupported statements and contradictions before making claims about the combined workflow.
+None of these has been run.
+
+- **Mixed source styles.** Train with several source styles, including question-and-answer and bullet lists. Add a training signal that discourages labelling sentence numbers that do not exist.
+- **Old wording in training.** Include v1-style drafts in the training data so the older wording is not lost. Then compare false alarms against the matched copy-v1 / v2 model, not a model that abstains.
+- **More seeds or a larger budget.** Use either before choosing a candidate, because one run in twelve collapsed.
+- **Hosted parity.** Before any public release, check that the Modal PyTorch path gives the same labels as the Mac MLX path on 100 fixed notes. This needs an approved deployment.
+
+Separately, label a sample of Gemma drafts for omissions, unsupported statements and contradictions before making claims about the combined workflow.
 
 [Model card](../MODEL_CARD.md) · [Reproduction guide](../docs/reproduce.md) · [Project overview](../README.md)

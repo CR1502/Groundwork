@@ -17,6 +17,8 @@
 
 The app selects the supervised adapter because it had the strongest matched whole-note performance. The separate DPO adapter is an experimental comparison. Gemma 4 12B drafts notes in the optional generation workflow and is outside this model card.
 
+This card describes the released **copy-v1** adapter. Phase 8 did not change it. The files, hashes and default setting are the same, and the app still uses it unless `GROUNDWORK_VERIFIER` selects another pinned contract.
+
 ## Inputs and outputs
 
 For manual verification, supply two nonempty strings, `source` and `generated_note`. Keep one finding per sentence. The first block is the request body. The second shows the `output` field of a successful local response. The API also returns `seconds` for inference time.
@@ -46,7 +48,7 @@ The [schema](src/groundwork/schemas.py) checks types, required fields and status
 
 ## Training and evaluation
 
-The training pool contains four note variants for each of 800 synthetic histories. All examples follow a small set of templates. Supervised learning uses the assistant response tokens as targets. The [training log](results/qwen3_prototype_200.json) records losses and reload verification. The [reference manifest](results/reference_full.json) records local file hashes.
+The training pool contains four note variants for each of 800 synthetic histories. All examples follow a small set of templates. A simple keyword-and-polarity rule can solve these templates, so high scores on familiar notes say little about understanding. No training note denied a finding that its source never mentions. Supervised learning uses the assistant response tokens as targets. The [training log](results/qwen3_prototype_200.json) records losses and reload verification. The [reference manifest](results/reference_full.json) records local file hashes.
 
 | Held-out test | Schema valid | Scorable | Fully correct | Binary claim F1 |
 |---|---:|---:|---:|---:|
@@ -57,11 +59,30 @@ F1 covers scorable replies only. Each split has 100 patients with four related n
 
 ## Failure modes
 
-- On unfamiliar notes the verifier routinely paraphrased the claim, breaking the exact-copy requirement. A failed check cannot establish whether a claim is supported.
+- On unfamiliar notes the verifier routinely paraphrased the claim, breaking the exact-copy requirement. A failed check cannot establish whether a claim is supported. A [Phase 8 audit](results/phase8a_failures.json) of the 400 unfamiliar replies found only 3 of 1,200 sentences copied word for word.
+- **Rewording can hide a contradiction.** In 39 audited sentences, the verifier reversed the meaning while rewording and then labelled the result supported. For example, *“Present: joint pain.”* against a source saying the pain is absent came back as *“The patient denies joint pain.”*, labelled supported. The exact-copy check rejects these replies, which is why the app does not accept paraphrases.
+- **It adds claims the draft does not make.** 226 of the 400 unfamiliar replies listed more claims than the draft had sentences. The most common addition was the patient's age, copied from the source. The audit's sentence-level counts come from a keyword alignment and are unofficial.
 - Every schema-valid test reply reported high confidence. The label offers no way to rank likely errors.
 - A note can omit an important fact and still receive `ok`. The task checks only claims present in the note.
 - Multiple findings in one sentence, abbreviations, long histories and unfamiliar terminology can violate the training assumptions. Performance across clinical populations, institutions, languages and demographic groups is unknown.
 - A wrong source can produce a faithful but medically wrong note. Always inspect the input, output and explanation together.
+
+## Phase 8 research adapters
+
+Phase 8 trained 12 research adapters with the same LoRA recipe: two answer formats, two training sets and three seeds, each with 400 updates. A pilot rerun of the release settings reproduced the released adapter exactly. The **ids-v2** adapters read numbered draft sentences and return only `{"claims":[{"id":1,"label":"supported"}]}`. The server keeps the sentence text and derives the status, and these replies carry no explanation or confidence.
+
+These adapters exist only on the development Mac. They are not published, not registered in the [verifier registry](src/groundwork/checker.py) and not deployed to Modal. Selecting ids-v2 today returns HTTP 503 with no verdict. The [pre-registration](results/phase8_preregistration.md) set the rules a candidate had to pass before it could replace this adapter. A public release would also need matching labels from the Modal PyTorch path.
+
+**Outcome: not promoted.** The released adapter described above is unchanged and remains the live model. The pre-named candidate was ids-v2 trained on v2 data for 400 updates with seed 42. It was tested on synthetic sealed notes with MLX on a Mac, not on the hosted demo. It fully checked 249 of 375 unfamiliar notes, where this adapter checked 0 and a concept-matching rule got 216. It failed two pre-registered rules. On the unfamiliar cells, false alarms rose from 0 to 51 of 988 supported sentences. In an unseen question-and-answer source style, only 104 of 125 replies were valid. On the old standard test it got 263 of 400 notes fully right, against 310 for this adapter. The [Phase 8 results](results/phase8.md) give the full numbers.
+
+Failure modes that remain in the research adapters:
+
+- **Unstable training.** One of the 12 runs (ids-v2 on v1 data, seed 44) learned to call every sentence supported. Seeds also vary widely: the candidate's configuration got 263, 314 and 376 of 400 old standard notes fully right.
+- **Missed contradictions.** The candidate missed 112 of 461 sealed contradictions by calling them supported or returning no label. It called another 25 unsupported.
+- **Mixed sentences.** When one sentence held two facts with different labels, the candidate flagged 92 of 144 and called the rest supported.
+- **Invented sentence numbers.** On the unseen source style, 12 replies labelled IDs that do not exist and 9 repeated IDs until the 512-token limit. The parser rejected all 21, so the app gives no verdict.
+- **No explanations or confidence.** The ID format returns labels only.
+- **Template data.** The v2 data is still template text. Beating the concept rule shows the models compare attributes such as numbers and sides. It does not show general clinical reading.
 
 ## Availability
 

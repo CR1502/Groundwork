@@ -119,6 +119,7 @@ async function testNewExperiment(page) {
     Object.assign(data.models.sft, {original:11, rephrased:52});
     data.models.sft.standard.high_confidence = 320;
     data.models.sft4.weights = data.models.sft.weights / 2;
+    delete data.phase8;
     await route.fulfill({json:data});
   });
   await page.goto("http://127.0.0.1:8000/index.html#benchmarks");
@@ -128,6 +129,20 @@ async function testNewExperiment(page) {
   assert.match(await page.innerText("#wordingSummary"), /11 notes.*52/);
   assert.match(await page.innerText("#confidenceSummary"), /320 of 400/);
   assert.match(await page.innerText("#quantizationSummary"), /50%/);
+  assert(await page.isHidden("#phase8"), "Phase 8 section should stay hidden without Phase 8 data");
+  await page.unroute("**/research.json*");
+}
+
+async function testPhase8(page) {
+  await page.goto("http://127.0.0.1:8000/index.html?phase8#benchmarks");
+  await page.waitForSelector("#bars button");
+  const saved = await page.evaluate(() => fetch("./research.json?v=3").then(r => r.json()));
+  assert.equal(await page.isVisible("#phase8"), Boolean(saved.phase8));
+  if (!saved.phase8) return;
+  const text = await page.innerText("#phase8");
+  assert.match(text, /Synthetic data only/);
+  assert.match(text, /Pre-registered verdict/);
+  assert.doesNotMatch(text, /NaN|\[object|\bnull\b/);
 }
 
 async function run() {
@@ -147,6 +162,7 @@ async function run() {
     await testIdContract(page);
     for (const origin of origins) await testLayout(page, origin);
     await testNewExperiment(page);
+    await testPhase8(page);
     assert.deepEqual(issues, []);
     console.log("Draft recovery, ids-v2 rendering, incomplete checks, keyboard navigation, responsive layouts and request checks passed.");
   } finally {

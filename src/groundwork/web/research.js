@@ -141,8 +141,89 @@ function summarizeExperiment() {
   $("quantizationSummary").textContent = `The 4-bit supervised model used ${percent(sft4.weights / sft.weights)} of the original parameter memory. Accuracy changed by ${change(sft4.standard.accuracy)} percentage points.`;
 }
 
+const phase8Rows = [
+  ["Fully correct notes (all attempts)"],
+  ["A_WA", "Familiar symptoms and wording (A_WA)"],
+  ["A_WB", "Unfamiliar wording (A_WB)"],
+  ["B_WA", "Unfamiliar symptoms (B_WA)"],
+  ["B_WB", "Both unfamiliar (B_WB)"],
+  ["unfamiliar", "Pooled unfamiliar (A_WB, B_WA, B_WB)"],
+  ["style", "Unseen source style"],
+  ["Other sealed test measures"],
+  ["usable", "Usable replies (whole sealed test)"],
+  ["mixed_flagged", "Mixed sentences not called supported"],
+  ["recall_familiar", "Contradictions caught, familiar (A_WA)"],
+  ["recall_unfamiliar", "Contradictions caught, pooled unfamiliar"],
+  ["false_alarms_familiar", "False alarms, familiar (A_WA), lower is better"],
+  ["false_alarms_unfamiliar", "False alarms, pooled unfamiliar, lower is better"],
+  ["Earlier sets, strict common task"],
+  ["v1_test", "Fully correct, v1 test"],
+  ["v1_ood", "Fully correct, v1 unfamiliar (OOD)"]
+];
+const fraction = m => m && m.rate != null
+  ? `${m.count} / ${m.of} (${Number((100*m.rate).toFixed(1))}%)` : "—";
+const spread = r => !r ? "" : (r.seeds.length < 3 ? `Seeds ${r.seeds.join(", ")} only: ` : "Seed range ")
+  + (r.min.of === r.max.of ? `${r.min.count}–${r.max.count} / ${r.min.of}`
+    : `${r.min.count} / ${r.min.of} to ${r.max.count} / ${r.max.of}`);
+
+function phase8() {
+  const p = data.phase8;
+  if (!p) return;
+  $("phase8Label").textContent = `${p.label} ${p.hardware}.`;
+  const columns = [{title:"Release", detail:"copy-v1 · v1 data · 200 updates", values:p.release || {}, range:{}},
+    ...p.configs.map(c => ({title:`${c.contract} · ${c.data} data`, values:c.seed_42 || {}, range:c.range,
+      detail:`${p.steps} updates · seed 42` + (c.name === p.candidate ? " · candidate" : "")}))];
+  const head = $("phase8Head").insertRow();
+  head.append(document.createElement("th"));
+  for (const column of columns) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    const small = document.createElement("small");
+    small.textContent = column.detail;
+    th.append(column.title, document.createElement("br"), small);
+    head.append(th);
+  }
+  for (const [key, label] of phase8Rows) {
+    const row = $("phase8Rows").insertRow();
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = label ?? key;
+    row.append(name);
+    if (label === undefined) {
+      row.className = "group";
+      name.colSpan = columns.length + 1;
+      continue;
+    }
+    for (const column of columns) {
+      const cell = row.insertCell();
+      cell.textContent = fraction(column.values[key]);
+      const range = spread(column.range[key]);
+      if (range) {
+        const small = document.createElement("small");
+        small.textContent = range;
+        cell.append(document.createElement("br"), small);
+      }
+    }
+  }
+  const c = p.criteria;
+  $("phase8Verdict").textContent = c ? `Verdict: ${c.verdict}.`
+    : "Not available yet. The verdict appears once every model has been scored on the sealed test.";
+  for (const item of c ? c.results : []) {
+    const li = document.createElement("li");
+    const b = document.createElement("b");
+    b.textContent = item.result;
+    li.append(item.label + ": ", b);
+    $("phase8Criteria").append(li);
+  }
+  const same = p.release_reproduces_phase6_v1_test;
+  $("phase8Note").textContent = "The criteria and thresholds were fixed in results/phase8_preregistration.md before the sealed test was opened."
+    + (same ? ` The release's Phase 8 replies on the v1 test were word-for-word identical to its Phase 6 replies on ${same.identical} of ${same.of} notes, so the pipeline reproduces the earlier run.` : "");
+  $("phase8").hidden = false;
+}
+
 function initialize() {
   summarizeExperiment();
+  phase8();
   for (const [id,title] of Object.entries(names)) {
     $("prediction").add(new Option(title,id));
     const m = data.models[id];
@@ -181,7 +262,7 @@ async function navigate(event) {
   if (!research || data || loading) return;
   loading = true;
   try {
-    const response = await fetch("./research.json?v=2");
+    const response = await fetch("./research.json?v=3");
     if (!response.ok) throw new Error();
     data = await response.json();
     initialize();

@@ -2466,5 +2466,1407 @@
       "hf.co/unsloth/SmolLM2-360M-Instruct-GGUF:Q4_K_M": 18,
       "hf.co/unsloth/Qwen3-1.7B-GGUF:Q4_K_M": 3
     }
+  },
+  "phase8": {
+    "label": "Synthetic data only. Measured locally on a Mac with MLX, not on the hosted demo.",
+    "hardware": "Apple M3 Pro, 18 GB unified memory, MLX, batches of 8",
+    "steps": 400,
+    "candidate": "ids-v2_v2_400_s42",
+    "release_reproduces_phase6_v1_test": {
+      "identical": 400,
+      "of": 400
+    },
+    "release": {
+      "A_WA": {
+        "count": 0,
+        "of": 125,
+        "rate": 0.0
+      },
+      "A_WB": {
+        "count": 0,
+        "of": 125,
+        "rate": 0.0
+      },
+      "B_WA": {
+        "count": 0,
+        "of": 125,
+        "rate": 0.0
+      },
+      "B_WB": {
+        "count": 0,
+        "of": 125,
+        "rate": 0.0
+      },
+      "unfamiliar": {
+        "count": 0,
+        "of": 375,
+        "rate": 0.0
+      },
+      "style": {
+        "count": 0,
+        "of": 125,
+        "rate": 0.0
+      },
+      "mixed_flagged": {
+        "count": 0,
+        "of": 144,
+        "rate": 0.0
+      },
+      "usable": {
+        "count": 1,
+        "of": 725,
+        "rate": 0.001379310344827586
+      },
+      "recall_familiar": {
+        "count": 0,
+        "of": 73,
+        "rate": 0.0
+      },
+      "recall_unfamiliar": {
+        "count": 0,
+        "of": 258,
+        "rate": 0.0
+      },
+      "false_alarms_familiar": {
+        "count": 0,
+        "of": 239,
+        "rate": 0.0
+      },
+      "false_alarms_unfamiliar": {
+        "count": 0,
+        "of": 988,
+        "rate": 0.0
+      },
+      "v1_test": {
+        "count": 310,
+        "of": 400,
+        "rate": 0.775
+      },
+      "v1_ood": {
+        "count": 0,
+        "of": 400,
+        "rate": 0.0
+      }
+    },
+    "configs": [
+      {
+        "contract": "copy-v1",
+        "data": "v1",
+        "name": "copy-v1_v1_400_s42",
+        "seed_42": {
+          "A_WA": {
+            "count": 0,
+            "of": 125,
+            "rate": 0.0
+          },
+          "A_WB": {
+            "count": 0,
+            "of": 125,
+            "rate": 0.0
+          },
+          "B_WA": {
+            "count": 0,
+            "of": 125,
+            "rate": 0.0
+          },
+          "B_WB": {
+            "count": 0,
+            "of": 125,
+            "rate": 0.0
+          },
+          "unfamiliar": {
+            "count": 0,
+            "of": 375,
+            "rate": 0.0
+          },
+          "style": {
+            "count": 0,
+            "of": 125,
+            "rate": 0.0
+          },
+          "mixed_flagged": {
+            "count": 0,
+            "of": 144,
+            "rate": 0.0
+          },
+          "usable": {
+            "count": 0,
+            "of": 725,
+            "rate": 0.0
+          },
+          "recall_familiar": {
+            "count": 0,
+            "of": 73,
+            "rate": 0.0
+          },
+          "recall_unfamiliar": {
+            "count": 0,
+            "of": 258,
+            "rate": 0.0
+          },
+          "false_alarms_familiar": {
+            "count": 0,
+            "of": 239,
+            "rate": 0.0
+          },
+          "false_alarms_unfamiliar": {
+            "count": 0,
+            "of": 988,
+            "rate": 0.0
+          },
+          "v1_test": {
+            "count": 399,
+            "of": 400,
+            "rate": 0.9975
+          },
+          "v1_ood": {
+            "count": 0,
+            "of": 400,
+            "rate": 0.0
+          }
+        },
+        "range": {
+          "A_WA": {
+            "min": {
+              "count": 0,
+              "of": 125,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 0,
+              "of": 125,
+              "rate": 0.0
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "A_WB": {
+            "min": {
+              "count": 0,
+              "of": 125,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 2,
+              "of": 125,
+              "rate": 0.016
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "B_WA": {
+            "min": {
+              "count": 0,
+              "of": 125,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 0,
+              "of": 125,
+              "rate": 0.0
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "B_WB": {
+            "min": {
+              "count": 0,
+              "of": 125,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 1,
+              "of": 125,
+              "rate": 0.008
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "unfamiliar": {
+            "min": {
+              "count": 0,
+              "of": 375,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 3,
+              "of": 375,
+              "rate": 0.008
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "style": {
+            "min": {
+              "count": 0,
+              "of": 125,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 1,
+              "of": 125,
+              "rate": 0.008
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "mixed_flagged": {
+            "min": {
+              "count": 0,
+              "of": 144,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 0,
+              "of": 144,
+              "rate": 0.0
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "usable": {
+            "min": {
+              "count": 0,
+              "of": 725,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 10,
+              "of": 725,
+              "rate": 0.013793103448275862
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "recall_familiar": {
+            "min": {
+              "count": 0,
+              "of": 73,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 0,
+              "of": 73,
+              "rate": 0.0
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "recall_unfamiliar": {
+            "min": {
+              "count": 0,
+              "of": 258,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 1,
+              "of": 258,
+              "rate": 0.003875968992248062
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "false_alarms_familiar": {
+            "min": {
+              "count": 0,
+              "of": 239,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 0,
+              "of": 239,
+              "rate": 0.0
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "false_alarms_unfamiliar": {
+            "min": {
+              "count": 0,
+              "of": 988,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 1,
+              "of": 988,
+              "rate": 0.0010121457489878543
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "v1_test": {
+            "min": {
+              "count": 338,
+              "of": 400,
+              "rate": 0.845
+            },
+            "max": {
+              "count": 399,
+              "of": 400,
+              "rate": 0.9975
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "v1_ood": {
+            "min": {
+              "count": 0,
+              "of": 400,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 0,
+              "of": 400,
+              "rate": 0.0
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          }
+        }
+      },
+      {
+        "contract": "ids-v2",
+        "data": "v1",
+        "name": "ids-v2_v1_400_s42",
+        "seed_42": {
+          "A_WA": {
+            "count": 22,
+            "of": 125,
+            "rate": 0.176
+          },
+          "A_WB": {
+            "count": 7,
+            "of": 125,
+            "rate": 0.056
+          },
+          "B_WA": {
+            "count": 13,
+            "of": 125,
+            "rate": 0.104
+          },
+          "B_WB": {
+            "count": 17,
+            "of": 125,
+            "rate": 0.136
+          },
+          "unfamiliar": {
+            "count": 37,
+            "of": 375,
+            "rate": 0.09866666666666667
+          },
+          "style": {
+            "count": 9,
+            "of": 125,
+            "rate": 0.072
+          },
+          "mixed_flagged": {
+            "count": 35,
+            "of": 144,
+            "rate": 0.24305555555555555
+          },
+          "usable": {
+            "count": 244,
+            "of": 725,
+            "rate": 0.33655172413793105
+          },
+          "recall_familiar": {
+            "count": 5,
+            "of": 73,
+            "rate": 0.0684931506849315
+          },
+          "recall_unfamiliar": {
+            "count": 12,
+            "of": 258,
+            "rate": 0.046511627906976744
+          },
+          "false_alarms_familiar": {
+            "count": 18,
+            "of": 239,
+            "rate": 0.07531380753138076
+          },
+          "false_alarms_unfamiliar": {
+            "count": 28,
+            "of": 988,
+            "rate": 0.02834008097165992
+          },
+          "v1_test": {
+            "count": 397,
+            "of": 400,
+            "rate": 0.9925
+          },
+          "v1_ood": {
+            "count": 390,
+            "of": 400,
+            "rate": 0.975
+          }
+        },
+        "range": {
+          "A_WA": {
+            "min": {
+              "count": 12,
+              "of": 125,
+              "rate": 0.096
+            },
+            "max": {
+              "count": 22,
+              "of": 125,
+              "rate": 0.176
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "A_WB": {
+            "min": {
+              "count": 7,
+              "of": 125,
+              "rate": 0.056
+            },
+            "max": {
+              "count": 25,
+              "of": 125,
+              "rate": 0.2
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "B_WA": {
+            "min": {
+              "count": 13,
+              "of": 125,
+              "rate": 0.104
+            },
+            "max": {
+              "count": 24,
+              "of": 125,
+              "rate": 0.192
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "B_WB": {
+            "min": {
+              "count": 12,
+              "of": 125,
+              "rate": 0.096
+            },
+            "max": {
+              "count": 23,
+              "of": 125,
+              "rate": 0.184
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "unfamiliar": {
+            "min": {
+              "count": 37,
+              "of": 375,
+              "rate": 0.09866666666666667
+            },
+            "max": {
+              "count": 72,
+              "of": 375,
+              "rate": 0.192
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "style": {
+            "min": {
+              "count": 9,
+              "of": 125,
+              "rate": 0.072
+            },
+            "max": {
+              "count": 19,
+              "of": 125,
+              "rate": 0.152
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "mixed_flagged": {
+            "min": {
+              "count": 0,
+              "of": 144,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 35,
+              "of": 144,
+              "rate": 0.24305555555555555
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "usable": {
+            "min": {
+              "count": 244,
+              "of": 725,
+              "rate": 0.33655172413793105
+            },
+            "max": {
+              "count": 522,
+              "of": 725,
+              "rate": 0.72
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "recall_familiar": {
+            "min": {
+              "count": 0,
+              "of": 73,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 12,
+              "of": 73,
+              "rate": 0.1643835616438356
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "recall_unfamiliar": {
+            "min": {
+              "count": 0,
+              "of": 258,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 36,
+              "of": 258,
+              "rate": 0.13953488372093023
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "false_alarms_familiar": {
+            "min": {
+              "count": 0,
+              "of": 239,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 19,
+              "of": 239,
+              "rate": 0.0794979079497908
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "false_alarms_unfamiliar": {
+            "min": {
+              "count": 0,
+              "of": 988,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 66,
+              "of": 988,
+              "rate": 0.06680161943319839
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "v1_test": {
+            "min": {
+              "count": 100,
+              "of": 400,
+              "rate": 0.25
+            },
+            "max": {
+              "count": 399,
+              "of": 400,
+              "rate": 0.9975
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "v1_ood": {
+            "min": {
+              "count": 100,
+              "of": 400,
+              "rate": 0.25
+            },
+            "max": {
+              "count": 390,
+              "of": 400,
+              "rate": 0.975
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          }
+        }
+      },
+      {
+        "contract": "copy-v1",
+        "data": "v2",
+        "name": "copy-v1_v2_400_s42",
+        "seed_42": {
+          "A_WA": {
+            "count": 38,
+            "of": 125,
+            "rate": 0.304
+          },
+          "A_WB": {
+            "count": 39,
+            "of": 125,
+            "rate": 0.312
+          },
+          "B_WA": {
+            "count": 40,
+            "of": 125,
+            "rate": 0.32
+          },
+          "B_WB": {
+            "count": 34,
+            "of": 125,
+            "rate": 0.272
+          },
+          "unfamiliar": {
+            "count": 113,
+            "of": 375,
+            "rate": 0.30133333333333334
+          },
+          "style": {
+            "count": 41,
+            "of": 125,
+            "rate": 0.328
+          },
+          "mixed_flagged": {
+            "count": 49,
+            "of": 144,
+            "rate": 0.3402777777777778
+          },
+          "usable": {
+            "count": 609,
+            "of": 725,
+            "rate": 0.84
+          },
+          "recall_familiar": {
+            "count": 0,
+            "of": 73,
+            "rate": 0.0
+          },
+          "recall_unfamiliar": {
+            "count": 0,
+            "of": 258,
+            "rate": 0.0
+          },
+          "false_alarms_familiar": {
+            "count": 16,
+            "of": 239,
+            "rate": 0.06694560669456066
+          },
+          "false_alarms_unfamiliar": {
+            "count": 43,
+            "of": 988,
+            "rate": 0.043522267206477734
+          },
+          "v1_test": {
+            "count": 191,
+            "of": 400,
+            "rate": 0.4775
+          },
+          "v1_ood": {
+            "count": 184,
+            "of": 400,
+            "rate": 0.46
+          }
+        },
+        "range": {
+          "A_WA": {
+            "min": {
+              "count": 38,
+              "of": 125,
+              "rate": 0.304
+            },
+            "max": {
+              "count": 43,
+              "of": 125,
+              "rate": 0.344
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "A_WB": {
+            "min": {
+              "count": 39,
+              "of": 125,
+              "rate": 0.312
+            },
+            "max": {
+              "count": 48,
+              "of": 125,
+              "rate": 0.384
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "B_WA": {
+            "min": {
+              "count": 40,
+              "of": 125,
+              "rate": 0.32
+            },
+            "max": {
+              "count": 50,
+              "of": 125,
+              "rate": 0.4
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "B_WB": {
+            "min": {
+              "count": 32,
+              "of": 125,
+              "rate": 0.256
+            },
+            "max": {
+              "count": 38,
+              "of": 125,
+              "rate": 0.304
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "unfamiliar": {
+            "min": {
+              "count": 113,
+              "of": 375,
+              "rate": 0.30133333333333334
+            },
+            "max": {
+              "count": 130,
+              "of": 375,
+              "rate": 0.3466666666666667
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "style": {
+            "min": {
+              "count": 41,
+              "of": 125,
+              "rate": 0.328
+            },
+            "max": {
+              "count": 44,
+              "of": 125,
+              "rate": 0.352
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "mixed_flagged": {
+            "min": {
+              "count": 0,
+              "of": 144,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 67,
+              "of": 144,
+              "rate": 0.4652777777777778
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "usable": {
+            "min": {
+              "count": 512,
+              "of": 725,
+              "rate": 0.7062068965517241
+            },
+            "max": {
+              "count": 617,
+              "of": 725,
+              "rate": 0.8510344827586207
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "recall_familiar": {
+            "min": {
+              "count": 0,
+              "of": 73,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 17,
+              "of": 73,
+              "rate": 0.2328767123287671
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "recall_unfamiliar": {
+            "min": {
+              "count": 0,
+              "of": 258,
+              "rate": 0.0
+            },
+            "max": {
+              "count": 56,
+              "of": 258,
+              "rate": 0.21705426356589147
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "false_alarms_familiar": {
+            "min": {
+              "count": 15,
+              "of": 239,
+              "rate": 0.06276150627615062
+            },
+            "max": {
+              "count": 39,
+              "of": 239,
+              "rate": 0.16317991631799164
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "false_alarms_unfamiliar": {
+            "min": {
+              "count": 43,
+              "of": 988,
+              "rate": 0.043522267206477734
+            },
+            "max": {
+              "count": 137,
+              "of": 988,
+              "rate": 0.13866396761133604
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "v1_test": {
+            "min": {
+              "count": 127,
+              "of": 400,
+              "rate": 0.3175
+            },
+            "max": {
+              "count": 191,
+              "of": 400,
+              "rate": 0.4775
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "v1_ood": {
+            "min": {
+              "count": 140,
+              "of": 400,
+              "rate": 0.35
+            },
+            "max": {
+              "count": 184,
+              "of": 400,
+              "rate": 0.46
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          }
+        }
+      },
+      {
+        "contract": "ids-v2",
+        "data": "v2",
+        "name": "ids-v2_v2_400_s42",
+        "seed_42": {
+          "A_WA": {
+            "count": 81,
+            "of": 125,
+            "rate": 0.648
+          },
+          "A_WB": {
+            "count": 77,
+            "of": 125,
+            "rate": 0.616
+          },
+          "B_WA": {
+            "count": 91,
+            "of": 125,
+            "rate": 0.728
+          },
+          "B_WB": {
+            "count": 81,
+            "of": 125,
+            "rate": 0.648
+          },
+          "unfamiliar": {
+            "count": 249,
+            "of": 375,
+            "rate": 0.664
+          },
+          "style": {
+            "count": 66,
+            "of": 125,
+            "rate": 0.528
+          },
+          "mixed_flagged": {
+            "count": 92,
+            "of": 144,
+            "rate": 0.6388888888888888
+          },
+          "usable": {
+            "count": 703,
+            "of": 725,
+            "rate": 0.9696551724137931
+          },
+          "recall_familiar": {
+            "count": 54,
+            "of": 73,
+            "rate": 0.7397260273972602
+          },
+          "recall_unfamiliar": {
+            "count": 186,
+            "of": 258,
+            "rate": 0.7209302325581395
+          },
+          "false_alarms_familiar": {
+            "count": 7,
+            "of": 239,
+            "rate": 0.029288702928870293
+          },
+          "false_alarms_unfamiliar": {
+            "count": 51,
+            "of": 988,
+            "rate": 0.05161943319838057
+          },
+          "v1_test": {
+            "count": 263,
+            "of": 400,
+            "rate": 0.6575
+          },
+          "v1_ood": {
+            "count": 284,
+            "of": 400,
+            "rate": 0.71
+          }
+        },
+        "range": {
+          "A_WA": {
+            "min": {
+              "count": 79,
+              "of": 125,
+              "rate": 0.632
+            },
+            "max": {
+              "count": 101,
+              "of": 125,
+              "rate": 0.808
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "A_WB": {
+            "min": {
+              "count": 77,
+              "of": 125,
+              "rate": 0.616
+            },
+            "max": {
+              "count": 88,
+              "of": 125,
+              "rate": 0.704
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "B_WA": {
+            "min": {
+              "count": 89,
+              "of": 125,
+              "rate": 0.712
+            },
+            "max": {
+              "count": 98,
+              "of": 125,
+              "rate": 0.784
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "B_WB": {
+            "min": {
+              "count": 81,
+              "of": 125,
+              "rate": 0.648
+            },
+            "max": {
+              "count": 95,
+              "of": 125,
+              "rate": 0.76
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "unfamiliar": {
+            "min": {
+              "count": 249,
+              "of": 375,
+              "rate": 0.664
+            },
+            "max": {
+              "count": 281,
+              "of": 375,
+              "rate": 0.7493333333333333
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "style": {
+            "min": {
+              "count": 66,
+              "of": 125,
+              "rate": 0.528
+            },
+            "max": {
+              "count": 74,
+              "of": 125,
+              "rate": 0.592
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "mixed_flagged": {
+            "min": {
+              "count": 80,
+              "of": 144,
+              "rate": 0.5555555555555556
+            },
+            "max": {
+              "count": 94,
+              "of": 144,
+              "rate": 0.6527777777777778
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "usable": {
+            "min": {
+              "count": 695,
+              "of": 725,
+              "rate": 0.9586206896551724
+            },
+            "max": {
+              "count": 725,
+              "of": 725,
+              "rate": 1.0
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "recall_familiar": {
+            "min": {
+              "count": 54,
+              "of": 73,
+              "rate": 0.7397260273972602
+            },
+            "max": {
+              "count": 58,
+              "of": 73,
+              "rate": 0.7945205479452054
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "recall_unfamiliar": {
+            "min": {
+              "count": 170,
+              "of": 258,
+              "rate": 0.6589147286821705
+            },
+            "max": {
+              "count": 186,
+              "of": 258,
+              "rate": 0.7209302325581395
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "false_alarms_familiar": {
+            "min": {
+              "count": 3,
+              "of": 239,
+              "rate": 0.012552301255230125
+            },
+            "max": {
+              "count": 12,
+              "of": 239,
+              "rate": 0.0502092050209205
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "false_alarms_unfamiliar": {
+            "min": {
+              "count": 14,
+              "of": 988,
+              "rate": 0.01417004048582996
+            },
+            "max": {
+              "count": 51,
+              "of": 988,
+              "rate": 0.05161943319838057
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "v1_test": {
+            "min": {
+              "count": 263,
+              "of": 400,
+              "rate": 0.6575
+            },
+            "max": {
+              "count": 376,
+              "of": 400,
+              "rate": 0.94
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          },
+          "v1_ood": {
+            "min": {
+              "count": 284,
+              "of": 400,
+              "rate": 0.71
+            },
+            "max": {
+              "count": 343,
+              "of": 400,
+              "rate": 0.8575
+            },
+            "seeds": [
+              42,
+              43,
+              44
+            ]
+          }
+        }
+      }
+    ],
+    "criteria": {
+      "verdict": "do not promote",
+      "results": [
+        {
+          "id": "1_unfamiliar_gain",
+          "label": "Unfamiliar gain of at least 10 points",
+          "result": "pass"
+        },
+        {
+          "id": "2_familiar_holds",
+          "label": "Familiar accuracy holds",
+          "result": "pass"
+        },
+        {
+          "id": "3_contradictions_hold",
+          "label": "Contradiction detection holds",
+          "result": "pass"
+        },
+        {
+          "id": "4_false_alarms_low",
+          "label": "False alarms stay low",
+          "result": "fail"
+        },
+        {
+          "id": "5_valid_output",
+          "label": "Valid output in every sealed cell",
+          "result": "fail"
+        },
+        {
+          "id": "6_no_cell_collapse",
+          "label": "No sealed cell drops more than 5 points",
+          "result": "pass"
+        },
+        {
+          "id": "7_beats_concept_rule",
+          "label": "Beats the concept rule",
+          "result": "pass"
+        },
+        {
+          "id": "8_seeds_agree",
+          "label": "Seeds 43 and 44 agree",
+          "result": "pass"
+        },
+        {
+          "id": "9_hosted_parity",
+          "label": "Hosted parity",
+          "result": "pending: requires an approved Modal deployment"
+        }
+      ]
+    }
   }
 }

@@ -69,3 +69,10 @@ td:first-child,th:first-child { text-align:left; padding-left:0 }
 @media(max-width:540px) {
   #bars button { grid-template-columns:1fr auto }
 }
+#phase8 table { text-align:right }
+#phase8 th[scope=row] { text-align:left; padding-left:0; color:var(--ink); font-weight:500; white-space:normal; min-width:11rem }
+#phase8 td,#phase8 th { padding-inline:8px }
+#phase8 thead th { vertical-align:bottom; white-space:normal }
+#phase8 .group th { color:var(--sub); font-weight:600; padding-top:20px }
+#phase8 small { color:var(--sub); font-size:.8rem; font-weight:400 }
+#phase8Criteria { margin:8px 0 0; padding-left:20px; line-height:1.7; font-size:.95rem }
