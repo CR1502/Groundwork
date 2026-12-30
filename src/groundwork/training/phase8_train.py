@@ -21,6 +21,7 @@ from groundwork.training.prepare import make_conversation
 DATA = {
     "v1": (Path("data/splits/train.jsonl"), Path("data/splits/validation.jsonl")),
     "v2": (Path("data/v2/train.jsonl"), Path("data/v2/validation.jsonl")),
+    "v3": (Path("data/v3/train.jsonl"), Path("data/v3/validation.jsonl")),
 }
 ROOT = Path("outputs/phase8/adapters")
 
