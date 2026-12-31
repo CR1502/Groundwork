@@ -17,7 +17,7 @@
 
 The app selects the supervised adapter because it had the strongest matched whole-note performance. The separate DPO adapter is an experimental comparison. Gemma 4 12B drafts notes in the optional generation workflow and is outside this model card.
 
-This card describes the released **copy-v1** adapter. Phase 8 did not change it. The files, hashes and default setting are the same, and the app still uses it unless `GROUNDWORK_VERIFIER` selects another pinned contract.
+This card describes the released **copy-v1** adapter. Phases 8 and 9 did not change it. The files, hashes and default setting are the same, and the app still uses it unless `GROUNDWORK_VERIFIER` selects another pinned contract.
 
 ## Inputs and outputs
 
@@ -83,6 +83,16 @@ Failure modes that remain in the research adapters:
 - **Invented sentence numbers.** On the unseen source style, 12 replies labelled IDs that do not exist and 9 repeated IDs until the 512-token limit. The parser rejected all 21, so the app gives no verdict.
 - **No explanations or confidence.** The ID format returns labels only.
 - **Template data.** The v2 data is still template text. Beating the concept rule shows the models compare attributes such as numbers and sides. It does not show general clinical reading.
+
+## Phase 9 research adapters
+
+Phase 9 trained three more ids-v2 adapters, one for each of seeds 42, 43 and 44, with the same recipe and 400 updates. They used v3 data: the v2 cases, drafts and labels, with sources rewritten evenly in four styles. Like the Phase 8 adapters, they exist only on the development Mac. They are not published, not registered and not deployed.
+
+**Outcome: not promoted.** The released adapter is unchanged and remains the live model. The pre-named candidate, seed 42, was tested with MLX on a Mac on 500 new synthetic sealed notes whose sources used a table or a numbered list, neither seen in training. It fully checked 122 of 250 unfamiliar notes, where this adapter checked 0 and a concept-matching rule got 153. It failed two pre-registered rules:
+- With numbered-list sources, only 23 of 250 replies were valid. In 226 the model labelled the source's numbered lines instead of the note's sentences.
+- It fell below the concept rule on unfamiliar notes.
+
+Seed 43 missed most contradictions on every test set. The [Phase 9 results](results/phase9.md) give the full numbers.
 
 ## Availability
 

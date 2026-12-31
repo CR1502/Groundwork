@@ -4,7 +4,7 @@ Can a locally fine-tuned 1.7B model check synthetic notes as reliably as a large
 
 **On familiar templates, supervised Qwen3 got 304 of 400 notes fully right in the earlier comparison, six fewer than Gemma 4. On unfamiliar wording, none of its replies preserved every claim as required.** The most useful number was the count of fully correct notes across all attempts. It exposed failures that disappeared from precision and recall.
 
-The sections up to the matched MLX study describe the released adapter and its earlier evaluations. [Phase 8](#phase-8-separating-sentence-identification-from-judgement) then asks whether the unfamiliar failures came from the answer format or from the model's judgement.
+The sections up to the matched MLX study describe the released adapter and its earlier evaluations. [Phase 8](#phase-8-separating-sentence-identification-from-judgement) then asks whether the unfamiliar failures came from the answer format or from the model's judgement. [Phase 9](#phase-9-mixed-source-styles) tests whether training on more source styles fixes the invalid replies Phase 8 found.
 
 ## How the data was made
 
@@ -181,16 +181,48 @@ The scoring code was committed before any candidate reply was scored. Changes ma
 - The same author wrote the generator and the independent label checker. Their agreement shows consistency, not correctness against a clinician's reading.
 - The format change also changes answer length and training tokens. A difference between formats cannot be traced to one cause.
 - One base model, one LoRA recipe, one update budget and three seeds were tested.
-- The v1 test sets were inspected many times in earlier phases. Only the sealed v2 test is fresh.
+- The v1 test sets were inspected many times in earlier phases. The sealed v2 test was fresh for Phase 8, and the sealed v3 test for Phase 9. Both have now been opened.
 - The ids-v2 splitter only handles simple prose. It refuses some valid drafts rather than guess.
+
+## Phase 9: mixed source styles
+
+In Phase 8, the candidate gave invalid replies for 21 of 125 notes whose source used an unseen question-and-answer style. Its training sources had used only two styles. Phase 9 changes one thing: the sources are rewritten evenly in four styles (narrative, field list, question-and-answer and bullets). The cases, drafts, labels, answer format, recipe and budget stay the same. Each seed trained on the same rows in the same order as its Phase 8 match, so each pair differs only in the source text.
+
+### What was pre-registered
+
+The [pre-registration](phase9_preregistration.md) was committed before any Phase 9 model was trained. It fixes the questions, the candidate (`ids-v2 / v3 / 400 / seed 42`), the data fingerprints and nine release rules. Two choices matter most:
+- **A new sealed test with two held-out styles.** It has 500 new cases. Their sources are a pipe table or a numbered list, and neither style appears in training or development. The numbered list was picked because its line numbers look like the sentence numbers the model returns.
+- **A fairer false-alarm rule.** Phase 8 compared false alarms with a release that almost never answered. Phase 9 compares them with the matched copy-v1 / v2 model, counting only sentences both systems labelled. The owner approved this before the data was built.
+
+### Results
+
+**Verdict: do not promote. The released copy-v1 adapter stays live.** The [full results](phase9.md) and [numbers](phase9.json) give every count. Everything is synthetic and was run with MLX on a Mac.
+
+| Unfamiliar sealed notes fully correct, of 250 | Seed 42 | Seeds 42–44 |
+|---|---:|---:|
+| Release | 0 | — |
+| copy-v1 / v2 | 84 | — |
+| ids-v2 / v2 (two styles) | 87 | 87–103 |
+| **ids-v2 / v3 (four styles)** | **122** | 62–122 |
+| Concept rule | 153 | — |
+
+- **Rules failed.** Rule 5 failed: the candidate's replies were valid for only 8 and 15 of 125 notes in the two numbered-list cells. Rule 7 failed: the candidate's 48.8% was below the concept rule's 61.2%. The false-alarm rule was inconclusive, and hosted parity was not run.
+- **The numbering collision.** The prompt marks note sentences `[1]`, `[2]`, while a numbered source starts its lines `1.`, `2.`. On 226 of 250 numbered notes, the candidate labelled the source's lines instead of the note's sentences. All six ID-format models did this on most numbered notes, whether trained on two styles or four. The question-and-answer failure in Phase 8 looks like a milder form of the same thing.
+- **Unseen styles without numbers worked.** Every ID-format model returned usable replies for at least 98% of table and sections notes. On the unfamiliar table cell, the candidate fully checked 109 of 125, against 75 for the concept rule. This cell was singled out after the results were seen.
+- **The style effect depends on the seed.** Against the Phase 8 model of the same seed, the change in fully correct sealed notes was +8.6, −11.6 and +5.6 points. Usable replies changed by +1.4, −0.8 and +4.4 points. Seed 43 lost most of its contradiction detection: it caught 50 of 200 on v1_test, against 200 for seed 42. Its validation loss nearly doubled in the last 10 updates, from 0.022 to 0.043.
+- **The old familiar test.** The candidate scored 396 of 400 on v1_test, against 310 for the release. Seeds 43 and 44 scored 250 and 270, so this is not typical of the configuration.
+
+### What Phase 9 changes about the plan
+
+More source styles did not fix invalid replies. The failure comes from the answer format: numbers in the source compete with the sentence numbers. The next format change should make those numbers impossible to confuse, and training should be made stable enough that one seed represents its configuration.
 
 ## What to test next
 
 None of these has been run.
 
-- **Mixed source styles.** Train with several source styles, including question-and-answer and bullet lists. Add a training signal that discourages labelling sentence numbers that do not exist.
-- **Old wording in training.** Include v1-style drafts in the training data so the older wording is not lost. Then compare false alarms against the matched copy-v1 / v2 model, not a model that abstains.
-- **More seeds or a larger budget.** Use either before choosing a candidate, because one run in twelve collapsed.
+- **Sentence labels that cannot collide with a source.** For example, the server could mark note sentences `S1`, `S2`, and the reply would use those labels. This needs its own pre-registration and a new sealed test that includes numbered-list sources.
+- **Stable runs.** Choose the final adapter by validation loss at fixed points, or train longer at a lower learning rate, and pre-register that choice. Every phase so far has had a seed that behaved very differently.
+- **Old wording in training.** Include v1-style drafts so the older wording is not lost. Two of three Phase 9 seeds missed most old-style contradictions.
 - **Hosted parity.** Before any public release, check that the Modal PyTorch path gives the same labels as the Mac MLX path on 100 fixed notes. This needs an approved deployment.
 
 Separately, label a sample of Gemma drafts for omissions, unsupported statements and contradictions before making claims about the combined workflow.

@@ -27,7 +27,7 @@ The [benchmarks](https://cr1502--groundwork.us-east.modal.run/#benchmarks) show 
 | Repeat the research | Apple Silicon Mac and Python 3.12 | [Reproduction guide](docs/reproduce.md) |
 | Host your own instance | Modal account and uv | [Deployment guide](docs/modal.md) |
 
-[Results](#what-the-experiment-found) · [Phase 8](#phase-8-sentence-ids-and-varied-data) · [Architecture](#architecture) · [Local API](#local-api) · [Troubleshooting](#troubleshooting) · [Tests](#run-the-tests)
+[Results](#what-the-experiment-found) · [Phase 8](#phase-8-sentence-ids-and-varied-data) · [Phase 9](#phase-9-mixed-source-styles) · [Architecture](#architecture) · [Local API](#local-api) · [Troubleshooting](#troubleshooting) · [Tests](#run-the-tests)
 
 ![Local checker showing three supported claims in a synthetic cough example.](docs/images/local-check.png)
 
@@ -199,6 +199,24 @@ Phase 8 asks why the released verifier failed every unfamiliar note. It is a res
 
 The [research report](results/report.md#phase-8-separating-sentence-identification-from-judgement) explains each design choice. The [reproduction guide](docs/reproduce.md#reproduce-phase-8-sentence-ids-and-varied-data) lists the commands.
 
+## Phase 9: mixed source styles
+
+Phase 9 asks whether the Phase 8 candidate's invalid replies on an unseen source style came from seeing too few styles in training. It is a research comparison. The live demo still runs the released copy-v1 adapter.
+
+- **One change.** The v3 training data keeps the v2 cases, drafts and labels, in the same order. Only the sources were rewritten, evenly across four styles: narrative, field list, question-and-answer and bullets. Three seeds were trained and each was compared with the Phase 8 model of the same seed.
+- **New sealed test.** It has 500 new cases whose sources use two styles never seen in training: a pipe table and a numbered list. The numbered list was chosen on purpose, because its line numbers look like the sentence numbers the model returns.
+- **Pre-registration.** The questions, models, data fingerprints and release rules were [committed](results/phase9_preregistration.md) before any Phase 9 model was trained. False alarms are now compared with the matched copy-v1 / v2 model, which answers, rather than with the release, which almost never does.
+
+**Result: do not promote. The released copy-v1 adapter stays live and remains the default.** No ids-v2 adapter is registered or deployed. All figures are synthetic and were measured with MLX on a Mac. The [Phase 9 results](results/phase9.md) have the full tables.
+
+- **Numbered-list sources still break the ID format.** On those sources, the candidate (ids-v2, v3 data, 400 updates, seed 42) gave valid replies for only 23 of 250 notes. In 226 replies it labelled the source's numbered lines instead of the note's sentences. Every ID-format model, trained on two styles or four, did the same. The app rejected each reply and gave no verdict.
+- **Tables were fine.** On the unseen table style, every ID-format model returned usable replies for at least 249 of 250 notes. The candidate fully checked 109 of 125 unfamiliar table notes.
+- **Below a simple rule overall.** The candidate fully checked 122 of 250 unfamiliar sealed notes (48.8%). A concept-matching rule got 61.2%, and the release got 0.
+- **The effect of mixing styles depends on the seed.** On the new sealed test, two seeds checked more notes correctly than their Phase 8 match (+8.6 and +5.6 points) and one checked fewer (−11.6 points). That run also missed most contradictions.
+- **Usable replies barely changed.** Mixing styles raised them by 1.4 points for seed 42 on the new sealed test.
+
+The likely fix is to mark note sentences with labels that cannot appear in a source. That is a proposal and has not been tested. The [reproduction guide](docs/reproduce.md#reproduce-phase-9-mixed-source-styles) lists the commands.
+
 ## Architecture
 
 The diagram shows local inference. The [Modal version](docs/modal.md) runs a separate web service and an on-demand GPU worker.
@@ -319,10 +337,12 @@ The API tests use stand-ins for the models. The optional [browser checks](docs/r
 |---|---|
 | Data and labels | [Synthetic generator](src/groundwork/data/generate.py), [error injection](src/groundwork/data/inject_errors.py), [schemas](src/groundwork/schemas.py) |
 | Phase 8 data | [v2 builder](src/groundwork/data/build_v2.py), [structured cases](src/groundwork/data/cases.py), [text rendering](src/groundwork/data/render.py), [independent label checker](src/groundwork/data/labels.py), [manifest](data/v2/manifest.json) |
+| Phase 9 data | [v3 builder](src/groundwork/data/build_v3.py), [source styles](src/groundwork/data/render.py), [manifest](data/v3/manifest.json) |
 | Verifier contracts | [Sentence splitter, shared prompts and reply parser](src/groundwork/contract.py), [verifier registry](src/groundwork/checker.py) |
-| Training | [Supervised LoRA](src/groundwork/training/prototype.py), [preference pairs](src/groundwork/training/preferences.py), [DPO](src/groundwork/training/train_dpo.py), [Phase 8 runs](src/groundwork/training/phase8_train.py) |
+| Training | [Supervised LoRA](src/groundwork/training/prototype.py), [preference pairs](src/groundwork/training/preferences.py), [DPO](src/groundwork/training/train_dpo.py), [Phase 8 and 9 runs](src/groundwork/training/phase8_train.py) |
 | Evaluation | [Metrics](src/groundwork/evaluation/metrics.py), [matched comparison](src/groundwork/evaluation/phase6.py), [dashboard export](src/groundwork/evaluation/export_dashboard.py) |
 | Phase 8 evaluation | [Failure audit](src/groundwork/evaluation/failure_analysis.py), [common-task scoring](src/groundwork/evaluation/common_task.py), [reply generation](src/groundwork/evaluation/phase8_generate.py), [scoring and release rules](src/groundwork/evaluation/phase8.py), [pre-registration](results/phase8_preregistration.md) |
+| Phase 9 evaluation | [Reply generation](src/groundwork/evaluation/phase9_generate.py), [scoring and release rules](src/groundwork/evaluation/phase9.py), [pre-registration](results/phase9_preregistration.md), [results](results/phase9.md) |
 | Application | [Web interface](src/groundwork/web/), [document import](src/groundwork/documents.py), [tests](tests/) |
 
 ## License
