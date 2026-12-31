@@ -121,6 +121,7 @@ SOURCE_STYLES = {
     "train": ("narrative", "fields"), "unseen": ("qa",),
     "v3_train": ("narrative", "fields", "qa", "bullets"), "v3_dev": ("sections",),
     "v3_sealed": ("table", "numbered"),
+    "v4_sealed": ("paren_list", "problem_list", "shorthand"),
 }
 
 

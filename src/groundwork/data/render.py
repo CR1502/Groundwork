@@ -94,17 +94,27 @@ def render_source(rng: Random, case: dict, style: str) -> tuple[str, dict]:
     if style == "sections":
         return _sections(rng, case, chief, others, denied, vitals, forms, units, trend_words)
     render = {"narrative": _narrative, "fields": _fields, "qa": _qa, "bullets": _bullets,
-              "table": _table, "numbered": _numbered}[style]
+              "table": _table, "numbered": _numbered, "paren_list": _paren_list,
+              "problem_list": _problem_list, "shorthand": _shorthand}[style]
     head, rest, joiner = render(rng, case, chief, others, denied, vitals, forms, units,
                                 trend_words)
     rng.shuffle(rest)
     segments = head + rest
     if style == "numbered":
         segments = [(f"{number}. {text}", keys) for number, (text, keys) in enumerate(segments, 1)]
+    elif style == "paren_list":
+        segments = [(f"{number}) {text}", keys) for number, (text, keys) in enumerate(segments, 1)]
+    elif style == "problem_list":
+        count = 0
+        for position, (text, keys) in enumerate(segments):
+            if text.startswith("Problem @: "):
+                count += 1
+                segments[position] = (text.replace("@", str(count), 1), keys)
     elif style == "table":
         segments = [("| Item | Detail |", [])] + segments
     evidence = {key: text for text, keys in segments for key in keys}
-    return joiner.join(text for text, _ in segments), evidence
+    text = joiner.join(text for text, _ in segments)
+    return ("Hx: " + text if style == "shorthand" else text), evidence
 
 
 def _item(finding, forms, trend_words, duration_prefix, trend_prefix):
@@ -251,6 +261,96 @@ def _numbered(rng, case, chief, others, denied, vitals, forms, units, trend_word
     rest += [(f"{capital(name)} measured at {value}", [f"vital:{v}"])
              for name, value, v in _vital_parts(rng, vitals, units)]
     return head, rest, "\n"
+
+
+def _attribute_item(finding, forms, trend_words):
+    """Form, then ', side left', ', duration 3 days' and ', course worsening' for what it has."""
+    text = forms[finding["concept"]]
+    if finding["side"]:
+        text += f", side {finding['side']}"
+    if finding["duration"]:
+        text += f", duration {duration_text(finding['duration'])}"
+    if finding["trend"]:
+        text += f", course {trend_words[finding['concept']]}"
+    return text
+
+
+def _paren_list(rng, case, chief, others, denied, vitals, forms, units, trend_words):
+    """One fact per line. The renderer adds the "1) " markers."""
+    head = []
+    if case["age"] is not None:
+        head.append((f"Years lived: {case['age']}", ["age"]))
+    head.append((f"Lead issue: {_attribute_item(chief, forms, trend_words)}",
+                 [f"finding:{chief['concept']}"]))
+    rest = [(f"Extra issue: {_attribute_item(f, forms, trend_words)}", [f"finding:{f['concept']}"])
+            for f in others]
+    if denied:
+        rest.append((f"Ruled out: {', '.join(forms[f['concept']] for f in denied)}",
+                     [f"finding:{f['concept']}" for f in denied]))
+    rest += [(f"Observed {name} of {value}", [f"vital:{v}"])
+             for name, value, v in _vital_parts(rng, vitals, units)]
+    return head, rest, "\n"
+
+
+def _bracket_item(finding, forms, trend_words):
+    """Form, then [side: left] [duration: 3 days] [trend: worsening] for what the finding has."""
+    text = forms[finding["concept"]]
+    if finding["side"]:
+        text += f" [side: {finding['side']}]"
+    if finding["duration"]:
+        text += f" [duration: {duration_text(finding['duration'])}]"
+    if finding["trend"]:
+        text += f" [trend: {trend_words[finding['concept']]}]"
+    return text
+
+
+def _problem_list(rng, case, chief, others, denied, vitals, forms, units, trend_words):
+    """Each positive finding is a "Problem N: " line. The renderer fills in N after shuffling."""
+    head = []
+    if case["age"] is not None:
+        head.append((f"Demographics: {case['age']} years", ["age"]))
+    head.append((f"Problem @: {_bracket_item(chief, forms, trend_words)}",
+                 [f"finding:{chief['concept']}"]))
+    rest = [(f"Problem @: {_bracket_item(f, forms, trend_words)}", [f"finding:{f['concept']}"])
+            for f in others]
+    if denied:
+        rest.append((f"Excluded: {', '.join(forms[f['concept']] for f in denied)}",
+                     [f"finding:{f['concept']}" for f in denied]))
+    rest += [(f"Vital sign: {name} = {value}", [f"vital:{v}"])
+             for name, value, v in _vital_parts(rng, vitals, units)]
+    return head, rest, "\n"
+
+
+SHORT_TREND = {"improving": "impr", "worsening": "wors"}
+
+
+def _short_item(finding, forms):
+    """[L ]form[ 3d][ wors], with weeks as wk."""
+    text = forms[finding["concept"]]
+    if finding["side"]:
+        text = f"{finding['side'][0].upper()} {text}"
+    if finding["duration"]:
+        count, unit = finding["duration"]
+        text += f" {count}{'wk' if unit == 'week' else 'd'}"
+    if finding["trend"]:
+        text += f" {SHORT_TREND[finding['trend']]}"
+    return text
+
+
+def _shorthand(rng, case, chief, others, denied, vitals, forms, units, trend_words):
+    """One line of semicolon-separated abbreviations after "Hx: ". No list markers."""
+    head = []
+    if case["age"] is not None:
+        head.append((f"{case['age']}yo", ["age"]))
+    head.append((_short_item(chief, forms), [f"finding:{chief['concept']}"]))
+    rest = [(_short_item(f, forms), [f"finding:{f['concept']}"]) for f in others]
+    if denied:
+        rest.append((f"neg {' & '.join(forms[f['concept']] for f in denied)}",
+                     [f"finding:{f['concept']}" for f in denied]))
+    abbreviations = {v: VITALS[v].abbreviation for v, _ in vitals}
+    rest += [(f"{abbreviations[v]}={vital_text(v, value, units[v])}", [f"vital:{v}"])
+             for v, value in vitals]
+    return head, rest, "; "
 
 
 def _table(rng, case, chief, others, denied, vitals, forms, units, trend_words):

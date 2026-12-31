@@ -116,11 +116,12 @@ def render_draft(seed: int, draft: int, cell: Cell, case: dict, frames: Frames):
     raise RuntimeError(f"Could not draw a draft for {cell.key} seed {seed}")
 
 
-def make_rows(master_seed: int, cell: Cell, index: int, seed: int, case: dict) -> list[dict]:
+def make_rows(master_seed: int, cell: Cell, index: int, seed: int, case: dict,
+              frames: Frames | None = None) -> list[dict]:
     source_rng = Random(derive_seed(seed, "source"))
     style = source_rng.choice(cell.styles)
     source, evidence = render_source(source_rng, case, style)
-    frames = Frames(master_seed, cell.frames)
+    frames = frames or Frames(master_seed, cell.frames)
     case_id = f"v2-{cell.prefix}-{index + 1:05d}"
     rows, notes = [], set()
     for draft in range(cell.drafts):

@@ -28,3 +28,7 @@ data/v2/sealed/
 # Generated v3 data. The manifest is committed; rebuild with python -m groundwork.data.build_v3
 data/v3/*.jsonl
 data/v3/sealed/
+
+# Generated v4 data. The manifest is committed; rebuild with python -m groundwork.data.build_v4
+data/v4/*.jsonl
+data/v4/sealed/

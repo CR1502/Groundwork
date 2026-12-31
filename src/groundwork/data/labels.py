@@ -193,6 +193,78 @@ def _numbered(source, facts):
             raise CheckError(f"Unreadable source line: {line}")
 
 
+_COMPLAINT = re.compile(
+    rf"(?P<form>.+?)(?:, side (?P<side>left|right))?"
+    rf"(?:, duration (?P<count>\d+) (?P<unit>days?|weeks?))?"
+    rf"(?:, course (?P<trend>{_TREND_WORDS}))?")
+_BRACKET = re.compile(
+    rf"(?P<form>[^\[\]]+?)(?: \[side: (?P<side>left|right)\])?"
+    rf"(?: \[duration: (?P<count>\d+) (?P<unit>days?|weeks?)\])?"
+    rf"(?: \[trend: (?P<trend>{_TREND_WORDS})\])?")
+_SHORT = re.compile(r"(?:(?P<side>[LR]) )?(?P<form>.+?)(?: (?P<count>\d+)(?P<unit>d|wk))?"
+                    r"(?: (?P<trend>impr|wors))?")
+_SHORT_TREND = {"impr": "improving", "wors": "worsening"}
+
+
+def _paren_list(source, facts):
+    for number, line in enumerate(source.split("\n"), 1):
+        match = re.fullmatch(r"(\d+)\) (.+)", line)
+        if not match or int(match[1]) != number:
+            raise CheckError(f"Unreadable source line: {line}")
+        text = match[2]
+        if found := re.fullmatch(r"Years lived: (\d+)", text):
+            facts["age"] = {"value": int(found[1]), "segment": line}
+        elif found := re.fullmatch(r"(?:Lead|Extra) issue: (.+)", text):
+            _present(facts, line, *_item_groups(_COMPLAINT.fullmatch(found[1])))
+        elif found := re.fullmatch(r"Ruled out: (.+)", text):
+            for form in found[1].split(", "):
+                _denied(facts, line, form)
+        elif found := re.fullmatch(r"Observed (.+) of (.+)", text):
+            _vital(facts, line, f"{found[1]} {found[2]}")
+        else:
+            raise CheckError(f"Unreadable source line: {line}")
+
+
+def _problem_list(source, facts):
+    problems = 0
+    for line in source.split("\n"):
+        if found := re.fullmatch(r"Problem (\d+): (.+)", line):
+            problems += 1
+            if int(found[1]) != problems:
+                raise CheckError(f"Problems must count up from 1: {line}")
+            _present(facts, line, *_item_groups(_BRACKET.fullmatch(found[2])))
+        elif found := re.fullmatch(r"Demographics: (\d+) years", line):
+            facts["age"] = {"value": int(found[1]), "segment": line}
+        elif found := re.fullmatch(r"Excluded: (.+)", line):
+            for form in found[1].split(", "):
+                _denied(facts, line, form)
+        elif found := re.fullmatch(r"Vital sign: (.+) = (.+)", line):
+            _vital(facts, line, f"{found[1]} {found[2]}")
+        else:
+            raise CheckError(f"Unreadable source line: {line}")
+    if not problems:
+        raise CheckError("A problem list needs at least one problem.")
+
+
+def _shorthand(source, facts):
+    if "\n" in source or not source.startswith("Hx: "):
+        raise CheckError("Unreadable shorthand.")
+    for segment in source[4:].split("; "):
+        if found := re.fullmatch(r"(\d+)yo", segment):
+            facts["age"] = {"value": int(found[1]), "segment": segment}
+        elif found := re.fullmatch(r"neg (.+)", segment):
+            for form in found[1].split(" & "):
+                _denied(facts, segment, form)
+        elif found := re.fullmatch(r"([A-Za-z0-9]+)=(.+)", segment):
+            _vital(facts, segment, f"{found[1]} {found[2]}")
+        else:
+            groups = _SHORT.fullmatch(segment).groupdict()
+            side = {"L": "left", "R": "right"}.get(groups["side"])
+            unit = {"d": "days", "wk": "weeks"}.get(groups["unit"])
+            _present(facts, segment, side, groups["form"], groups["count"], unit,
+                     _SHORT_TREND.get(groups["trend"]))
+
+
 def _table(source, facts):
     lines = source.split("\n")
     if lines[0] != "| Item | Detail |":
@@ -252,6 +324,12 @@ def source_style(source: str) -> str:
     lines = source.split("\n")
     if source.startswith("Q: "):
         return "qa"
+    if source.startswith("Hx: "):
+        return "shorthand"
+    if all(re.match(r"\d+\) ", line) for line in lines):
+        return "paren_list"
+    if re.search(r"^Problem \d+: ", source, re.MULTILINE):
+        return "problem_list"
     if lines[0] == "| Item | Detail |" and all(
             line.startswith("| ") and line.endswith(" |") for line in lines):
         return "table"
@@ -270,7 +348,9 @@ def parse_source(source: str) -> dict:
     """Return {"age", "findings": {concept: {...}}, "vitals": {vital: {...}}} with segments."""
     facts = {"age": None, "findings": {}, "vitals": {}}
     parsers = {"qa": _qa, "fields": _fields, "narrative": _narrative, "bullets": _bullets,
-               "numbered": _numbered, "table": _table, "sections": _sections}
+               "numbered": _numbered, "table": _table, "sections": _sections,
+               "paren_list": _paren_list, "problem_list": _problem_list,
+               "shorthand": _shorthand}
     try:
         parsers[source_style(source)](source, facts)
     except AttributeError:  # an item pattern did not match

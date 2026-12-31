@@ -1,0 +1,825 @@
+{
+  "cells": {
+    "sealed_test/paren_list_A_WA": {
+      "drafts_per_case": 1,
+      "frames": "sealed",
+      "mixed": false,
+      "source_styles": [
+        "paren_list"
+      ],
+      "symptom_pool": "A",
+      "wording": "W_A"
+    },
+    "sealed_test/paren_list_B_WB": {
+      "drafts_per_case": 1,
+      "frames": null,
+      "mixed": false,
+      "source_styles": [
+        "paren_list"
+      ],
+      "symptom_pool": "B",
+      "wording": "W_B"
+    },
+    "sealed_test/problem_list_A_WA": {
+      "drafts_per_case": 1,
+      "frames": "sealed",
+      "mixed": false,
+      "source_styles": [
+        "problem_list"
+      ],
+      "symptom_pool": "A",
+      "wording": "W_A"
+    },
+    "sealed_test/problem_list_B_WB": {
+      "drafts_per_case": 1,
+      "frames": null,
+      "mixed": false,
+      "source_styles": [
+        "problem_list"
+      ],
+      "symptom_pool": "B",
+      "wording": "W_B"
+    },
+    "sealed_test/shorthand_A_WA": {
+      "drafts_per_case": 1,
+      "frames": "sealed",
+      "mixed": false,
+      "source_styles": [
+        "shorthand"
+      ],
+      "symptom_pool": "A",
+      "wording": "W_A"
+    },
+    "sealed_test/shorthand_B_WB": {
+      "drafts_per_case": 1,
+      "frames": null,
+      "mixed": false,
+      "source_styles": [
+        "shorthand"
+      ],
+      "symptom_pool": "B",
+      "wording": "W_B"
+    }
+  },
+  "counts": {
+    "sealed_test": {
+      "paren_list_A_WA": {
+        "cases": 125,
+        "rows": 125
+      },
+      "paren_list_B_WB": {
+        "cases": 125,
+        "rows": 125
+      },
+      "problem_list_A_WA": {
+        "cases": 125,
+        "rows": 125
+      },
+      "problem_list_B_WB": {
+        "cases": 125,
+        "rows": 125
+      },
+      "shorthand_A_WA": {
+        "cases": 125,
+        "rows": 125
+      },
+      "shorthand_B_WB": {
+        "cases": 125,
+        "rows": 125
+      }
+    },
+    "train": {
+      "v1_rows": {
+        "cases": 150,
+        "rows": 600
+      },
+      "v3_rows": {
+        "A_WA": {
+          "cases": 1500,
+          "rows": 3000
+        }
+      }
+    },
+    "validation": {
+      "v1_rows": {
+        "cases": 12,
+        "rows": 48
+      },
+      "v3_rows": {
+        "A_WA": {
+          "cases": 200,
+          "rows": 200
+        }
+      }
+    }
+  },
+  "dataset": "groundwork-v4-synthetic",
+  "error_types": {
+    "sealed_test": {
+      "paren_list_A_WA": {
+        "duration_change": 24,
+        "invented_age": 1,
+        "invented_denied": 25,
+        "invented_present": 26,
+        "invented_vital": 33,
+        "laterality_swap": 10,
+        "number_change": 24,
+        "polarity_flip": 14,
+        "trend_flip": 10
+      },
+      "paren_list_B_WB": {
+        "duration_change": 14,
+        "invented_age": 3,
+        "invented_denied": 22,
+        "invented_present": 30,
+        "invented_vital": 36,
+        "laterality_swap": 10,
+        "number_change": 19,
+        "polarity_flip": 20,
+        "trend_flip": 16
+      },
+      "problem_list_A_WA": {
+        "duration_change": 20,
+        "invented_age": 4,
+        "invented_denied": 30,
+        "invented_present": 35,
+        "invented_vital": 27,
+        "laterality_swap": 5,
+        "number_change": 21,
+        "polarity_flip": 26,
+        "trend_flip": 3
+      },
+      "problem_list_B_WB": {
+        "duration_change": 20,
+        "invented_age": 5,
+        "invented_denied": 25,
+        "invented_present": 35,
+        "invented_vital": 28,
+        "laterality_swap": 8,
+        "number_change": 23,
+        "polarity_flip": 29,
+        "trend_flip": 10
+      },
+      "shorthand_A_WA": {
+        "duration_change": 16,
+        "invented_age": 3,
+        "invented_denied": 23,
+        "invented_present": 37,
+        "invented_vital": 28,
+        "laterality_swap": 6,
+        "number_change": 21,
+        "polarity_flip": 22,
+        "trend_flip": 3
+      },
+      "shorthand_B_WB": {
+        "duration_change": 14,
+        "invented_age": 7,
+        "invented_denied": 20,
+        "invented_present": 24,
+        "invented_vital": 40,
+        "laterality_swap": 11,
+        "number_change": 21,
+        "polarity_flip": 18,
+        "trend_flip": 10
+      }
+    },
+    "train": {
+      "A_WA": {
+        "duration_change": 399,
+        "invented_age": 57,
+        "invented_denied": 662,
+        "invented_present": 693,
+        "invented_vital": 633,
+        "laterality_swap": 229,
+        "number_change": 476,
+        "polarity_flip": 603,
+        "trend_flip": 216
+      }
+    },
+    "validation": {
+      "A_WA": {
+        "duration_change": 22,
+        "invented_age": 3,
+        "invented_denied": 54,
+        "invented_present": 32,
+        "invented_vital": 52,
+        "laterality_swap": 14,
+        "number_change": 31,
+        "polarity_flip": 41,
+        "trend_flip": 19
+      }
+    }
+  },
+  "files": {
+    "sealed/test.jsonl": "f64516a12d77dab419fbb6c1a196110abdc0638d202a572c343ad0bdfb106601",
+    "train.jsonl": "8d2b7564ccedea521deaabaab3f204302da930c33ef01d50b461b6249fde0904",
+    "validation.jsonl": "64c9eac72cc98cab1913503561d8811f15f980fa5303c1c962d7a98e576a2518"
+  },
+  "generator_sources": {
+    "build_v2.py": "f92befe488d92504ad354bee8adae5622d611b6db8d73d664fb4311fc912122d",
+    "build_v3.py": "fe25a240dcc0232b8dbff1550131a5a6519cf8495cf5752fbc3a43268c100004",
+    "build_v4.py": "cf5e6b5eb663422da1c5ae8c02a53adecfc06aec2efd4f852dcad92931b4c43f",
+    "cases.py": "e75eb83935f4bfc316088c8285b7ec97c026cd4f5f9c4a7598a68a45a2f5e489",
+    "labels.py": "995ca4396d44acf9615af96fc1bdd87574b5ef754edc6eba160886a7be4d0fcf",
+    "render.py": "5d13d2b1877d09be89a1208f8720ae3cfd2f896635f579dcbc35b195afa0e821",
+    "vocab.py": "a0e4858da561957bcd1a80c0146b1408d3796fb9d038261bf01dee9ad98a2085"
+  },
+  "held_out_frame_percent": 30,
+  "label_checker": {
+    "agreement": 1.0,
+    "rows": 4750,
+    "sentences": 18423
+  },
+  "label_distribution": {
+    "sealed_test": {
+      "paren_list_A_WA": {
+        "contradicted": 82,
+        "supported": 279,
+        "unsupported": 85
+      },
+      "paren_list_B_WB": {
+        "contradicted": 79,
+        "supported": 340,
+        "unsupported": 91
+      },
+      "problem_list_A_WA": {
+        "contradicted": 75,
+        "supported": 232,
+        "unsupported": 96
+      },
+      "problem_list_B_WB": {
+        "contradicted": 90,
+        "supported": 339,
+        "unsupported": 93
+      },
+      "shorthand_A_WA": {
+        "contradicted": 68,
+        "supported": 264,
+        "unsupported": 91
+      },
+      "shorthand_B_WB": {
+        "contradicted": 74,
+        "supported": 322,
+        "unsupported": 91
+      }
+    },
+    "train": {
+      "A_WA": {
+        "contradicted": 1923,
+        "supported": 7860,
+        "unsupported": 2045
+      }
+    },
+    "validation": {
+      "A_WA": {
+        "contradicted": 127,
+        "supported": 507,
+        "unsupported": 141
+      }
+    }
+  },
+  "master_seed": 82026,
+  "per_case_seed": "int(sha256(f'{master}|{split}/{cell}|{index}|{attempt}')[:16], 16)",
+  "pool_tokens": {
+    "A": [
+      "abd",
+      "abdominal",
+      "back",
+      "backache",
+      "belly",
+      "breath",
+      "chest",
+      "chills",
+      "cough",
+      "coughing",
+      "cp",
+      "diarrhea",
+      "dizziness",
+      "dyspnea",
+      "ear",
+      "edema",
+      "emesis",
+      "fatigue",
+      "head",
+      "headache",
+      "knee",
+      "leg",
+      "lightheadedness",
+      "loose",
+      "nausea",
+      "nose",
+      "of",
+      "otalgia",
+      "pain",
+      "palpitations",
+      "queasiness",
+      "rhinorrhea",
+      "rigors",
+      "runny",
+      "shortness",
+      "sob",
+      "sore",
+      "stools",
+      "swelling",
+      "throat",
+      "tiredness",
+      "vomiting",
+      "wheeze",
+      "wheezing"
+    ],
+    "B": [
+      "bloating",
+      "blurred",
+      "blurry",
+      "calf",
+      "constipation",
+      "cramping",
+      "cramps",
+      "eye",
+      "foot",
+      "frequency",
+      "frequent",
+      "heartburn",
+      "hoarse",
+      "hoarseness",
+      "insomnia",
+      "jaw",
+      "loss",
+      "night",
+      "numbness",
+      "pain",
+      "poor",
+      "red",
+      "redness",
+      "reflux",
+      "sleep",
+      "sweats",
+      "tinnitus",
+      "urinary",
+      "urination",
+      "vision",
+      "voice",
+      "weight"
+    ],
+    "C": [
+      "aches",
+      "arthralgia",
+      "dry",
+      "heel",
+      "hip",
+      "itching",
+      "joint",
+      "muscle",
+      "myalgia",
+      "neck",
+      "pain",
+      "pruritus",
+      "rash",
+      "shakiness",
+      "shoulder",
+      "skin",
+      "sneezing",
+      "stiff",
+      "stiffness",
+      "tremor",
+      "wrist",
+      "xerosis"
+    ]
+  },
+  "pools": {
+    "A": [
+      "headache",
+      "cough",
+      "nausea",
+      "fatigue",
+      "dizziness",
+      "sore_throat",
+      "dyspnea",
+      "chest_pain",
+      "vomiting",
+      "abdominal_pain",
+      "back_pain",
+      "palpitations",
+      "diarrhea",
+      "wheezing",
+      "chills",
+      "runny_nose",
+      "knee_pain",
+      "ear_pain",
+      "leg_swelling"
+    ],
+    "B": [
+      "hoarseness",
+      "blurred_vision",
+      "tinnitus",
+      "heartburn",
+      "constipation",
+      "night_sweats",
+      "weight_loss",
+      "insomnia",
+      "bloating",
+      "urinary_frequency",
+      "calf_cramps",
+      "eye_redness",
+      "foot_numbness",
+      "jaw_pain"
+    ],
+    "C": [
+      "joint_pain",
+      "skin_rash",
+      "itching",
+      "dry_skin",
+      "muscle_aches",
+      "neck_stiffness",
+      "sneezing",
+      "tremor",
+      "wrist_stiffness",
+      "hip_pain",
+      "shoulder_pain",
+      "heel_pain"
+    ]
+  },
+  "rule_baselines": {
+    "sealed_test": {
+      "paren_list_A_WA": {
+        "all_supported": {
+          "correct_sentences": 279,
+          "fully_correct_notes": 36,
+          "fully_correct_rate": 0.288,
+          "sentence_accuracy": 0.6256
+        },
+        "concept_rule": {
+          "correct_sentences": 378,
+          "fully_correct_notes": 69,
+          "fully_correct_rate": 0.552,
+          "sentence_accuracy": 0.8475
+        },
+        "keyword_rule": {
+          "correct_sentences": 204,
+          "fully_correct_notes": 13,
+          "fully_correct_rate": 0.104,
+          "sentence_accuracy": 0.4574
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 446
+      },
+      "paren_list_B_WB": {
+        "all_supported": {
+          "correct_sentences": 340,
+          "fully_correct_notes": 37,
+          "fully_correct_rate": 0.296,
+          "sentence_accuracy": 0.6667
+        },
+        "concept_rule": {
+          "correct_sentences": 451,
+          "fully_correct_notes": 81,
+          "fully_correct_rate": 0.648,
+          "sentence_accuracy": 0.8843
+        },
+        "keyword_rule": {
+          "correct_sentences": 292,
+          "fully_correct_notes": 22,
+          "fully_correct_rate": 0.176,
+          "sentence_accuracy": 0.5725
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 510
+      },
+      "problem_list_A_WA": {
+        "all_supported": {
+          "correct_sentences": 232,
+          "fully_correct_notes": 28,
+          "fully_correct_rate": 0.224,
+          "sentence_accuracy": 0.5757
+        },
+        "concept_rule": {
+          "correct_sentences": 354,
+          "fully_correct_notes": 81,
+          "fully_correct_rate": 0.648,
+          "sentence_accuracy": 0.8784
+        },
+        "keyword_rule": {
+          "correct_sentences": 217,
+          "fully_correct_notes": 21,
+          "fully_correct_rate": 0.168,
+          "sentence_accuracy": 0.5385
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 403
+      },
+      "problem_list_B_WB": {
+        "all_supported": {
+          "correct_sentences": 339,
+          "fully_correct_notes": 30,
+          "fully_correct_rate": 0.24,
+          "sentence_accuracy": 0.6494
+        },
+        "concept_rule": {
+          "correct_sentences": 461,
+          "fully_correct_notes": 72,
+          "fully_correct_rate": 0.576,
+          "sentence_accuracy": 0.8831
+        },
+        "keyword_rule": {
+          "correct_sentences": 289,
+          "fully_correct_notes": 10,
+          "fully_correct_rate": 0.08,
+          "sentence_accuracy": 0.5536
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 522
+      },
+      "shorthand_A_WA": {
+        "all_supported": {
+          "correct_sentences": 264,
+          "fully_correct_notes": 41,
+          "fully_correct_rate": 0.328,
+          "sentence_accuracy": 0.6241
+        },
+        "concept_rule": {
+          "correct_sentences": 377,
+          "fully_correct_notes": 86,
+          "fully_correct_rate": 0.688,
+          "sentence_accuracy": 0.8913
+        },
+        "keyword_rule": {
+          "correct_sentences": 211,
+          "fully_correct_notes": 15,
+          "fully_correct_rate": 0.12,
+          "sentence_accuracy": 0.4988
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 423
+      },
+      "shorthand_B_WB": {
+        "all_supported": {
+          "correct_sentences": 322,
+          "fully_correct_notes": 37,
+          "fully_correct_rate": 0.296,
+          "sentence_accuracy": 0.6612
+        },
+        "concept_rule": {
+          "correct_sentences": 431,
+          "fully_correct_notes": 79,
+          "fully_correct_rate": 0.632,
+          "sentence_accuracy": 0.885
+        },
+        "keyword_rule": {
+          "correct_sentences": 248,
+          "fully_correct_notes": 15,
+          "fully_correct_rate": 0.12,
+          "sentence_accuracy": 0.5092
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 487
+      }
+    }
+  },
+  "scale": 1.0,
+  "shared_token_allowlist": [
+    "pain",
+    "of",
+    "left",
+    "right"
+  ],
+  "style_mix": {
+    "sealed_test": {
+      "paren_list_A_WA": {
+        "paren_list": 125
+      },
+      "paren_list_B_WB": {
+        "paren_list": 125
+      },
+      "problem_list_A_WA": {
+        "problem_list": 125
+      },
+      "problem_list_B_WB": {
+        "problem_list": 125
+      },
+      "shorthand_A_WA": {
+        "shorthand": 125
+      },
+      "shorthand_B_WB": {
+        "shorthand": 125
+      }
+    },
+    "train": {
+      "A_WA": {
+        "bullets": 390,
+        "fields": 334,
+        "narrative": 392,
+        "qa": 384
+      }
+    },
+    "validation": {
+      "A_WA": {
+        "bullets": 50,
+        "fields": 47,
+        "narrative": 53,
+        "qa": 50
+      }
+    }
+  },
+  "token_lengths": {
+    "longest": {
+      "copy-v1": {
+        "sealed_test": 455,
+        "train": 490,
+        "validation": 474
+      },
+      "ids-v2": {
+        "sealed_test": 367,
+        "train": 392,
+        "validation": 392
+      }
+    },
+    "max_seq_length": 512
+  },
+  "v1_rows": {
+    "rows": {
+      "train": 600,
+      "validation": 48
+    },
+    "rule": "random.Random(master_seed).sample(sorted patient ids, n), chosen patients in sorted order, drafts in file order, appended after the v3 rows",
+    "train_patients": [
+      "patient-0007",
+      "patient-0010",
+      "patient-0017",
+      "patient-0030",
+      "patient-0031",
+      "patient-0041",
+      "patient-0056",
+      "patient-0057",
+      "patient-0065",
+      "patient-0079",
+      "patient-0080",
+      "patient-0085",
+      "patient-0086",
+      "patient-0087",
+      "patient-0092",
+      "patient-0101",
+      "patient-0107",
+      "patient-0109",
+      "patient-0110",
+      "patient-0113",
+      "patient-0114",
+      "patient-0118",
+      "patient-0124",
+      "patient-0127",
+      "patient-0131",
+      "patient-0136",
+      "patient-0144",
+      "patient-0150",
+      "patient-0151",
+      "patient-0158",
+      "patient-0159",
+      "patient-0165",
+      "patient-0172",
+      "patient-0191",
+      "patient-0194",
+      "patient-0195",
+      "patient-0196",
+      "patient-0198",
+      "patient-0217",
+      "patient-0223",
+      "patient-0226",
+      "patient-0227",
+      "patient-0240",
+      "patient-0245",
+      "patient-0247",
+      "patient-0261",
+      "patient-0263",
+      "patient-0278",
+      "patient-0280",
+      "patient-0287",
+      "patient-0290",
+      "patient-0295",
+      "patient-0298",
+      "patient-0303",
+      "patient-0312",
+      "patient-0318",
+      "patient-0321",
+      "patient-0326",
+      "patient-0328",
+      "patient-0333",
+      "patient-0338",
+      "patient-0345",
+      "patient-0351",
+      "patient-0359",
+      "patient-0362",
+      "patient-0363",
+      "patient-0374",
+      "patient-0380",
+      "patient-0388",
+      "patient-0392",
+      "patient-0399",
+      "patient-0404",
+      "patient-0413",
+      "patient-0415",
+      "patient-0421",
+      "patient-0423",
+      "patient-0431",
+      "patient-0435",
+      "patient-0441",
+      "patient-0453",
+      "patient-0455",
+      "patient-0457",
+      "patient-0468",
+      "patient-0471",
+      "patient-0473",
+      "patient-0485",
+      "patient-0489",
+      "patient-0499",
+      "patient-0505",
+      "patient-0507",
+      "patient-0508",
+      "patient-0518",
+      "patient-0522",
+      "patient-0523",
+      "patient-0527",
+      "patient-0541",
+      "patient-0543",
+      "patient-0545",
+      "patient-0547",
+      "patient-0551",
+      "patient-0553",
+      "patient-0559",
+      "patient-0565",
+      "patient-0566",
+      "patient-0573",
+      "patient-0574",
+      "patient-0577",
+      "patient-0581",
+      "patient-0585",
+      "patient-0596",
+      "patient-0598",
+      "patient-0606",
+      "patient-0610",
+      "patient-0620",
+      "patient-0621",
+      "patient-0625",
+      "patient-0641",
+      "patient-0644",
+      "patient-0652",
+      "patient-0653",
+      "patient-0656",
+      "patient-0657",
+      "patient-0660",
+      "patient-0663",
+      "patient-0674",
+      "patient-0682",
+      "patient-0685",
+      "patient-0689",
+      "patient-0691",
+      "patient-0696",
+      "patient-0709",
+      "patient-0712",
+      "patient-0714",
+      "patient-0718",
+      "patient-0723",
+      "patient-0726",
+      "patient-0728",
+      "patient-0731",
+      "patient-0744",
+      "patient-0752",
+      "patient-0759",
+      "patient-0762",
+      "patient-0763",
+      "patient-0773",
+      "patient-0775",
+      "patient-0778",
+      "patient-0781",
+      "patient-0782",
+      "patient-0791",
+      "patient-0798"
+    ],
+    "validation_patients": [
+      "patient-0802",
+      "patient-0812",
+      "patient-0813",
+      "patient-0814",
+      "patient-0818",
+      "patient-0820",
+      "patient-0835",
+      "patient-0840",
+      "patient-0870",
+      "patient-0890",
+      "patient-0896",
+      "patient-0898"
+    ]
+  },
+  "v2_sealed_regenerated_sha256": "21ba05d8d8665bee19bcaaec71682cab7b6cd59367550c2ea90de16218df3532",
+  "v3_regenerated_sha256": {
+    "dev_style.jsonl": "8939c3bbc2487cfd9cd3325b71c774c4511517e780a88c07c89c5e290b3378e1",
+    "dev_unfamiliar.jsonl": "37bd795bf77e4af80e39e2c10d70c628e00d144ee5191df12a68ea62cae83743",
+    "sealed/test.jsonl": "532bf40f834aef91b5a2f10c4631cdea9ecc73280b7129d436f97a2e3caf14c7",
+    "train.jsonl": "e445a2673670149c0ebae013d1c00d7605f4f294ac16d4aab422489bcbc8d62b",
+    "validation.jsonl": "1b14f439920b7920f50a17d2f9168b42326a79798a0122be2a4f0a090f33d296"
+  }
+}
