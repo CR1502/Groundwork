@@ -1,0 +1,463 @@
+{
+  "purpose": "Post-hoc diagnostic: do numbered-list sources fail because their line numbers collide with\nthe note's sentence numbers?",
+  "note": "Post-hoc diagnostic on the already-opened Phase 9 sealed test. Not a release test.",
+  "rows": 250,
+  "models": {
+    "ids-v2_v3_400_s42": {
+      "original": {
+        "numbered_A_WA": {
+          "attempts": 125,
+          "valid": 8,
+          "usable": 8,
+          "fully_correct": 7,
+          "contradiction_recall": {
+            "count": 3,
+            "of": 75,
+            "rate": 0.04
+          },
+          "false_alarms": {
+            "count": 1,
+            "of": 250,
+            "rate": 0.004
+          }
+        },
+        "numbered_B_WB": {
+          "attempts": 125,
+          "valid": 15,
+          "usable": 15,
+          "fully_correct": 13,
+          "contradiction_recall": {
+            "count": 9,
+            "of": 80,
+            "rate": 0.1125
+          },
+          "false_alarms": {
+            "count": 1,
+            "of": 327,
+            "rate": 0.0030581039755351682
+          }
+        },
+        "all": {
+          "attempts": 250,
+          "valid": 23,
+          "usable": 23,
+          "fully_correct": 20,
+          "contradiction_recall": {
+            "count": 12,
+            "of": 155,
+            "rate": 0.07741935483870968
+          },
+          "false_alarms": {
+            "count": 2,
+            "of": 577,
+            "rate": 0.0034662045060658577
+          }
+        }
+      },
+      "letters": {
+        "numbered_A_WA": {
+          "attempts": 125,
+          "valid": 117,
+          "usable": 117,
+          "fully_correct": 81,
+          "contradiction_recall": {
+            "count": 60,
+            "of": 75,
+            "rate": 0.8
+          },
+          "false_alarms": {
+            "count": 21,
+            "of": 250,
+            "rate": 0.084
+          }
+        },
+        "numbered_B_WB": {
+          "attempts": 125,
+          "valid": 107,
+          "usable": 107,
+          "fully_correct": 100,
+          "contradiction_recall": {
+            "count": 74,
+            "of": 80,
+            "rate": 0.925
+          },
+          "false_alarms": {
+            "count": 5,
+            "of": 327,
+            "rate": 0.01529051987767584
+          }
+        },
+        "all": {
+          "attempts": 250,
+          "valid": 224,
+          "usable": 224,
+          "fully_correct": 181,
+          "contradiction_recall": {
+            "count": 134,
+            "of": 155,
+            "rate": 0.864516129032258
+          },
+          "false_alarms": {
+            "count": 26,
+            "of": 577,
+            "rate": 0.045060658578856154
+          }
+        }
+      },
+      "stripped": {
+        "numbered_A_WA": {
+          "attempts": 125,
+          "valid": 125,
+          "usable": 125,
+          "fully_correct": 95,
+          "contradiction_recall": {
+            "count": 66,
+            "of": 75,
+            "rate": 0.88
+          },
+          "false_alarms": {
+            "count": 15,
+            "of": 250,
+            "rate": 0.06
+          }
+        },
+        "numbered_B_WB": {
+          "attempts": 125,
+          "valid": 124,
+          "usable": 124,
+          "fully_correct": 118,
+          "contradiction_recall": {
+            "count": 78,
+            "of": 80,
+            "rate": 0.975
+          },
+          "false_alarms": {
+            "count": 4,
+            "of": 327,
+            "rate": 0.012232415902140673
+          }
+        },
+        "all": {
+          "attempts": 250,
+          "valid": 249,
+          "usable": 249,
+          "fully_correct": 213,
+          "contradiction_recall": {
+            "count": 144,
+            "of": 155,
+            "rate": 0.9290322580645162
+          },
+          "false_alarms": {
+            "count": 19,
+            "of": 577,
+            "rate": 0.03292894280762565
+          }
+        }
+      }
+    },
+    "ids-v2_v3_400_s43": {
+      "original": {
+        "numbered_A_WA": {
+          "attempts": 125,
+          "valid": 13,
+          "usable": 13,
+          "fully_correct": 8,
+          "contradiction_recall": {
+            "count": 1,
+            "of": 75,
+            "rate": 0.013333333333333334
+          },
+          "false_alarms": {
+            "count": 0,
+            "of": 250,
+            "rate": 0.0
+          }
+        },
+        "numbered_B_WB": {
+          "attempts": 125,
+          "valid": 22,
+          "usable": 22,
+          "fully_correct": 12,
+          "contradiction_recall": {
+            "count": 4,
+            "of": 80,
+            "rate": 0.05
+          },
+          "false_alarms": {
+            "count": 5,
+            "of": 327,
+            "rate": 0.01529051987767584
+          }
+        },
+        "all": {
+          "attempts": 250,
+          "valid": 35,
+          "usable": 35,
+          "fully_correct": 20,
+          "contradiction_recall": {
+            "count": 5,
+            "of": 155,
+            "rate": 0.03225806451612903
+          },
+          "false_alarms": {
+            "count": 5,
+            "of": 577,
+            "rate": 0.008665511265164644
+          }
+        }
+      },
+      "letters": {
+        "numbered_A_WA": {
+          "attempts": 125,
+          "valid": 110,
+          "usable": 110,
+          "fully_correct": 54,
+          "contradiction_recall": {
+            "count": 11,
+            "of": 75,
+            "rate": 0.14666666666666667
+          },
+          "false_alarms": {
+            "count": 12,
+            "of": 250,
+            "rate": 0.048
+          }
+        },
+        "numbered_B_WB": {
+          "attempts": 125,
+          "valid": 97,
+          "usable": 97,
+          "fully_correct": 48,
+          "contradiction_recall": {
+            "count": 10,
+            "of": 80,
+            "rate": 0.125
+          },
+          "false_alarms": {
+            "count": 13,
+            "of": 327,
+            "rate": 0.039755351681957186
+          }
+        },
+        "all": {
+          "attempts": 250,
+          "valid": 207,
+          "usable": 207,
+          "fully_correct": 102,
+          "contradiction_recall": {
+            "count": 21,
+            "of": 155,
+            "rate": 0.13548387096774195
+          },
+          "false_alarms": {
+            "count": 25,
+            "of": 577,
+            "rate": 0.043327556325823226
+          }
+        }
+      },
+      "stripped": {
+        "numbered_A_WA": {
+          "attempts": 125,
+          "valid": 125,
+          "usable": 125,
+          "fully_correct": 67,
+          "contradiction_recall": {
+            "count": 15,
+            "of": 75,
+            "rate": 0.2
+          },
+          "false_alarms": {
+            "count": 11,
+            "of": 250,
+            "rate": 0.044
+          }
+        },
+        "numbered_B_WB": {
+          "attempts": 125,
+          "valid": 125,
+          "usable": 125,
+          "fully_correct": 68,
+          "contradiction_recall": {
+            "count": 21,
+            "of": 80,
+            "rate": 0.2625
+          },
+          "false_alarms": {
+            "count": 16,
+            "of": 327,
+            "rate": 0.04892966360856269
+          }
+        },
+        "all": {
+          "attempts": 250,
+          "valid": 250,
+          "usable": 250,
+          "fully_correct": 135,
+          "contradiction_recall": {
+            "count": 36,
+            "of": 155,
+            "rate": 0.23225806451612904
+          },
+          "false_alarms": {
+            "count": 27,
+            "of": 577,
+            "rate": 0.04679376083188908
+          }
+        }
+      }
+    },
+    "ids-v2_v3_400_s44": {
+      "original": {
+        "numbered_A_WA": {
+          "attempts": 125,
+          "valid": 24,
+          "usable": 24,
+          "fully_correct": 16,
+          "contradiction_recall": {
+            "count": 16,
+            "of": 75,
+            "rate": 0.21333333333333335
+          },
+          "false_alarms": {
+            "count": 1,
+            "of": 250,
+            "rate": 0.004
+          }
+        },
+        "numbered_B_WB": {
+          "attempts": 125,
+          "valid": 32,
+          "usable": 32,
+          "fully_correct": 21,
+          "contradiction_recall": {
+            "count": 24,
+            "of": 80,
+            "rate": 0.3
+          },
+          "false_alarms": {
+            "count": 5,
+            "of": 327,
+            "rate": 0.01529051987767584
+          }
+        },
+        "all": {
+          "attempts": 250,
+          "valid": 56,
+          "usable": 56,
+          "fully_correct": 37,
+          "contradiction_recall": {
+            "count": 40,
+            "of": 155,
+            "rate": 0.25806451612903225
+          },
+          "false_alarms": {
+            "count": 6,
+            "of": 577,
+            "rate": 0.010398613518197574
+          }
+        }
+      },
+      "letters": {
+        "numbered_A_WA": {
+          "attempts": 125,
+          "valid": 122,
+          "usable": 122,
+          "fully_correct": 90,
+          "contradiction_recall": {
+            "count": 58,
+            "of": 75,
+            "rate": 0.7733333333333333
+          },
+          "false_alarms": {
+            "count": 10,
+            "of": 250,
+            "rate": 0.04
+          }
+        },
+        "numbered_B_WB": {
+          "attempts": 125,
+          "valid": 116,
+          "usable": 116,
+          "fully_correct": 96,
+          "contradiction_recall": {
+            "count": 61,
+            "of": 80,
+            "rate": 0.7625
+          },
+          "false_alarms": {
+            "count": 3,
+            "of": 327,
+            "rate": 0.009174311926605505
+          }
+        },
+        "all": {
+          "attempts": 250,
+          "valid": 238,
+          "usable": 238,
+          "fully_correct": 186,
+          "contradiction_recall": {
+            "count": 119,
+            "of": 155,
+            "rate": 0.7677419354838709
+          },
+          "false_alarms": {
+            "count": 13,
+            "of": 577,
+            "rate": 0.022530329289428077
+          }
+        }
+      },
+      "stripped": {
+        "numbered_A_WA": {
+          "attempts": 125,
+          "valid": 125,
+          "usable": 125,
+          "fully_correct": 96,
+          "contradiction_recall": {
+            "count": 60,
+            "of": 75,
+            "rate": 0.8
+          },
+          "false_alarms": {
+            "count": 7,
+            "of": 250,
+            "rate": 0.028
+          }
+        },
+        "numbered_B_WB": {
+          "attempts": 125,
+          "valid": 125,
+          "usable": 125,
+          "fully_correct": 106,
+          "contradiction_recall": {
+            "count": 66,
+            "of": 80,
+            "rate": 0.825
+          },
+          "false_alarms": {
+            "count": 3,
+            "of": 327,
+            "rate": 0.009174311926605505
+          }
+        },
+        "all": {
+          "attempts": 250,
+          "valid": 250,
+          "usable": 250,
+          "fully_correct": 202,
+          "contradiction_recall": {
+            "count": 126,
+            "of": 155,
+            "rate": 0.8129032258064516
+          },
+          "false_alarms": {
+            "count": 10,
+            "of": 577,
+            "rate": 0.01733102253032929
+          }
+        }
+      }
+    }
+  }
+}
