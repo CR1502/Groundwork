@@ -5,12 +5,18 @@ from pathlib import Path
 
 from groundwork.contract import COPY_INSTRUCTIONS as INSTRUCTIONS
 from groundwork.contract import COPY_V1, IDS_V2, IDS_V3, build_messages, ids_answer, labels_from_copy_output
+from groundwork.contract_v4 import IDS_V4, sids_answer
+from groundwork.contract_v4 import build_messages as build_messages_v4
 from groundwork.schemas import NoteInput, NoteOutput
 
 
 def make_conversation(row: dict, contract: str = COPY_V1) -> dict:
     """Build one training conversation. The prompt comes from the shared contract module."""
     note = NoteInput.model_validate(row["input"])
+    if contract == IDS_V4:
+        messages = build_messages_v4(note.source, note.generated_note)
+        labels = row.get("labels") or labels_from_copy_output(note.generated_note, row["output"])
+        return {"messages": [*messages, {"role": "assistant", "content": sids_answer(labels)}]}
     messages = build_messages(contract, note.source, note.generated_note)
     if contract in (IDS_V2, IDS_V3):
         labels = row.get("labels") or labels_from_copy_output(note.generated_note, row["output"])
