@@ -162,6 +162,51 @@ done
 
 **Scoring.** Scoring reads the Phase 8 candidate's replies on the Phase 8 sealed test and the release's replies on `v1_test` from `outputs/phase8/generations/`, so neither set is opened again. It checks the data against the pre-registered fingerprints. Training and generation took about 1 hour 45 minutes on an M3 Pro, so keep the Mac awake, for example with `caffeinate -i -s`.
 
+## Reproduce Phase 10: list-safe prompts and steadier training
+
+Phase 10 removes list markers from the source before the model sees it (the ids-v3 prompt). It trains five seeds for 1,200 updates each, keeping the checkpoint with the lowest validation loss. Training adds 600 old-style v1 drafts. The models are tested on a new sealed test in three source styles never seen in training. The [pre-registration](../results/phase10_preregistration.md) fixes the recipe, the models, the measures and the release rules.
+
+**Before you start:**
+- Phase 10 reuses the Phase 8 and 9 adapters and two sets of saved Phase 8 replies, so run Phases 8 and 9 first.
+- If `outputs/phase10/` already holds a run, rename it first.
+
+**The diagnostic that chose the normaliser** reruns the Phase 9 adapters on the opened Phase 9 numbered notes, with the list markers rewritten. Its `score` step rewrites `results/phase10_diagnostic.json`, so check `git diff` afterwards.
+
+```sh
+for s in 42 43 44; do
+    "$py" -m groundwork.evaluation.numbering_diagnostic run ids-v2_v3_400_s$s
+done
+"$py" -m groundwork.evaluation.numbering_diagnostic score
+```
+
+**Data and training:**
+
+```sh
+"$py" -m groundwork.data.build_v4              # byte-identical to data/v4/manifest.json
+shasum -a 256 data/v4/*.jsonl data/v4/sealed/test.jsonl
+for s in 42 43 44 45 46; do
+    "$py" -m groundwork.training.phase10_train --seed $s
+done
+```
+
+Compare the hashes with the [pre-registration](../results/phase10_preregistration.md#data-fingerprints). Each run writes its checkpoints to `outputs/phase10/adapters/ids-v3_v4_1200_s<seed>/checkpoints/`. It copies the selected one to the run's top level and checks that it reloads with the same outputs. If a run crashes, delete its partial directory before training that seed again.
+
+**Replies and scoring.** Generate replies with one fresh process per model. The new sealed test only runs with `--sealed`, when the Phase 10 pre-registration is committed and unchanged, and only for the nine models it names.
+
+```sh
+for s in 42 43 44 45 46; do
+    sets=(v4_sealed v3_sealed v4_validation v3_dev v3_dev_style v1_test)
+    if [ $s = 42 ]; then sets+=(v2_sealed v1_ood); fi
+    "$py" -m groundwork.evaluation.phase10_generate ids-v3_v4_1200_s$s "${sets[@]}" --sealed
+done
+for m in release copy-v1_v2_400_s42 ids-v2_v3_400_s42 ids-v2_v3_400_s42@ids-v3; do
+    "$py" -m groundwork.evaluation.phase10_generate $m v4_sealed --sealed
+done
+"$py" -m groundwork.evaluation.phase10 --output outputs/phase10/phase10_replay.json
+```
+
+The array syntax needs zsh or bash. `ids-v2_v3_400_s42@ids-v3` runs the Phase 9 adapter with the ids-v3 prompt, and its replies are saved under `ids-v2_v3_400_s42_as_ids-v3`. Scoring reads the same two Phase 8 reply sets as Phase 9. It checks the data and each run's training file against the pre-registered fingerprints. Training and generation took about 3 hours 47 minutes on an M3 Pro, so keep the Mac awake, for example with `caffeinate -i -s`.
+
 ## Browser checks
 
 With the preview on port 8000 and the live app on port 8765, run `node tests/browser_review.cjs` from the repository root. The optional script needs a locally resolvable Playwright package and Chromium. Set `CHROMIUM_PATH` if using an existing browser executable. The script simulates generation and a failed check to test draft recovery, keyboard navigation, layout and network destinations. For a real inference check, use the synthetic example in the README.

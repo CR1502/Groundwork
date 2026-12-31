@@ -217,6 +217,25 @@ Phase 9 asks whether the Phase 8 candidate's invalid replies on an unseen source
 
 The likely fix is to mark note sentences with labels that cannot appear in a source. That is a proposal and has not been tested. The [reproduction guide](docs/reproduce.md#reproduce-phase-9-mixed-source-styles) lists the commands.
 
+## Phase 10: list-safe prompts and steadier training
+
+Phase 10 tries to fix the three problems Phase 9 left: numbered-list sources, seeds that disagree and lost old-style contradictions. It is a research comparison. The live demo still runs the released copy-v1 adapter.
+
+- **List markers removed (`ids-v3`).** A [post-hoc check](results/phase10_diagnostic.json) showed that the source's list numbers caused the Phase 9 failure. Before the model runs, the server now removes markers such as `1.`, `2)` or `(a)` from runs of lines that count up. The reply format is unchanged.
+- **Steadier training.** Each of five seeds trained for 1,200 updates with a warm-up and a falling learning rate. The checkpoint with the lowest validation loss was kept. 600 old-style drafts were added to training.
+- **New sealed test.** It has 750 new cases in three source styles never seen in training: "1) …" lists, "Problem 1: …" lists (deliberately not cleaned) and number-heavy shorthand.
+- **Pre-registration.** The questions, models, recipe, data fingerprints and ten release rules were [committed](results/phase10_preregistration.md) before any Phase 10 model was trained. The new tenth rule requires the five seeds to agree within 15 points.
+
+**Result: do not promote. The released copy-v1 adapter stays live and remains the default.** No ID-format adapter is registered or deployed. All figures are synthetic and were measured with MLX on a Mac. The [Phase 10 results](results/phase10.md) have the full tables.
+
+- **The list failure is fixed where markers are removed.** Every seed gave valid replies for all 750 new sealed notes except a few "Problem N:" sources, and for all 250 of Phase 9's numbered notes. Removing the markers alone took the Phase 9 model from 54 to 250 valid replies on "1) …" lists.
+- **The candidate passed seven of the nine rules that could be run.** The candidate (ids-v3, v4 data, 1,200 updates, seed 42) fully checked 294 of 375 unfamiliar sealed notes (78.4%), against 232 for a concept-matching rule and 2 for the release.
+- **The seeds still disagree on new wording.** Across the five seeds, unfamiliar scores ranged from 216 to 302 of 375. That breaks the new stability rule. The weaker seeds flagged many more correct sentences in unfamiliar wording: 178 of 1,001 for the worst, against 52 for the candidate.
+- **False alarms were inconclusive.** Against the matched copy-v1 / v2 model, the candidate raised the same number on unfamiliar notes, but the interval reached 2.3 points, just past the 2-point limit.
+- **Validation loss gave no warning.** The validation set holds only familiar wording, and the seed with the lowest loss scored worst on unfamiliar notes.
+
+The [reproduction guide](docs/reproduce.md#reproduce-phase-10-list-safe-prompts-and-steadier-training) lists the commands.
+
 ## Architecture
 
 The diagram shows local inference. The [Modal version](docs/modal.md) runs a separate web service and an on-demand GPU worker.
@@ -274,7 +293,7 @@ Look for `output.status` and the three claim lists defined in the [response sche
 
 ### Choose a verifier contract
 
-The server reads `GROUNDWORK_VERIFIER` on each check. It defaults to `copy-v1`, the released adapter described above. Setting it to `ids-v2` selects the sentence-ID contract, but only a pinned adapter can serve it. Each contract needs an entry in the [verifier registry](src/groundwork/checker.py) with its adapter path and file hashes. No ids-v2 adapter is registered yet, so every check returns HTTP 503 with no verdict. Nothing falls back to another model.
+The server reads `GROUNDWORK_VERIFIER` on each check. It defaults to `copy-v1`, the released adapter described above. Setting it to `ids-v2` selects the sentence-ID contract, but only a pinned adapter can serve it. Each contract needs an entry in the [verifier registry](src/groundwork/checker.py) with its adapter path and file hashes. No ids-v2 adapter is registered yet, so every check returns HTTP 503 with no verdict. Nothing falls back to another model. The Phase 10 research contract, `ids-v3`, is not registered either and also returns HTTP 503.
 
 ```sh
 GROUNDWORK_VERIFIER=ids-v2 PYTHONPATH=src .venv/bin/python -m groundwork.server
@@ -338,11 +357,13 @@ The API tests use stand-ins for the models. The optional [browser checks](docs/r
 | Data and labels | [Synthetic generator](src/groundwork/data/generate.py), [error injection](src/groundwork/data/inject_errors.py), [schemas](src/groundwork/schemas.py) |
 | Phase 8 data | [v2 builder](src/groundwork/data/build_v2.py), [structured cases](src/groundwork/data/cases.py), [text rendering](src/groundwork/data/render.py), [independent label checker](src/groundwork/data/labels.py), [manifest](data/v2/manifest.json) |
 | Phase 9 data | [v3 builder](src/groundwork/data/build_v3.py), [source styles](src/groundwork/data/render.py), [manifest](data/v3/manifest.json) |
+| Phase 10 data | [v4 builder](src/groundwork/data/build_v4.py), [manifest](data/v4/manifest.json) |
 | Verifier contracts | [Sentence splitter, shared prompts and reply parser](src/groundwork/contract.py), [verifier registry](src/groundwork/checker.py) |
 | Training | [Supervised LoRA](src/groundwork/training/prototype.py), [preference pairs](src/groundwork/training/preferences.py), [DPO](src/groundwork/training/train_dpo.py), [Phase 8 and 9 runs](src/groundwork/training/phase8_train.py) |
 | Evaluation | [Metrics](src/groundwork/evaluation/metrics.py), [matched comparison](src/groundwork/evaluation/phase6.py), [dashboard export](src/groundwork/evaluation/export_dashboard.py) |
 | Phase 8 evaluation | [Failure audit](src/groundwork/evaluation/failure_analysis.py), [common-task scoring](src/groundwork/evaluation/common_task.py), [reply generation](src/groundwork/evaluation/phase8_generate.py), [scoring and release rules](src/groundwork/evaluation/phase8.py), [pre-registration](results/phase8_preregistration.md) |
 | Phase 9 evaluation | [Reply generation](src/groundwork/evaluation/phase9_generate.py), [scoring and release rules](src/groundwork/evaluation/phase9.py), [pre-registration](results/phase9_preregistration.md), [results](results/phase9.md) |
+| Phase 10 | [Numbering diagnostic](src/groundwork/evaluation/numbering_diagnostic.py), [source normaliser](src/groundwork/contract.py), [training with checkpoint selection](src/groundwork/training/phase10_train.py), [reply generation](src/groundwork/evaluation/phase10_generate.py), [scoring and release rules](src/groundwork/evaluation/phase10.py), [pre-registration](results/phase10_preregistration.md), [results](results/phase10.md) |
 | Application | [Web interface](src/groundwork/web/), [document import](src/groundwork/documents.py), [tests](tests/) |
 
 ## License

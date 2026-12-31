@@ -4,7 +4,7 @@ Can a locally fine-tuned 1.7B model check synthetic notes as reliably as a large
 
 **On familiar templates, supervised Qwen3 got 304 of 400 notes fully right in the earlier comparison, six fewer than Gemma 4. On unfamiliar wording, none of its replies preserved every claim as required.** The most useful number was the count of fully correct notes across all attempts. It exposed failures that disappeared from precision and recall.
 
-The sections up to the matched MLX study describe the released adapter and its earlier evaluations. [Phase 8](#phase-8-separating-sentence-identification-from-judgement) then asks whether the unfamiliar failures came from the answer format or from the model's judgement. [Phase 9](#phase-9-mixed-source-styles) tests whether training on more source styles fixes the invalid replies Phase 8 found.
+The sections up to the matched MLX study describe the released adapter and its earlier evaluations. [Phase 8](#phase-8-separating-sentence-identification-from-judgement) then asks whether the unfamiliar failures came from the answer format or from the model's judgement. [Phase 9](#phase-9-mixed-source-styles) tests whether training on more source styles fixes the invalid replies Phase 8 found. [Phase 10](#phase-10-list-safe-prompts-and-steadier-training) removes list markers from the source and tests whether a steadier recipe makes seeds agree.
 
 ## How the data was made
 
@@ -216,13 +216,52 @@ The [pre-registration](phase9_preregistration.md) was committed before any Phase
 
 More source styles did not fix invalid replies. The failure comes from the answer format: numbers in the source compete with the sentence numbers. The next format change should make those numbers impossible to confuse, and training should be made stable enough that one seed represents its configuration.
 
+## Phase 10: list-safe prompts and steadier training
+
+Phase 9 left three problems: numbered-list sources broke the ID format, seeds disagreed, and two of three seeds lost old-style contradictions. A post-hoc check on the opened Phase 9 numbered notes ([diagnostic](phase10_diagnostic.json)) reran the three Phase 9 seeds with the list markers changed. Valid replies rose from 23–56 of 250 to 207–238 when the numbers became letters, and to 249–250 when the markers were removed. So the list numbers caused the failure.
+
+### What was pre-registered
+
+The [pre-registration](phase10_preregistration.md) was committed before any Phase 10 model was trained. It fixes:
+- **A new prompt, ids-v3.** The server removes enumeration markers from runs of consecutive lines that count up, before the model sees the source. Lines such as "Problem 1:" are deliberately left alone.
+- **A steadier recipe.** Five seeds were trained for 1,200 updates each, with warm-up and a cosine learning-rate decay. The checkpoint with the lowest whole-validation-set loss was kept.
+- **Old wording.** 600 v1 drafts were added to training.
+- **A new sealed test.** 750 cases in three styles never seen in training: "1) …" lists, "Problem 1: …" lists and number-heavy shorthand.
+- **Ten release rules.** Rule 10 is new: the five seeds' unfamiliar scores must lie within 15 points of each other.
+
+A final code review found four small problems in the scoring and gate code. With the owner's approval, they were fixed while the first seed trained, before any model replied. A dated amendment records this.
+
+### Results
+
+**Verdict: do not promote. The released copy-v1 adapter stays live.** The [full results](phase10.md) and [numbers](phase10.json) give every count. Everything is synthetic and was run with MLX on a Mac.
+
+| Unfamiliar sealed notes fully correct, of 375 | Seed 42 | Seeds 42–46 |
+|---|---:|---:|
+| Release | 2 | — |
+| copy-v1 / v2 | 118 | — |
+| Phase 9 candidate | 215 | — |
+| Phase 9 candidate with the ids-v3 prompt | 289 | — |
+| **ids-v3 / v4 (1,200 updates)** | **294** | 216–302 |
+| Concept rule | 232 | — |
+
+- **Rules.** The candidate passed rules 1–3 and 5–8. It gave valid replies for all 750 sealed notes and beat the concept rule, 78.4% against 61.9%. Rule 10 failed: the seeds spanned 22.9 points. Rule 4 was inconclusive: on unfamiliar notes the candidate and copy-v1 / v2 raised 43 false alarms each on the same 769 sentences, but the interval's upper bound was 2.3 points. Hosted parity was not run.
+- **Normalisation works where it applies.** With the ids-v3 prompt and no retraining, the Phase 9 candidate's valid "1) …" replies rose from 54 to 250 of 250. Every Phase 10 seed gave valid replies for all 250 Phase 9 numbered notes.
+- **Unhandled numbering still collides.** On "Problem N:" sources, 22 of 1,500 replies across the six ID-format adapters labelled the four problems instead of the note's sentences. The candidate had none, and one seed had 11.
+- **Seeds agree on familiar data, not on new wording.** The unfamiliar development set spanned 127–134 of 150 across five seeds, against 66–118 for Phase 9's three. On unfamiliar sealed notes the seeds spanned 216–302 of 375. The difference was mostly false alarms: the seeds flagged 52 to 178 of 1,001 supported sentences.
+- **Validation loss did not predict it.** All seeds kept their last checkpoint. The seed with the lowest validation loss scored worst on unfamiliar notes. The validation set contains only familiar wording.
+- **Old wording.** Every seed scored 400 of 400 on v1_test. The same templates are now in training, so this shows the wording was learned, not that it generalises.
+
+### What Phase 10 changes about the plan
+
+Removing list markers solved the failure it targeted, and the longer recipe steadied the seeds on familiar data. What is left is generalisation to new wording, which differs between seeds, and the validation set cannot see that. The next step should select and test runs on unseen wording, and mark sentences in a way that no source numbering can imitate.
+
 ## What to test next
 
 None of these has been run.
 
-- **Sentence labels that cannot collide with a source.** For example, the server could mark note sentences `S1`, `S2`, and the reply would use those labels. This needs its own pre-registration and a new sealed test that includes numbered-list sources.
-- **Stable runs.** Choose the final adapter by validation loss at fixed points, or train longer at a lower learning rate, and pre-register that choice. Every phase so far has had a seed that behaved very differently.
-- **Old wording in training.** Include v1-style drafts so the older wording is not lost. Two of three Phase 9 seeds missed most old-style contradictions.
+- **Sentence labels that cannot collide with any source.** For example, the server could mark note sentences `S1`, `S2`, and the reply would use those labels. This would cover numbering that the ids-v3 normaliser does not know, such as "Problem 1:". It needs its own pre-registration and a new sealed test.
+- **Select runs on unseen wording.** Add a development set with unfamiliar symptoms and wording, separate from any sealed test, and use it to choose checkpoints or to check stability before naming a candidate. Pre-register that choice.
+- **Find why some seeds over-flag new wording.** Compare the supported sentences that the best and worst seeds disagree on, and test whether more paraphrase variety in training narrows the gap.
 - **Hosted parity.** Before any public release, check that the Modal PyTorch path gives the same labels as the Mac MLX path on 100 fixed notes. This needs an approved deployment.
 
 Separately, label a sample of Gemma drafts for omissions, unsupported statements and contradictions before making claims about the combined workflow.

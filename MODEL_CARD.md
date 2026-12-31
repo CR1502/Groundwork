@@ -94,6 +94,22 @@ Phase 9 trained three more ids-v2 adapters, one for each of seeds 42, 43 and 44,
 
 Seed 43 missed most contradictions on every test set. The [Phase 9 results](results/phase9.md) give the full numbers.
 
+## Phase 10 research adapters
+
+Phase 10 trained five adapters, one for each of seeds 42 to 46. Each used the same LoRA settings for 1,200 updates, with a learning-rate warm-up and cosine decay, and kept the checkpoint with the lowest validation loss. Every seed kept its last one. They read sources through the **ids-v3** prompt: the server first removes list markers such as `1.` or `2)` from consecutive lines, then numbers the draft's sentences as in ids-v2. The reply format is unchanged. The v4 training data adds 600 old-style v1 drafts to the v3 cases. Like the earlier research adapters, they exist only on the development Mac. They are not published, not registered and not deployed. Selecting ids-v3 in the app returns HTTP 503 with no verdict.
+
+**Outcome: not promoted.** The released adapter is unchanged and remains the live model. The pre-named candidate, seed 42, was tested with MLX on a Mac on 750 new synthetic sealed notes, in three source styles not seen in training. It gave valid replies for all 750. It fully checked 294 of 375 unfamiliar notes, where this adapter checked 2 and a concept-matching rule got 232. It passed every rule that could be run except two:
+- **Stability failed.** The five seeds fully checked between 216 and 302 of the 375 unfamiliar notes, beyond the 15-point limit.
+- **The false-alarm comparison was inconclusive.**
+
+The [Phase 10 results](results/phase10.md) give the full numbers.
+
+Failure modes that remain in these adapters:
+- **False alarms on new wording vary by seed.** On unfamiliar sealed notes the seeds flagged between 52 and 178 of 1,001 supported sentences as contradicted or unsupported. Validation loss did not show which seeds would do this.
+- **Numbering the normaliser does not know can still collide.** On "Problem N:" sources with four problems, some seeds labelled the four problems instead of the draft's sentences: 11 of 250 replies for one seed, none for the candidate. The parser rejects these replies, so the app gives no verdict.
+- **The old familiar test is no longer independent.** Every seed scored 400 of 400 on it, but drafts from the same templates are now in training.
+- **No explanations or confidence, and template data,** as for the Phase 8 adapters.
+
 ## Availability
 
 [Try the hosted verifier](https://cr1502--groundwork.us-east.modal.run/) with synthetic text. The [Modal deployment](docs/modal.md) uses PyTorch with the published adapter on an NVIDIA GPU. The reported evaluation figures apply to the MLX implementation on Apple Silicon.
