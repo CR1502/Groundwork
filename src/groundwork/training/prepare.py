@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from groundwork.contract import COPY_INSTRUCTIONS as INSTRUCTIONS
-from groundwork.contract import COPY_V1, IDS_V2, build_messages, ids_answer, labels_from_copy_output
+from groundwork.contract import COPY_V1, IDS_V2, IDS_V3, build_messages, ids_answer, labels_from_copy_output
 from groundwork.schemas import NoteInput, NoteOutput
 
 
@@ -12,7 +12,7 @@ def make_conversation(row: dict, contract: str = COPY_V1) -> dict:
     """Build one training conversation. The prompt comes from the shared contract module."""
     note = NoteInput.model_validate(row["input"])
     messages = build_messages(contract, note.source, note.generated_note)
-    if contract == IDS_V2:
+    if contract in (IDS_V2, IDS_V3):
         labels = row.get("labels") or labels_from_copy_output(note.generated_note, row["output"])
         answer = ids_answer(labels)
     else:

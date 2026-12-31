@@ -14,7 +14,8 @@ from dataclasses import dataclass
 
 COPY_V1 = "copy-v1"
 IDS_V2 = "ids-v2"
-CONTRACTS = (COPY_V1, IDS_V2)
+IDS_V3 = "ids-v3"
+CONTRACTS = (COPY_V1, IDS_V2, IDS_V3)
 LABELS = ("supported", "unsupported", "contradicted")
 MAX_SENTENCES = 20
 MAX_REPLY_CHARS = 4000
@@ -126,9 +127,93 @@ def _require(contract: str) -> None:
         raise ValueError(f"Unknown verifier contract: {contract}")
 
 
+_ROMAN = {numeral: value for value, numeral in enumerate(
+    "i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii xix xx".split(), 1)}
+
+
+def _roman(text):
+    return _ROMAN.get(text.lower())
+
+
+def _letter(text):
+    return ord(text.lower()) - 96
+
+
+# (scheme name, marker pattern with one value group, value function). A marker must be
+# followed by whitespace and then text, so "1.5 mg" and an empty item are never markers.
+_SCHEMES = (
+    ("1.", r"(\d{1,3})\.", int),
+    ("1)", r"(\d{1,3})\)", int),
+    ("(1)", r"\((\d{1,3})\)", int),
+    ("#1", r"#(\d{1,3})[.:)]?", int),
+    ("a.", r"([a-z])\.", _letter),
+    ("a)", r"([a-z])\)", _letter),
+    ("(a)", r"\(([a-z])\)", _letter),
+    ("A.", r"([A-Z])\.", _letter),
+    ("A)", r"([A-Z])\)", _letter),
+    ("i.", r"([ivx]+)\.", _roman),
+    ("i)", r"([ivx]+)\)", _roman),
+    ("(i)", r"\(([ivx]+)\)", _roman),
+    ("I.", r"([IVX]+)\.", _roman),
+    ("I)", r"([IVX]+)\)", _roman),
+    ("(I)", r"\(([IVX]+)\)", _roman),
+)
+_SCHEMES = tuple(
+    (name, re.compile(rf"([ \t]*)({pattern})[ \t]+(?=\S)"), value)
+    for name, pattern, value in _SCHEMES
+)
+_NEWLINE = re.compile(r"(\r\n|\n|\r)")
+
+
+def _strip_runs(source: str) -> str:
+    parts = _NEWLINE.split(source)
+    lines = parts[0::2]
+    cuts = {}  # line index -> (start, end) of the marker and the whitespace after it
+    for _, pattern, value in _SCHEMES:
+        values = []
+        for line in lines:
+            match = pattern.match(line)
+            number = value(match.group(3)) if match else None
+            values.append((number, match))
+        index = 0
+        while index < len(values):
+            end = index + 1
+            while (values[index][0] is not None and end < len(values)
+                   and values[end][0] == values[end - 1][0] + 1):
+                end += 1
+            if values[index][0] is not None and end - index >= 2:
+                for line_index in range(index, end):
+                    match = values[line_index][1]
+                    cuts.setdefault(line_index, (len(match.group(1)), match.end()))
+            index = end
+    for line_index, (start, end) in cuts.items():
+        lines[line_index] = lines[line_index][:start] + lines[line_index][end:]
+    parts[0::2] = lines
+    return "".join(parts)
+
+
+def normalize_source(source: str) -> str:
+    """Remove list markers from runs of enumerated lines so they cannot be mistaken for note IDs.
+
+    A run is two or more adjacent lines that each start (after optional spaces or tabs) with a
+    marker of one scheme, with values rising by one from line to line. In a run the marker
+    and the whitespace after it are removed; the indentation, the line breaks and the rest of
+    each line are kept. Blank lines end a run. Everything outside a run, bullets and word
+    prefixes such as "Problem 1:" included, is unchanged. The pass repeats until nothing
+    changes, so the result is idempotent.
+    """
+    while True:
+        result = _strip_runs(source)
+        if result == source:
+            return result
+        source = result
+
+
 def build_messages(contract: str, source: str, note: str) -> list[dict]:
     """Return the system and user messages shared by training, the Mac app and the worker."""
     _require(contract)
+    if contract == IDS_V3:
+        source = normalize_source(source)
     if contract == COPY_V1:
         return [
             {"role": "system", "content": COPY_INSTRUCTIONS},
