@@ -182,3 +182,13 @@ Rule baselines on `v4_sealed`, as fully correct notes out of 125. Rule 7 uses th
 - **Held-out sentences.** The added v1 rows use some draft templates that earlier phases held out for familiar sealed cells. Those templates are excluded from the new sealed drafts. A test checks that no familiar sealed draft sentence or template occurs in the training or validation notes. An independent review confirmed this for all 1,272 familiar sealed sentences.
 - **Labels.** Independent reviewers hand-checked 49 sealed sentences across the six cells, 12 of them after the last `paren_list` change. Every gold label was correct.
 - **Rebuilds.** Rebuilding v2 and v3 still reproduces their data files byte for byte. Their manifests' source-code hashes change by design. The renderer and label checker gained new styles, and the v2 row builder gained an optional template filter that does not change its output.
+
+## Amendment, 2026-12-31: four scoring and gate fixes before any model reply existed
+
+After this file was committed (`e4554d0`, 00:39), the final code review's remaining findings were fixed in commit `e081000` (00:53), with the owner's approval. Seed 42 had started training at 00:40. No model had replied to any set, and the sealed test was unopened. The training code and data did not change. The fixes:
+- **Whole-set summary on mixed sets.** Rows without a cell were scored under the cell name "all", which replaced the whole-set summary of the same name. Only `v4_validation` mixes rows with and without cells, so its whole-set summary would have counted only the 48 v1 rows instead of all 248. Those rows are now reported as `no_cell`. Rules 1 to 10 and questions 2 to 4 never read this summary.
+- **Training data check.** Scoring now also checks the training-file hash each Phase 10 run recorded against `data/v4/train.jsonl` in the table above. A mismatch gives "do not promote", like any other data mismatch.
+- **Sealed gate.** The generation script now opens `v4_sealed` only for the nine models this file runs on it: the release, `copy-v1_v2_400_s42`, `ids-v2_v3_400_s42`, `ids-v2_v3_400_s42@ids-v3` and `ids-v3_v4_1200_s42` to `s46`.
+- **Comments.** Two stale comments saying the manifest hash was not yet pinned were removed.
+
+The release rules, thresholds, candidate, models, sets and training recipe are unchanged.
