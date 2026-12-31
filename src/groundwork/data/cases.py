@@ -7,7 +7,7 @@ type. Mixed plans may also contain sentences with two facts that carry different
 
 from random import Random
 
-from groundwork.data.vocab import LATERALITY, POOLS, TRENDS, VITALS
+from groundwork.data.vocab import ALL_POOLS, LATERALITY, TRENDS, VITALS
 
 ERROR_TYPES = {
     "unsupported": ("invented_present", "invented_denied", "invented_vital", "invented_age"),
@@ -42,7 +42,7 @@ def sample_value(rng: Random, vital_id: str) -> float | int:
 
 def sample_case(rng: Random, pool: str) -> dict:
     """Draw the source facts for one synthetic patient."""
-    concepts = list(POOLS[pool])
+    concepts = list(ALL_POOLS[pool])
     n_present = rng.randint(2, 4)
     chosen = rng.sample(concepts, n_present + rng.randint(1, 3))
     if rng.random() < 0.6 and not any(c.lateral for c in chosen[:n_present]):
@@ -134,7 +134,7 @@ class _Planner:
             options["denied"] = (self._free_findings(False),
                                  lambda f: _finding(f["concept"], "denied"))
         elif label == "unsupported":
-            invented = [c for c in POOLS[self.case["pool"]]
+            invented = [c for c in ALL_POOLS[self.case["pool"]]
                         if c.id not in self.source and c.id not in self.used]
             kinds = [None, "duration", "trend"] + (["side"] if any(c.lateral for c in invented)
                                                    else [])

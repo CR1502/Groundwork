@@ -1,9 +1,10 @@
 """Synthetic symptom concepts, vital signs and wording vocabulary for the v2 dataset.
 
-Concepts are grouped into three disjoint pools. Pool A is familiar (training, validation and the
-familiar sealed cells), pool C is the unfamiliar development pool and pool B is sealed. Each concept
-lists its surface forms. The first form is the canonical name. Every form maps back to one concept,
-so synonyms are compared by concept ID, never by text.
+Concepts are grouped into disjoint pools. Pool A is familiar (training, validation and the
+familiar sealed cells), pool C is the unfamiliar development pool and pool B is sealed. Pool D is
+sealed for the v5 test (EXTRA_POOLS). Each concept lists its surface forms. The first form is the
+canonical name. Every form maps back to one concept, so synonyms are compared by concept ID, never
+by text.
 """
 
 import re
@@ -77,11 +78,34 @@ POOLS = {
     ),
 }
 
+# Pools added after v4. They are kept out of POOLS because the v2, v3 and v4 manifests list POOLS.
+EXTRA_POOLS = {
+    # Sealed for the v5 test. No token here appears in pools A, B and C, any earlier template or
+    # source style, or the v1 data (SHARED_TOKENS apart).
+    "D": _pool(
+        ("hiccups", ["hiccups", "hiccoughs"], False),
+        ("nosebleeds", ["nosebleeds", "epistaxis"], False),
+        ("fainting", ["fainting", "syncope"], False),
+        ("snoring", ["snoring"], False),
+        ("canker_sores", ["canker sores", "aphthous ulcers"], False),
+        ("excessive_thirst", ["excessive thirst", "polydipsia"], False),
+        ("hives", ["hives", "urticaria"], False),
+        ("drowsiness", ["drowsiness", "somnolence"], False),
+        ("easy_bruising", ["easy bruising"], False),
+        ("jaundice", ["jaundice", "icterus"], False),
+        ("elbow_pain", ["elbow pain"], True),
+        ("hand_tingling", ["hand tingling", "hand paresthesia"], True),
+        ("eyelid_twitching", ["eyelid twitching"], True),
+        ("ankle_soreness", ["ankle soreness"], True),
+    ),
+}
+ALL_POOLS = {**POOLS, **EXTRA_POOLS}
+
 # Generic tokens that may appear in more than one pool.
 SHARED_TOKENS = ("pain", "of", "left", "right")
 
-CONCEPTS = {concept.id: concept for pool in POOLS.values() for concept in pool}
-POOL_OF = {concept.id: name for name, pool in POOLS.items() for concept in pool}
+CONCEPTS = {concept.id: concept for pool in ALL_POOLS.values() for concept in pool}
+POOL_OF = {concept.id: name for name, pool in ALL_POOLS.items() for concept in pool}
 
 
 @dataclass(frozen=True)
@@ -122,6 +146,7 @@ SOURCE_STYLES = {
     "v3_train": ("narrative", "fields", "qa", "bullets"), "v3_dev": ("sections",),
     "v3_sealed": ("table", "numbered"),
     "v4_sealed": ("paren_list", "problem_list", "shorthand"),
+    "v5_sealed": ("bracket_list", "inline_list", "coded_list"),
 }
 
 
@@ -131,7 +156,8 @@ def tokens(text: str) -> set[str]:
 
 
 def pool_tokens(pool: str) -> set[str]:
-    return {token for concept in POOLS[pool] for form in concept.forms for token in tokens(form)}
+    return {token for concept in ALL_POOLS[pool] for form in concept.forms
+            for token in tokens(form)}
 
 
 def format_value(vital: Vital, value: float) -> str:

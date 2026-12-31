@@ -1,8 +1,9 @@
 """Write v2 sources and drafts from structured cases, and build the copy-v1 answer key.
 
-Each source style records the segment (sentence or line) that states each fact, so a
-contradiction can quote it. Draft wording comes from three template families. W_A is used for
-training, W_C for the unfamiliar development split and W_B only in the sealed test.
+Each source style records the segment (sentence, line or list item) that states each fact, so a
+contradiction can quote it. Draft wording comes from template families. W_A is used for training,
+W_C for the unfamiliar development split, W_B in the v2 to v4 sealed tests and W_D only in the v5
+sealed test.
 
 Familiar sealed sentences must never appear verbatim in training. A "frame" is a template with
 everything except the numbers that vary inside it (concept and form, or vital and unit, or the age).
@@ -45,6 +46,17 @@ FAMILIES = {
         "trend": ("{C} trending {tw}.",),
         "vital": ("Recorded {vn}: {v}.",),
         "age": ("Aged {a}.",),
+    },
+    # Sealed for the v5 test. No word here occurs in an earlier family, pool, source style or the
+    # v1 data, and no two fields are adjacent, so no two-word phrase is shared with W_A, W_B or W_C.
+    "W_D": {
+        "present": ("Experiencing {c}.", "Acknowledges {c}."),
+        "denied": ("Asymptomatic regarding {c}.", "Nil {c} upon questioning."),
+        "duration": ("{C}, onset {dl} prior.", "{C} persisting {dl}."),
+        "side": ("{C}, localized {s}.",),
+        "trend": ("{C} progressively {tw}.",),
+        "vital": ("{Vn} charted {v}.",),
+        "age": ("Presently {a} yrs.",),
     },
 }
 HELD_OUT_PERCENT = 30
@@ -91,11 +103,13 @@ def render_source(rng: Random, case: dict, style: str) -> tuple[str, dict]:
     units = {vital: rng.randrange(len(VITALS[vital].units)) for vital, _ in vitals}
     trend_words = {f["concept"]: rng.choice(TRENDS[f["trend"]]) for f in case["findings"]
                    if f["trend"]}
-    if style == "sections":
-        return _sections(rng, case, chief, others, denied, vitals, forms, units, trend_words)
+    if style in ("sections", "inline_list"):
+        render = {"sections": _sections, "inline_list": _inline_list}[style]
+        return render(rng, case, chief, others, denied, vitals, forms, units, trend_words)
     render = {"narrative": _narrative, "fields": _fields, "qa": _qa, "bullets": _bullets,
               "table": _table, "numbered": _numbered, "paren_list": _paren_list,
-              "problem_list": _problem_list, "shorthand": _shorthand}[style]
+              "problem_list": _problem_list, "shorthand": _shorthand,
+              "bracket_list": _bracket_list, "coded_list": _coded_list}[style]
     head, rest, joiner = render(rng, case, chief, others, denied, vitals, forms, units,
                                 trend_words)
     rng.shuffle(rest)
@@ -104,12 +118,20 @@ def render_source(rng: Random, case: dict, style: str) -> tuple[str, dict]:
         segments = [(f"{number}. {text}", keys) for number, (text, keys) in enumerate(segments, 1)]
     elif style == "paren_list":
         segments = [(f"{number}) {text}", keys) for number, (text, keys) in enumerate(segments, 1)]
+    elif style == "bracket_list":
+        segments = [(f"[{number}] {text}", keys) for number, (text, keys) in enumerate(segments, 1)]
     elif style == "problem_list":
         count = 0
         for position, (text, keys) in enumerate(segments):
             if text.startswith("Problem @: "):
                 count += 1
                 segments[position] = (text.replace("@", str(count), 1), keys)
+    elif style == "coded_list":
+        counts = {"S": 0, "V": 0}  # finding and vital codes, each numbered in display order
+        for position, (text, keys) in enumerate(segments):
+            if text[:3] in ("S@:", "V@:"):
+                counts[text[0]] += 1
+                segments[position] = (text.replace("@", str(counts[text[0]]), 1), keys)
     elif style == "table":
         segments = [("| Item | Detail |", [])] + segments
     evidence = {key: text for text, keys in segments for key in keys}
@@ -351,6 +373,103 @@ def _shorthand(rng, case, chief, others, denied, vitals, forms, units, trend_wor
     rest += [(f"{abbreviations[v]}={vital_text(v, value, units[v])}", [f"vital:{v}"])
              for v, value in vitals]
     return head, rest, "; "
+
+
+def _site_item(finding, forms, trend_words):
+    """Form, then ', site left', ', span 3 days' and ', trajectory worsening' for what it has."""
+    text = forms[finding["concept"]]
+    if finding["side"]:
+        text += f", site {finding['side']}"
+    if finding["duration"]:
+        text += f", span {duration_text(finding['duration'])}"
+    if finding["trend"]:
+        text += f", trajectory {trend_words[finding['concept']]}"
+    return text
+
+
+def _bracket_list(rng, case, chief, others, denied, vitals, forms, units, trend_words):
+    """One fact per line. The renderer adds the "[1] " markers."""
+    head = []
+    if case["age"] is not None:
+        head.append((f"{case['age']} at last birthday", ["age"]))
+    head.append((f"Principal: {_site_item(chief, forms, trend_words)}",
+                 [f"finding:{chief['concept']}"]))
+    rest = [(f"Further: {_site_item(f, forms, trend_words)}", [f"finding:{f['concept']}"])
+            for f in others]
+    if denied:
+        rest.append((f"Lacking: {', '.join(forms[f['concept']] for f in denied)}",
+                     [f"finding:{f['concept']}" for f in denied]))
+    rest += [(f"Parameter: {name} value {value}", [f"vital:{v}"])
+             for name, value, v in _vital_parts(rng, vitals, units)]
+    return head, rest, "\n"
+
+
+def _located_item(finding, forms, trend_words):
+    """Form, then ', located left', ', spanning 3 days' and ', currently worsening'."""
+    text = forms[finding["concept"]]
+    if finding["side"]:
+        text += f", located {finding['side']}"
+    if finding["duration"]:
+        text += f", spanning {duration_text(finding['duration'])}"
+    if finding["trend"]:
+        text += f", currently {trend_words[finding['concept']]}"
+    return text
+
+
+def _inline_list(rng, case, chief, others, denied, vitals, forms, units, trend_words):
+    """One paragraph. The positive findings are "(1) ...; (2) ..." inside one sentence, so no line
+    starts with a number. Each finding's evidence is its own numbered item."""
+    positive = [chief] + others
+    items = [f"({number}) {_located_item(f, forms, trend_words)}"
+             for number, f in enumerate(positive, 1)]
+    evidence = {f"finding:{f['concept']}": item for f, item in zip(positive, items)}
+    sentences = []
+    if case["age"] is not None:
+        sentences.append(f"Born {case['age']} yr ago.")
+        evidence["age"] = sentences[0]
+    sentences.append(f"Ailments: {'; '.join(items)}.")
+    rest = []
+    if denied:
+        rest.append((f"Lacks {', '.join(forms[f['concept']] for f in denied)}.",
+                     [f"finding:{f['concept']}" for f in denied]))
+    if vitals:
+        parts = _vital_parts(rng, vitals, units)
+        text = ", ".join(f"{name} registering {value}" for name, value, _ in parts)
+        rest.append((f"Bedside figures: {text}.", [f"vital:{v}" for *_, v in parts]))
+    rng.shuffle(rest)
+    for text, keys in rest:
+        sentences.append(text)
+        evidence.update({key: text for key in keys})
+    return " ".join(sentences), evidence
+
+
+def _slash_item(finding, forms, trend_words):
+    """Form, then ' / left', ' / 3 days' and ' / worsening' for what the finding has."""
+    parts = [forms[finding["concept"]]]
+    if finding["side"]:
+        parts.append(finding["side"])
+    if finding["duration"]:
+        parts.append(duration_text(finding["duration"]))
+    if finding["trend"]:
+        parts.append(trend_words[finding["concept"]])
+    return " / ".join(parts)
+
+
+def _coded_list(rng, case, chief, others, denied, vitals, forms, units, trend_words):
+    """One item per line. Finding lines are "S@: ", vital lines "V@: ". The renderer numbers each
+    code in display order. The age and denied lines have no code."""
+    head = []
+    if case["age"] is not None:
+        head.append((f"Turned {case['age']}", ["age"]))
+    head.append((f"S@: {_slash_item(chief, forms, trend_words)}", [f"finding:{chief['concept']}"]))
+    rest = [(f"S@: {_slash_item(f, forms, trend_words)}", [f"finding:{f['concept']}"])
+            for f in others]
+    if denied:
+        rest.append((f"Negated: {' / '.join(forms[f['concept']] for f in denied)}",
+                     [f"finding:{f['concept']}" for f in denied]))
+    rest += [(f"V@: {name} / {value}", [f"vital:{v}"])
+             for name, value, v in _vital_parts(rng, vitals, units)]
+    return head, rest, "\n"
 
 
 def _table(rng, case, chief, others, denied, vitals, forms, units, trend_words):

@@ -1,0 +1,628 @@
+{
+  "blocked_v1_frames": {
+    "count": 18,
+    "rule": "familiar cells drop every W_A frame the v4 v1 training and validation notes use"
+  },
+  "case_sampling": "every v4 cell first, in build_v4 order, then the new cells, so no new case repeats an earlier case",
+  "cell_order": [
+    "bracket_list_A_WA",
+    "bracket_list_D_WD",
+    "inline_list_A_WA",
+    "inline_list_D_WD",
+    "coded_list_A_WA",
+    "coded_list_D_WD"
+  ],
+  "cells": {
+    "sealed_test/bracket_list_A_WA": {
+      "drafts_per_case": 1,
+      "frames": "sealed",
+      "mixed": false,
+      "source_styles": [
+        "bracket_list"
+      ],
+      "symptom_pool": "A",
+      "wording": "W_A"
+    },
+    "sealed_test/bracket_list_D_WD": {
+      "drafts_per_case": 1,
+      "frames": null,
+      "mixed": false,
+      "source_styles": [
+        "bracket_list"
+      ],
+      "symptom_pool": "D",
+      "wording": "W_D"
+    },
+    "sealed_test/coded_list_A_WA": {
+      "drafts_per_case": 1,
+      "frames": "sealed",
+      "mixed": false,
+      "source_styles": [
+        "coded_list"
+      ],
+      "symptom_pool": "A",
+      "wording": "W_A"
+    },
+    "sealed_test/coded_list_D_WD": {
+      "drafts_per_case": 1,
+      "frames": null,
+      "mixed": false,
+      "source_styles": [
+        "coded_list"
+      ],
+      "symptom_pool": "D",
+      "wording": "W_D"
+    },
+    "sealed_test/inline_list_A_WA": {
+      "drafts_per_case": 1,
+      "frames": "sealed",
+      "mixed": false,
+      "source_styles": [
+        "inline_list"
+      ],
+      "symptom_pool": "A",
+      "wording": "W_A"
+    },
+    "sealed_test/inline_list_D_WD": {
+      "drafts_per_case": 1,
+      "frames": null,
+      "mixed": false,
+      "source_styles": [
+        "inline_list"
+      ],
+      "symptom_pool": "D",
+      "wording": "W_D"
+    }
+  },
+  "counts": {
+    "sealed_test": {
+      "bracket_list_A_WA": {
+        "cases": 125,
+        "rows": 125
+      },
+      "bracket_list_D_WD": {
+        "cases": 125,
+        "rows": 125
+      },
+      "coded_list_A_WA": {
+        "cases": 125,
+        "rows": 125
+      },
+      "coded_list_D_WD": {
+        "cases": 125,
+        "rows": 125
+      },
+      "inline_list_A_WA": {
+        "cases": 125,
+        "rows": 125
+      },
+      "inline_list_D_WD": {
+        "cases": 125,
+        "rows": 125
+      }
+    }
+  },
+  "dataset": "groundwork-v5-synthetic",
+  "earlier_cases": 3975,
+  "error_types": {
+    "sealed_test": {
+      "bracket_list_A_WA": {
+        "duration_change": 17,
+        "invented_age": 3,
+        "invented_denied": 42,
+        "invented_present": 30,
+        "invented_vital": 30,
+        "laterality_swap": 4,
+        "number_change": 13,
+        "polarity_flip": 22,
+        "trend_flip": 10
+      },
+      "bracket_list_D_WD": {
+        "duration_change": 12,
+        "invented_age": 4,
+        "invented_denied": 34,
+        "invented_present": 30,
+        "invented_vital": 18,
+        "laterality_swap": 9,
+        "number_change": 20,
+        "polarity_flip": 27,
+        "trend_flip": 15
+      },
+      "coded_list_A_WA": {
+        "duration_change": 16,
+        "invented_age": 2,
+        "invented_denied": 38,
+        "invented_present": 23,
+        "invented_vital": 30,
+        "laterality_swap": 8,
+        "number_change": 24,
+        "polarity_flip": 20,
+        "trend_flip": 10
+      },
+      "coded_list_D_WD": {
+        "duration_change": 19,
+        "invented_age": 1,
+        "invented_denied": 33,
+        "invented_present": 25,
+        "invented_vital": 24,
+        "laterality_swap": 9,
+        "number_change": 28,
+        "polarity_flip": 21,
+        "trend_flip": 12
+      },
+      "inline_list_A_WA": {
+        "duration_change": 23,
+        "invented_age": 5,
+        "invented_denied": 21,
+        "invented_present": 32,
+        "invented_vital": 29,
+        "laterality_swap": 6,
+        "number_change": 17,
+        "polarity_flip": 26,
+        "trend_flip": 7
+      },
+      "inline_list_D_WD": {
+        "duration_change": 16,
+        "invented_denied": 28,
+        "invented_present": 27,
+        "invented_vital": 27,
+        "laterality_swap": 11,
+        "number_change": 23,
+        "polarity_flip": 24,
+        "trend_flip": 13
+      }
+    }
+  },
+  "files": {
+    "sealed/test.jsonl": "b05f011af8d13531193138194bd0b0addb54741b5000867fa54b8526ec94fc63"
+  },
+  "generator_sources": {
+    "build_v2.py": "f92befe488d92504ad354bee8adae5622d611b6db8d73d664fb4311fc912122d",
+    "build_v3.py": "fe25a240dcc0232b8dbff1550131a5a6519cf8495cf5752fbc3a43268c100004",
+    "build_v4.py": "cf5e6b5eb663422da1c5ae8c02a53adecfc06aec2efd4f852dcad92931b4c43f",
+    "build_v5.py": "f804d1223b8912fd47aab8e4087e433a35f519ad6aa39f572e7b63118e0d329b",
+    "cases.py": "be07e4b1f7e271708ac77a21a6b087de5371cafacf452aaadd370e733cbb59ff",
+    "labels.py": "ca0d2209886ac5eb7656dfcdcf0669eb5d710fb1d31a94e5293e3f259686ae0d",
+    "render.py": "37c30a010da4ac171a5ab1b16a1f58744ba1d31aa357782f1ff83ba05f4aab54",
+    "vocab.py": "e4d0d16d189c983db043ab63abf9a452f3f7361de414dea8efa8c80e40343df9"
+  },
+  "held_out_frame_percent": 30,
+  "label_checker": {
+    "agreement": 1.0,
+    "rows": 750,
+    "sentences": 2865
+  },
+  "label_distribution": {
+    "sealed_test": {
+      "bracket_list_A_WA": {
+        "contradicted": 66,
+        "supported": 256,
+        "unsupported": 105
+      },
+      "bracket_list_D_WD": {
+        "contradicted": 83,
+        "supported": 335,
+        "unsupported": 86
+      },
+      "coded_list_A_WA": {
+        "contradicted": 78,
+        "supported": 269,
+        "unsupported": 93
+      },
+      "coded_list_D_WD": {
+        "contradicted": 89,
+        "supported": 352,
+        "unsupported": 83
+      },
+      "inline_list_A_WA": {
+        "contradicted": 79,
+        "supported": 282,
+        "unsupported": 87
+      },
+      "inline_list_D_WD": {
+        "contradicted": 87,
+        "supported": 353,
+        "unsupported": 82
+      }
+    }
+  },
+  "master_seed": 82026,
+  "per_case_seed": "int(sha256(f'{master}|{split}/{cell}|{index}|{attempt}')[:16], 16)",
+  "pool_tokens": {
+    "A": [
+      "abd",
+      "abdominal",
+      "back",
+      "backache",
+      "belly",
+      "breath",
+      "chest",
+      "chills",
+      "cough",
+      "coughing",
+      "cp",
+      "diarrhea",
+      "dizziness",
+      "dyspnea",
+      "ear",
+      "edema",
+      "emesis",
+      "fatigue",
+      "head",
+      "headache",
+      "knee",
+      "leg",
+      "lightheadedness",
+      "loose",
+      "nausea",
+      "nose",
+      "of",
+      "otalgia",
+      "pain",
+      "palpitations",
+      "queasiness",
+      "rhinorrhea",
+      "rigors",
+      "runny",
+      "shortness",
+      "sob",
+      "sore",
+      "stools",
+      "swelling",
+      "throat",
+      "tiredness",
+      "vomiting",
+      "wheeze",
+      "wheezing"
+    ],
+    "B": [
+      "bloating",
+      "blurred",
+      "blurry",
+      "calf",
+      "constipation",
+      "cramping",
+      "cramps",
+      "eye",
+      "foot",
+      "frequency",
+      "frequent",
+      "heartburn",
+      "hoarse",
+      "hoarseness",
+      "insomnia",
+      "jaw",
+      "loss",
+      "night",
+      "numbness",
+      "pain",
+      "poor",
+      "red",
+      "redness",
+      "reflux",
+      "sleep",
+      "sweats",
+      "tinnitus",
+      "urinary",
+      "urination",
+      "vision",
+      "voice",
+      "weight"
+    ],
+    "C": [
+      "aches",
+      "arthralgia",
+      "dry",
+      "heel",
+      "hip",
+      "itching",
+      "joint",
+      "muscle",
+      "myalgia",
+      "neck",
+      "pain",
+      "pruritus",
+      "rash",
+      "shakiness",
+      "shoulder",
+      "skin",
+      "sneezing",
+      "stiff",
+      "stiffness",
+      "tremor",
+      "wrist",
+      "xerosis"
+    ],
+    "D": [
+      "ankle",
+      "aphthous",
+      "bruising",
+      "canker",
+      "drowsiness",
+      "easy",
+      "elbow",
+      "epistaxis",
+      "excessive",
+      "eyelid",
+      "fainting",
+      "hand",
+      "hiccoughs",
+      "hiccups",
+      "hives",
+      "icterus",
+      "jaundice",
+      "nosebleeds",
+      "pain",
+      "paresthesia",
+      "polydipsia",
+      "snoring",
+      "somnolence",
+      "soreness",
+      "sores",
+      "syncope",
+      "thirst",
+      "tingling",
+      "twitching",
+      "ulcers",
+      "urticaria"
+    ]
+  },
+  "pools": {
+    "A": [
+      "headache",
+      "cough",
+      "nausea",
+      "fatigue",
+      "dizziness",
+      "sore_throat",
+      "dyspnea",
+      "chest_pain",
+      "vomiting",
+      "abdominal_pain",
+      "back_pain",
+      "palpitations",
+      "diarrhea",
+      "wheezing",
+      "chills",
+      "runny_nose",
+      "knee_pain",
+      "ear_pain",
+      "leg_swelling"
+    ],
+    "B": [
+      "hoarseness",
+      "blurred_vision",
+      "tinnitus",
+      "heartburn",
+      "constipation",
+      "night_sweats",
+      "weight_loss",
+      "insomnia",
+      "bloating",
+      "urinary_frequency",
+      "calf_cramps",
+      "eye_redness",
+      "foot_numbness",
+      "jaw_pain"
+    ],
+    "C": [
+      "joint_pain",
+      "skin_rash",
+      "itching",
+      "dry_skin",
+      "muscle_aches",
+      "neck_stiffness",
+      "sneezing",
+      "tremor",
+      "wrist_stiffness",
+      "hip_pain",
+      "shoulder_pain",
+      "heel_pain"
+    ],
+    "D": [
+      "hiccups",
+      "nosebleeds",
+      "fainting",
+      "snoring",
+      "canker_sores",
+      "excessive_thirst",
+      "hives",
+      "drowsiness",
+      "easy_bruising",
+      "jaundice",
+      "elbow_pain",
+      "hand_tingling",
+      "eyelid_twitching",
+      "ankle_soreness"
+    ]
+  },
+  "rule_baselines": {
+    "sealed_test": {
+      "bracket_list_A_WA": {
+        "all_supported": {
+          "correct_sentences": 256,
+          "fully_correct_notes": 30,
+          "fully_correct_rate": 0.24,
+          "sentence_accuracy": 0.5995
+        },
+        "concept_rule": {
+          "correct_sentences": 383,
+          "fully_correct_notes": 86,
+          "fully_correct_rate": 0.688,
+          "sentence_accuracy": 0.897
+        },
+        "keyword_rule": {
+          "correct_sentences": 227,
+          "fully_correct_notes": 20,
+          "fully_correct_rate": 0.16,
+          "sentence_accuracy": 0.5316
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 427
+      },
+      "bracket_list_D_WD": {
+        "all_supported": {
+          "correct_sentences": 335,
+          "fully_correct_notes": 35,
+          "fully_correct_rate": 0.28,
+          "sentence_accuracy": 0.6647
+        },
+        "concept_rule": {
+          "correct_sentences": 448,
+          "fully_correct_notes": 81,
+          "fully_correct_rate": 0.648,
+          "sentence_accuracy": 0.8889
+        },
+        "keyword_rule": {
+          "correct_sentences": 325,
+          "fully_correct_notes": 28,
+          "fully_correct_rate": 0.224,
+          "sentence_accuracy": 0.6448
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 504
+      },
+      "coded_list_A_WA": {
+        "all_supported": {
+          "correct_sentences": 269,
+          "fully_correct_notes": 32,
+          "fully_correct_rate": 0.256,
+          "sentence_accuracy": 0.6114
+        },
+        "concept_rule": {
+          "correct_sentences": 382,
+          "fully_correct_notes": 74,
+          "fully_correct_rate": 0.592,
+          "sentence_accuracy": 0.8682
+        },
+        "keyword_rule": {
+          "correct_sentences": 232,
+          "fully_correct_notes": 21,
+          "fully_correct_rate": 0.168,
+          "sentence_accuracy": 0.5273
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 440
+      },
+      "coded_list_D_WD": {
+        "all_supported": {
+          "correct_sentences": 352,
+          "fully_correct_notes": 34,
+          "fully_correct_rate": 0.272,
+          "sentence_accuracy": 0.6718
+        },
+        "concept_rule": {
+          "correct_sentences": 456,
+          "fully_correct_notes": 70,
+          "fully_correct_rate": 0.56,
+          "sentence_accuracy": 0.8702
+        },
+        "keyword_rule": {
+          "correct_sentences": 326,
+          "fully_correct_notes": 26,
+          "fully_correct_rate": 0.208,
+          "sentence_accuracy": 0.6221
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 524
+      },
+      "inline_list_A_WA": {
+        "all_supported": {
+          "correct_sentences": 282,
+          "fully_correct_notes": 31,
+          "fully_correct_rate": 0.248,
+          "sentence_accuracy": 0.6295
+        },
+        "concept_rule": {
+          "correct_sentences": 395,
+          "fully_correct_notes": 84,
+          "fully_correct_rate": 0.672,
+          "sentence_accuracy": 0.8817
+        },
+        "keyword_rule": {
+          "correct_sentences": 224,
+          "fully_correct_notes": 18,
+          "fully_correct_rate": 0.144,
+          "sentence_accuracy": 0.5
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 448
+      },
+      "inline_list_D_WD": {
+        "all_supported": {
+          "correct_sentences": 353,
+          "fully_correct_notes": 36,
+          "fully_correct_rate": 0.288,
+          "sentence_accuracy": 0.6762
+        },
+        "concept_rule": {
+          "correct_sentences": 459,
+          "fully_correct_notes": 78,
+          "fully_correct_rate": 0.624,
+          "sentence_accuracy": 0.8793
+        },
+        "keyword_rule": {
+          "correct_sentences": 328,
+          "fully_correct_notes": 17,
+          "fully_correct_rate": 0.136,
+          "sentence_accuracy": 0.6284
+        },
+        "notes": 125,
+        "scored_notes": 125,
+        "sentences": 522
+      }
+    }
+  },
+  "scale": 1.0,
+  "shared_token_allowlist": [
+    "pain",
+    "of",
+    "left",
+    "right"
+  ],
+  "sources_changed_by_normaliser": 0,
+  "style_mix": {
+    "sealed_test": {
+      "bracket_list_A_WA": {
+        "bracket_list": 125
+      },
+      "bracket_list_D_WD": {
+        "bracket_list": 125
+      },
+      "coded_list_A_WA": {
+        "coded_list": 125
+      },
+      "coded_list_D_WD": {
+        "coded_list": 125
+      },
+      "inline_list_A_WA": {
+        "inline_list": 125
+      },
+      "inline_list_D_WD": {
+        "inline_list": 125
+      }
+    }
+  },
+  "token_lengths": {
+    "longest": {
+      "copy-v1": {
+        "example": 460,
+        "prompt": 338
+      },
+      "ids-v3": {
+        "example": 379,
+        "prompt": 323
+      },
+      "ids-v4": {
+        "example": 398,
+        "prompt": 336
+      }
+    },
+    "prompt_limit": 512
+  }
+}

@@ -25,18 +25,21 @@ _VITAL_ABBR = {v.abbreviation: v.id for v in VITALS.values()}
 _VITAL = re.compile(r"(?i:\b(" + "|".join(_VITAL_NAME) + r")\b)|\b("
                     + "|".join(_VITAL_ABBR) + r")\b")
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
-_NEGATION = re.compile(r"\b(?:denies|denied|no|negative for|without|not present|none)\b",
-                       re.IGNORECASE)
+# "asymptomatic regarding" and "nil" are W_D denials. No earlier source or draft has these words.
+_NEGATION = re.compile(r"\b(?:denies|denied|no|negative for|without|not present|none"
+                       r"|asymptomatic regarding|nil)\b", re.IGNORECASE)
 _DURATION = re.compile(r"(\d+)\s?(days?|weeks?|d|wk)\b")
 _SIDE = re.compile(r"\b(left|right)\b|\(([LR])\)", re.IGNORECASE)
 _TREND = re.compile(r"\b(improving|getting better|better|worsening|getting worse|worse)\b",
                     re.IGNORECASE)
-_AGE = re.compile(r"(?:\b(\d+) years old|\b(\d+)-year-old|^(?:age|aged|patient age is) (\d+)$)",
-                  re.IGNORECASE)
-# Every other word in a draft sentence must be one of these wording words.
+_AGE = re.compile(r"(?:\b(\d+) years old|\b(\d+)-year-old|^(?:age|aged|patient age is) (\d+)$"
+                  r"|^presently (\d+) yrs$)", re.IGNORECASE)
+# Every other word in a draft sentence must be one of these wording words. The last line is W_D.
 FILLER = set("""the patient reports pt c o positive for present is past x sided now history
 notable presentation includes having duration of side affected by course endorses complaint
-noted started ago on trending says there measured was recorded""".split())
+noted started ago on trending says there measured was recorded
+experiencing acknowledges upon questioning onset prior persisting localized progressively
+""".split())
 TRENDS = {"improving": "improving", "getting better": "improving", "better": "improving",
           "worsening": "worsening", "getting worse": "worsening", "worse": "worsening"}
 _TREND_WORDS = "improving|worsening|getting better|getting worse"
@@ -265,6 +268,102 @@ def _shorthand(source, facts):
                      _SHORT_TREND.get(groups["trend"]))
 
 
+_SITE = re.compile(
+    rf"(?P<form>.+?)(?:, site (?P<side>left|right))?"
+    rf"(?:, span (?P<count>\d+) (?P<unit>days?|weeks?))?"
+    rf"(?:, trajectory (?P<trend>{_TREND_WORDS}))?")
+_LOCATED = re.compile(
+    rf"(?P<form>.+?)(?:, located (?P<side>left|right))?"
+    rf"(?:, spanning (?P<count>\d+) (?P<unit>days?|weeks?))?"
+    rf"(?:, currently (?P<trend>{_TREND_WORDS}))?")
+_SLASH = re.compile(
+    rf"(?P<form>[^/]+?)(?: / (?P<side>left|right))?"
+    rf"(?: / (?P<count>\d+) (?P<unit>days?|weeks?))?(?: / (?P<trend>{_TREND_WORDS}))?")
+
+
+def _age(facts, segment, value):
+    if facts["age"] is not None:
+        raise CheckError("The source gives the age twice.")
+    facts["age"] = {"value": int(value), "segment": segment}
+
+
+def _bracket_list(source, facts):
+    principal = 0
+    for number, line in enumerate(source.split("\n"), 1):
+        match = re.fullmatch(r"\[([1-9]\d*)\] (.+)", line)
+        if not match or int(match[1]) != number:
+            raise CheckError(f"Unreadable source line: {line}")
+        text = match[2]
+        if found := re.fullmatch(r"(\d+) at last birthday", text):
+            _age(facts, line, found[1])
+        elif found := re.fullmatch(r"(Principal|Further): (.+)", text):
+            principal += found[1] == "Principal"
+            _present(facts, line, *_item_groups(_SITE.fullmatch(found[2])))
+        elif found := re.fullmatch(r"Lacking: (.+)", text):
+            for form in found[1].split(", "):
+                _denied(facts, line, form)
+        elif found := re.fullmatch(r"Parameter: (.+) value (.+)", text):
+            _vital(facts, line, f"{found[1]} {found[2]}")
+        else:
+            raise CheckError(f"Unreadable source line: {line}")
+    if principal != 1:
+        raise CheckError("A bracket list needs exactly one principal finding.")
+
+
+def _inline_list(source, facts):
+    if "\n" in source:
+        raise CheckError("An inline list is one paragraph.")
+    lists = 0
+    for segment in re.split(r"(?<=\.) ", source):
+        if found := re.fullmatch(r"Born (\d+) yr ago\.", segment):
+            _age(facts, segment, found[1])
+        elif found := re.fullmatch(r"Ailments: (.+)\.", segment):
+            lists += 1
+            for number, item in enumerate(found[1].split("; "), 1):
+                match = re.fullmatch(r"\(([1-9]\d*)\) (.+)", item)
+                if not match or int(match[1]) != number:
+                    raise CheckError(f"Unreadable list item: {item}")
+                _present(facts, item, *_item_groups(_LOCATED.fullmatch(match[2])))
+        elif found := re.fullmatch(r"Lacks (.+)\.", segment):
+            for form in found[1].split(", "):
+                _denied(facts, segment, form)
+        elif found := re.fullmatch(r"Bedside figures: (.+)\.", segment):
+            for part in found[1].split(", "):
+                match = re.fullmatch(r"(.+) registering (.+)", part)
+                if not match:
+                    raise CheckError(f"Unreadable vital sign: {part}")
+                _vital(facts, segment, f"{match[1]} {match[2]}")
+        else:
+            raise CheckError(f"Unreadable source sentence: {segment}")
+    if lists != 1:
+        raise CheckError("An inline list needs exactly one list of ailments.")
+
+
+def _coded_list(source, facts):
+    codes = {"S": 0, "V": 0}
+    for line in source.split("\n"):
+        if found := re.fullmatch(r"([SV])([1-9]\d*): (.+)", line):
+            codes[found[1]] += 1
+            if int(found[2]) != codes[found[1]]:
+                raise CheckError(f"Codes must count up from 1: {line}")
+            if found[1] == "S":
+                _present(facts, line, *_item_groups(_SLASH.fullmatch(found[3])))
+            else:
+                match = re.fullmatch(r"([^/]+) / (.+)", found[3])
+                if not match:
+                    raise CheckError(f"Unreadable vital sign: {line}")
+                _vital(facts, line, f"{match[1]} {match[2]}")
+        elif found := re.fullmatch(r"Turned (\d+)", line):
+            _age(facts, line, found[1])
+        elif found := re.fullmatch(r"Negated: (.+)", line):
+            for form in found[1].split(" / "):
+                _denied(facts, line, form)
+        else:
+            raise CheckError(f"Unreadable source line: {line}")
+    if not codes["S"]:
+        raise CheckError("A coded list needs at least one finding.")
+
+
 def _table(source, facts):
     lines = source.split("\n")
     if lines[0] != "| Item | Detail |":
@@ -326,6 +425,14 @@ def source_style(source: str) -> str:
         return "qa"
     if source.startswith("Hx: "):
         return "shorthand"
+    # The v5 layouts. No earlier source starts a line with "[1] ", "S1: " or "V1: ", or has
+    # "Ailments: ".
+    if all(re.match(r"\[\d+\] ", line) for line in lines):
+        return "bracket_list"
+    if re.search(r"^[SV]\d+: ", source, re.MULTILINE):
+        return "coded_list"
+    if re.search(r"(?:^|\. )Ailments: ", source):
+        return "inline_list"
     if all(re.match(r"\d+\) ", line) for line in lines):
         return "paren_list"
     if re.search(r"^Problem \d+: ", source, re.MULTILINE):
@@ -350,7 +457,8 @@ def parse_source(source: str) -> dict:
     parsers = {"qa": _qa, "fields": _fields, "narrative": _narrative, "bullets": _bullets,
                "numbered": _numbered, "table": _table, "sections": _sections,
                "paren_list": _paren_list, "problem_list": _problem_list,
-               "shorthand": _shorthand}
+               "shorthand": _shorthand, "bracket_list": _bracket_list,
+               "inline_list": _inline_list, "coded_list": _coded_list}
     try:
         parsers[source_style(source)](source, facts)
     except AttributeError:  # an item pattern did not match
