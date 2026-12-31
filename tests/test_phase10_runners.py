@@ -56,6 +56,22 @@ def test_sealed_gate_refuses_placeholder_or_mismatched_pin_before_mlx(tmp_path, 
     assert not gen.sealed_data_matches()
 
 
+def test_sealed_test_opens_only_for_the_nine_preregistered_models(monkeypatch):
+    from groundwork.evaluation import phase10
+    assert gen.SEALED_MODELS == {
+        "release", "copy-v1_v2_400_s42", "ids-v2_v3_400_s42", "ids-v2_v3_400_s42@ids-v3",
+        *(f"ids-v3_v4_1200_s{s}" for s in (42, 43, 44, 45, 46))}
+    assert gen.SEALED_MODELS == set(phase10.MODELS) - {phase10.PHASE8_CANDIDATE}
+    monkeypatch.setattr(gen, "preregistered", lambda: True)
+    monkeypatch.setattr(gen, "sealed_data_matches", lambda: True)
+    for name in ("ids-v3_v4_1200_s47", "ids-v3_v4_1200_s42@copy-v1", "ids-v2_v2_400_s42"):
+        with pytest.raises(PermissionError, match="not pre-registered"):
+            gen.run(name, ["v4_sealed"], sealed=True)
+    # Unsealed sets are not limited (this stops later, at the missing adapter).
+    with pytest.raises(FileNotFoundError):
+        gen.run("ids-v3_v4_1200_s47", ["v3_dev"])
+
+
 def test_sets_and_constants():
     assert set(gen.SETS) == {"v1_test", "v1_ood", "v4_validation", "v3_dev", "v3_dev_style",
                              "v3_sealed", "v2_sealed", "v4_sealed"}

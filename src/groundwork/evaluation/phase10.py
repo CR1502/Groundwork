@@ -20,7 +20,8 @@ from groundwork.evaluation.phase9 import (
     batch_seconds, pick, rate, seed_range, sha256, shared_false_alarms, usable_comparison,
 )
 from groundwork.evaluation.phase10_generate import (
-    MANIFEST, MANIFEST_SHA256, PREREGISTRATION, ROOT, SETS, directory_name, model_spec, replies,
+    ADAPTER_ROOTS, MANIFEST, MANIFEST_SHA256, PREREGISTRATION, ROOT, SETS, directory_name,
+    model_spec, replies,
 )
 from groundwork.contract import IDS_V3
 
@@ -44,8 +45,8 @@ STYLES = {"paren_list": ("paren_list_A_WA", "paren_list_B_WB"),
 RESAMPLES, SEED = 10_000, 20261229
 SEED_SPREAD, RECALL_SPREAD = 0.15, 0.15
 V3_MANIFEST = Path("data/v3/manifest.json")
-# The v4 manifest hash (MANIFEST_SHA256, from phase10_generate) is pinned by the lead; until then
-# the fingerprint check fails closed ("do not promote").
+ADAPTERS = ADAPTER_ROOTS[0]
+V4_TRAIN_SHA256 = "8d2b7564ccedea521deaabaab3f204302da930c33ef01d50b461b6249fde0904"
 V2_SEALED_SHA256 = phase9.V2_SEALED_SHA256
 V3_MANIFEST_SHA256 = phase9.MANIFEST_SHA256
 V1_TEST_SHA256 = "3a41f0fd31703ce2e3f234fb623e2577dd4f01ac1eca75a9ca526221c45978ea"
@@ -110,7 +111,8 @@ def score_all():
                 continue
             records = score_set(rows, texts, scoring_contract(model_spec(name)[1]))
             for record in records:
-                record["cell"] = record["cell"] or "all"
+                # Not "all": that name is the whole-set summary in protocol.report.
+                record["cell"] = record["cell"] or "no_cell"
             scored[name, set_name] = records
             sets[set_name][name] = {
                 "common_task": protocol.report(records),
@@ -332,7 +334,8 @@ def preregistration_commit():
 
 
 def check_data(result):
-    """Compare data hashes with the v4 and v3 manifest file tables and the pinned values."""
+    """Compare data hashes with the v4 and v3 manifest file tables, the pinned values and the
+    training-file hash each Phase 10 run recorded."""
     mismatches = {}
 
     def expect(path, expected):
@@ -353,6 +356,13 @@ def check_data(result):
     expect(SETS["v2_sealed"], V2_SEALED_SHA256)
     expect(SETS["v1_test"], V1_TEST_SHA256)
     expect(SETS["v1_ood"], V1_OOD_SHA256)
+    # Each Phase 10 run must have trained on the pre-registered train.jsonl.
+    for name in NEW:
+        report = ADAPTERS / name / "train_report.json"
+        if report.is_file():
+            actual = json.loads(report.read_text()).get("train_file_sha256")
+            if actual != V4_TRAIN_SHA256:
+                mismatches[str(report)] = {"expected": V4_TRAIN_SHA256, "actual": actual}
     if result["manifest_sha256"] != MANIFEST_SHA256:
         mismatches[str(MANIFEST)] = {"expected": MANIFEST_SHA256, "actual": result["manifest_sha256"]}
     return {"matches": not mismatches, "mismatches": mismatches}

@@ -33,13 +33,15 @@ SETS = {
     "v4_sealed": Path("data/v4/sealed/test.jsonl"),
 }
 SEALED = {"v4_sealed"}
+# The nine models the pre-registration runs on v4_sealed; no other name may open it.
+SEALED_MODELS = {"release", "copy-v1_v2_400_s42", "ids-v2_v3_400_s42", "ids-v2_v3_400_s42@ids-v3",
+                 *(f"ids-v3_v4_1200_s{s}" for s in (42, 43, 44, 45, 46))}
 ROOT = Path("outputs/phase10/generations")
 ADAPTER_ROOTS = (Path("outputs/phase10/adapters"), Path("outputs/phase9/adapters"),
                  Path("outputs/phase8/adapters"))
 PREREGISTRATION = Path("results/phase10_preregistration.md")
 MANIFEST = Path("data/v4/manifest.json")
-# Pinned from the pre-registration's "Data fingerprints" table. The lead fills this in; until
-# then the placeholder makes the sealed gate and the scoring fingerprint check fail closed.
+# Pinned from the pre-registration's "Data fingerprints" table.
 MANIFEST_SHA256 = "2567a8c44fd36425cb2b4c957ff79bee4f03e8e594061e1bd8cb7327be0e940d"
 
 
@@ -107,6 +109,8 @@ def run(name, sets, sealed=False):
         raise PermissionError("The sealed test needs --sealed and a committed pre-registration.")
     if SEALED & set(sets) and not sealed_data_matches():
         raise PermissionError("The v4 data does not match the pinned manifest hash.")
+    if SEALED & set(sets) and name not in SEALED_MODELS:
+        raise PermissionError(f"{name} is not pre-registered for the sealed test.")
     import mlx.core as mx
     from mlx.utils import tree_flatten
     from mlx_lm import generate, load

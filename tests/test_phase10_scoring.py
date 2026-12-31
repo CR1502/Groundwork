@@ -344,6 +344,27 @@ def test_score_all_reuses_phase8_replies_and_scores_override_names(tmp_path, mon
     assert sets["v4_sealed"]["a@ids-v3"]["batched_seconds"] == 2.0
 
 
+def test_mixed_set_summary_counts_every_row(tmp_path, monkeypatch):
+    """v4_validation mixes celled rows with cell-less v1 rows: "all" must cover all of them."""
+    data = rows(["A_WA"], per_cell=3) + [dict(row, cell=None) for row in rows(["x"], per_cell=2)]
+    monkeypatch.setattr(phase10, "SETS", {"v4_validation": "unused"})
+    monkeypatch.setattr(phase10, "MODELS", ["a"])
+    monkeypatch.setattr(phase10, "ROOT", tmp_path)
+    monkeypatch.setattr(phase10, "model_spec", lambda name: (None, "ids-v3"))
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "v4_validation_0.json").write_text('{"seconds": 1.0}')
+    monkeypatch.setattr(phase10, "replies",
+                        lambda name, set_name: (data, [ids_answer(LABELS)] * len(data)))
+    report = phase10.score_all()[1]["v4_validation"]["a"]["common_task"]
+    assert report["all"]["attempts"] == 5
+    assert report["A_WA"]["attempts"] == 3
+
+
+def run_with_report(adapters, name, train_hash):
+    (adapters / name).mkdir(parents=True)
+    (adapters / name / "train_report.json").write_text(json.dumps({"train_file_sha256": train_hash}))
+
+
 def check_main(tmp_path, monkeypatch, *, files_ok, manifest_ok=True):
     sealed = tmp_path / "sealed.jsonl"
     sealed.write_text("v2")
@@ -369,6 +390,7 @@ def check_main(tmp_path, monkeypatch, *, files_ok, manifest_ok=True):
     monkeypatch.setattr(phase10, "MANIFEST_SHA256",
                         hashlib.sha256(manifest.read_bytes()).hexdigest() if manifest_ok else "0")
     monkeypatch.setattr(phase10, "ROOT", tmp_path / "gen")
+    monkeypatch.setattr(phase10, "ADAPTERS", tmp_path / "adapters")
     monkeypatch.setattr(phase10, "PREREGISTRATION", tmp_path / "prereg.md")
     monkeypatch.setattr(phase10, "score_all", lambda: ({}, {}, []))
     output = tmp_path / "out.json"
@@ -394,6 +416,19 @@ def test_main_flags_data_that_does_not_match(tmp_path, monkeypatch):
         {"manifest_sha256": phase10.MANIFEST_SHA256})["mismatches"]
 
 
+def test_a_run_trained_on_other_data_gives_do_not_promote(tmp_path, monkeypatch):
+    adapters = tmp_path / "adapters"
+    run_with_report(adapters, phase10.NEW[0], phase10.V4_TRAIN_SHA256)
+    assert check_main(tmp_path, monkeypatch, files_ok=True)["data_matches_preregistration"][
+        "matches"] is True
+    run_with_report(adapters, phase10.NEW[1], "0" * 64)
+    result = check_main(tmp_path, monkeypatch, files_ok=True)
+    report = str(adapters / phase10.NEW[1] / "train_report.json")
+    assert result["data_matches_preregistration"]["mismatches"] == {
+        report: {"expected": phase10.V4_TRAIN_SHA256, "actual": "0" * 64}}
+    assert "does not match" in result["verdict"]
+
+
 def test_phase9_reference_is_hash_checked_and_has_three_seeds(tmp_path, monkeypatch):
     reference = phase10.phase9_reference()  # reads the committed results/phase9.json
     own = "phase9_own_v3_sealed_pooled_unfamiliar_fully_correct_NOT_v4_sealed"
@@ -415,13 +450,23 @@ def test_question_3_carries_phase9_values_beside_phase10_ones():
     assert "phase9_three_seeds" not in phase10.seed_stability(table)["question_3"]
 
 
-def test_pinned_manifest_hash_matches_preregistration_and_file():
-    """EXPECTED TO FAIL until the lead fills the "Data fingerprints" table and pins the constant."""
+def preregistered_hash(path):
     import re
     from pathlib import Path
     text = Path("results/phase10_preregistration.md").read_text()
     row = next(line for line in text.splitlines()
-               if "data/v4/manifest.json" in line and re.search(r"[0-9a-f]{64}", line))
-    pinned = re.search(r"[0-9a-f]{64}", row).group(0)
+               if f"`{path}`" in line and re.search(r"[0-9a-f]{64}", line))
+    return re.search(r"[0-9a-f]{64}", row).group(0)
+
+
+def test_pinned_manifest_hash_matches_preregistration_and_file():
+    pinned = preregistered_hash("data/v4/manifest.json")
     assert phase10.MANIFEST_SHA256 == pinned
     assert phase10.sha256(phase10.MANIFEST) == pinned
+
+
+def test_pinned_train_hash_matches_preregistration_and_file():
+    from pathlib import Path
+    pinned = preregistered_hash("data/v4/train.jsonl")
+    assert phase10.V4_TRAIN_SHA256 == pinned
+    assert phase10.sha256(Path("data/v4/train.jsonl")) == pinned
