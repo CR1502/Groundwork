@@ -110,6 +110,19 @@ Failure modes that remain in these adapters:
 - **The old familiar test is no longer independent.** Every seed scored 400 of 400 on it, but drafts from the same templates are now in training.
 - **No explanations or confidence, and template data,** as for the Phase 8 adapters.
 
+## Phase 11 research adapters
+
+Phase 11 trained five more adapters, one for each of seeds 42 to 46, with the Phase 10 data and recipe. They use the **ids-v4** contract: the server cleans list markers as in ids-v3, shows the draft's sentences as `[S1]`, `[S2]`, and the reply names each sentence as the string `"S1"`, `"S2"`. Each seed kept the checkpoint that fully checked the most of 625 opened notes in layouts absent from training. Like the earlier research adapters, they exist only on the development Mac. They are not published, not registered and not deployed. The app does not know the ids-v4 contract.
+
+**Outcome: not promoted.** The released adapter is unchanged and remains the live model. The candidate, seed 42 at update 800, was tested with MLX on a Mac on 750 new synthetic sealed notes, in three source layouts not seen in training. It fully checked 291 of 375 unfamiliar notes, where this adapter checked none and a concept-matching rule got 229. The five seeds agreed within 14.4 points. It failed one rule:
+- **Valid output failed.** In sources whose lines are coded `S1:`, `S2:`, it gave valid replies for only 81 and 101 of 125 notes. In sources numbered `[1]`, `[2]`, it gave 109 and 103. The rule requires 98% in every cell.
+
+The [Phase 11 results](results/phase11.md) give the full numbers.
+
+Failure modes that remain in these adapters:
+- **Sources that imitate the sentence labels.** Every rejected reply labelled the source's coded or numbered lines instead of the draft's sentences. Some kept counting until the 512-token limit. The parser rejects these replies, so the app gives no verdict. Phase 10's adapters fail the same way on `[1]` sources.
+- **The other failure modes of the Phase 10 adapters** also apply.
+
 ## Availability
 
 [Try the hosted verifier](https://cr1502--groundwork.us-east.modal.run/) with synthetic text. The [Modal deployment](docs/modal.md) uses PyTorch with the published adapter on an NVIDIA GPU. The reported evaluation figures apply to the MLX implementation on Apple Silicon.

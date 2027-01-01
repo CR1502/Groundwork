@@ -207,6 +207,48 @@ done
 
 The array syntax needs zsh or bash. `ids-v2_v3_400_s42@ids-v3` runs the Phase 9 adapter with the ids-v3 prompt, and its replies are saved under `ids-v2_v3_400_s42_as_ids-v3`. Scoring reads the same two Phase 8 reply sets as Phase 9. It checks the data and each run's training file against the pre-registered fingerprints. Training and generation took about 3 hours 47 minutes on an M3 Pro, so keep the Mac awake, for example with `caffeinate -i -s`.
 
+## Reproduce Phase 11: S-labels and selection on unseen layouts
+
+Phase 11 marks the draft's sentences `[S1]`, `[S2]` and asks for replies that name them as `"S1"`, `"S2"` (the ids-v4 contract). It trains five seeds with the Phase 10 data and recipe. Each seed's checkpoint, and the candidate seed, are chosen on 625 opened unfamiliar notes in layouts never seen in training. The models are then tested on a new sealed test in three more unseen layouts. The [pre-registration](../results/phase11_preregistration.md) fixes the recipe, the selection rules, the models, the measures and the release rules.
+
+**Before you start:**
+- Phase 11 reuses the Phase 8 and Phase 10 adapters, the opened Phase 9 and 10 sealed tests and two sets of saved Phase 8 replies. Run Phases 8 to 10 first.
+- If `outputs/phase11/` already holds a run, rename it first.
+
+**Data and training:**
+
+```sh
+"$py" -m groundwork.data.build_v5              # byte-identical to data/v5/manifest.json
+shasum -a 256 data/v5/sealed/test.jsonl data/v4/*.jsonl
+for s in 42 43 44 45 46; do
+    "$py" -m groundwork.training.phase11_train --seed $s
+    for step in 400 600 800 1000 1200; do
+        "$py" -m groundwork.evaluation.phase11_generate ids-v4_v4_1200_s$s-c$step selection
+    done
+done
+"$py" -m groundwork.evaluation.phase11_select
+```
+
+Compare the hashes with the [pre-registration](../results/phase11_preregistration.md#data-fingerprints). Each run writes its five checkpoints to `outputs/phase11/adapters/ids-v4_v4_1200_s<seed>/checkpoints/`. `phase11_select` scores every checkpoint on the selection set, copies each seed's chosen checkpoint to the run's top level, and writes `outputs/phase11/selection.json`. It refuses to run if that file or any copied adapter already exists. If a run crashes, delete its partial directory, or the partial selection files, by hand before running that step again.
+
+**Replies and scoring.** The new sealed test only runs with `--sealed`, when the Phase 11 pre-registration is committed and unchanged, and `selection.json` matches every run's adapter. It runs only for the models the pre-registration names.
+
+```sh
+cand=$("$py" -c "import json;print(json.load(open('outputs/phase11/selection.json'))['candidate_seed'])")
+for s in 42 43 44 45 46; do
+    sets=(v5_sealed v1_test)
+    if [ $s = $cand ]; then sets+=(v2_sealed v1_ood); fi
+    "$py" -m groundwork.evaluation.phase11_generate ids-v4_v4_1200_s$s "${sets[@]}" --sealed
+done
+for m in ids-v4_v4_1200_s42-c1000 ids-v4_v4_1200_s43-c1000 ids-v4_v4_1200_s45-c1200 \
+         release copy-v1_v2_400_s42 ids-v3_v4_1200_s42; do
+    "$py" -m groundwork.evaluation.phase11_generate $m v5_sealed --sealed
+done
+"$py" -m groundwork.evaluation.phase11 --output outputs/phase11/phase11_replay.json
+```
+
+The three `-c` names are the seeds whose lowest-validation-loss checkpoint differs from the chosen one; `phase11_generate.sealed_models()` lists the names the gate allows. Scoring repeats the checkpoint selection from the saved replies and checks it against `selection.json`, the training reports and the pre-registered fingerprints. Training, selection and generation took 6 hours 52 minutes on an M3 Pro, so keep the Mac awake, for example with `caffeinate -dims`.
+
 ## Browser checks
 
 With the preview on port 8000 and the live app on port 8765, run `node tests/browser_review.cjs` from the repository root. The optional script needs a locally resolvable Playwright package and Chromium. Set `CHROMIUM_PATH` if using an existing browser executable. The script simulates generation and a failed check to test draft recovery, keyboard navigation, layout and network destinations. For a real inference check, use the synthetic example in the README.

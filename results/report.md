@@ -4,7 +4,7 @@ Can a locally fine-tuned 1.7B model check synthetic notes as reliably as a large
 
 **On familiar templates, supervised Qwen3 got 304 of 400 notes fully right in the earlier comparison, six fewer than Gemma 4. On unfamiliar wording, none of its replies preserved every claim as required.** The most useful number was the count of fully correct notes across all attempts. It exposed failures that disappeared from precision and recall.
 
-The sections up to the matched MLX study describe the released adapter and its earlier evaluations. [Phase 8](#phase-8-separating-sentence-identification-from-judgement) then asks whether the unfamiliar failures came from the answer format or from the model's judgement. [Phase 9](#phase-9-mixed-source-styles) tests whether training on more source styles fixes the invalid replies Phase 8 found. [Phase 10](#phase-10-list-safe-prompts-and-steadier-training) removes list markers from the source and tests whether a steadier recipe makes seeds agree.
+The sections up to the matched MLX study describe the released adapter and its earlier evaluations. [Phase 8](#phase-8-separating-sentence-identification-from-judgement) then asks whether the unfamiliar failures came from the answer format or from the model's judgement. [Phase 9](#phase-9-mixed-source-styles) tests whether training on more source styles fixes the invalid replies Phase 8 found. [Phase 10](#phase-10-list-safe-prompts-and-steadier-training) removes list markers from the source and tests whether a steadier recipe makes seeds agree. [Phase 11](#phase-11-s-labels-and-selection-on-unseen-layouts) labels the draft's sentences S1, S2 and chooses checkpoints on layouts absent from training.
 
 ## How the data was made
 
@@ -255,12 +255,46 @@ A final code review found four small problems in the scoring and gate code. With
 
 Removing list markers solved the failure it targeted, and the longer recipe steadied the seeds on familiar data. What is left is generalisation to new wording, which differs between seeds, and the validation set cannot see that. The next step should select and test runs on unseen wording, and mark sentences in a way that no source numbering can imitate.
 
+## Phase 11: S-labels and selection on unseen layouts
+
+Phase 10 left two problems. Sources numbered in ways the cleaner does not know could still be mistaken for the draft's numbered sentences. And the seeds disagreed on new wording, which validation loss did not show.
+
+### What was pre-registered
+
+The [pre-registration](phase11_preregistration.md) was committed before any Phase 11 model was trained. It fixes:
+- **A new contract, ids-v4.** The draft's sentences are shown as `[S1]`, `[S2]`, and the reply must name them as the strings `"S1"`, `"S2"`. The source is cleaned as in ids-v3. Data and recipe are Phase 10's.
+- **Selection on unseen layouts.** Each seed keeps the checkpoint that fully checks the most of 625 opened unfamiliar notes in five layouts absent from training. The candidate is the seed that scores best there. Code makes both choices before the sealed test is opened.
+- **A new sealed test.** 750 cases in three new layouts. One, `bracket_list`, numbers its lines `[1]` like the Phase 10 prompt. Another, `coded_list`, codes its lines `S1:` like the new labels, to check whether new labels only move the problem. Unfamiliar cells use a new symptom pool and a new wording family.
+- **Phase 10's ten release rules, unchanged.**
+
+### Results
+
+**Verdict: do not promote. The released copy-v1 adapter stays live.** The [full results](phase11.md) and [numbers](phase11.json) give every count. Everything is synthetic and was run with MLX on a Mac.
+
+| Unfamiliar sealed notes fully correct, of 375 | Seed 42 | Seeds 42–46 |
+|---|---:|---:|
+| Release | 0 | — |
+| copy-v1 / v2 | 128 | — |
+| Phase 10 candidate (`[1]` labels) | 283 | — |
+| **ids-v4 / v4, checkpoint chosen on unseen layouts** | **291** | 265–319 |
+| Concept rule | 229 | — |
+
+- **Rules.** The candidate, seed 42 at update 800, passed rules 1–4, 6–8 and 10. It beat the concept rule, 77.6% against 61.1%, and the seeds agreed within 14.4 points. Rule 5 failed: valid replies fell to 81 of 125 in one `coded_list` cell, against a 98% floor. Hosted parity was not run.
+- **New labels moved the problem.** Against the Phase 10 candidate, S-labels raised fully correct `bracket_list` notes from 101 to 178 of 250 and lowered `coded_list` notes from 222 to 138. Over the whole test the two were level, 540 against 541 of 750. Every rejected reply from either model labelled the source's lines instead of the draft's sentences, and the parser rejected each one.
+- **Selection on unseen layouts did not help.** Against each seed's lowest-validation-loss checkpoint, it won once, lost twice and was the same twice, 11 notes worse in total. The seeds ranked differently on the selection set and the sealed test.
+- **Old wording.** Every seed scored 398 to 400 of 400 on v1_test. On v1_ood the candidate scored 363 of 400, against 385 for the Phase 10 candidate.
+
+### What Phase 11 changes about the plan
+
+Cleaning the source and changing the labels each cover only the patterns someone thought of. A source can always imitate a fixed label. The next step is to stop the model from writing the labels at all.
+
 ## What to test next
 
 None of these has been run.
 
-- **Sentence labels that cannot collide with any source.** For example, the server could mark note sentences `S1`, `S2`, and the reply would use those labels. This would cover numbering that the ids-v3 normaliser does not know, such as "Problem 1:". It needs its own pre-registration and a new sealed test.
-- **Select runs on unseen wording.** Add a development set with unfamiliar symptoms and wording, separate from any sealed test, and use it to choose checkpoints or to check stability before naming a candidate. Pre-register that choice.
+- **Let the program write the IDs.** The app knows how many sentences the draft has. During generation it could write each sentence's ID itself and let the model choose only among the three labels. A reply could then never name a source line or run past the last sentence. This needs its own pre-registration, a sealed test with layouts that imitate the labels, and the same constraint on the Modal path.
+- **Keep one layout that imitates the labels in every sealed test.** Each phase so far has found a layout its own labels could not handle.
+- **Choose checkpoints by validation loss again, or on a larger selection set.** The unseen-layout rule cost 25 extra runs and did no better.
 - **Find why some seeds over-flag new wording.** Compare the supported sentences that the best and worst seeds disagree on, and test whether more paraphrase variety in training narrows the gap.
 - **Hosted parity.** Before any public release, check that the Modal PyTorch path gives the same labels as the Mac MLX path on 100 fixed notes. This needs an approved deployment.
 
